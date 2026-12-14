@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1226">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ملاعبنا">
+<title>ملاعبنا | منصة حجز الملاعب</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#0a1226;--card:#121d3a;--ink:#eef2ff;--mute:#9aa8cc;--line:#24335c;--accent:#ffc233;--on:#1a1300;--wait:#ffd166;--waitbg:#3a2f0c;color-scheme:dark}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Cairo,Tahoma,sans-serif}
+main{max-width:640px;margin:auto;padding:14px 16px 110px;display:grid;gap:20px;position:relative}main>*{min-width:0}
+h1,h2,h3,p{margin:0}h1{font-size:1.4rem;font-weight:800}h2{font-size:1.1rem}
+header{padding:6px 4px}header p{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:12px}
+.page{display:grid;gap:20px}.mute{color:var(--mute);font-size:.9rem}.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px}
+input,select{width:100%;box-sizing:border-box}button{cursor:pointer}label{display:grid;gap:4px}
+.main{background:var(--accent);color:var(--on);border:0;font-weight:800}
+.pitch{cursor:pointer}.tag{display:inline-block;background:var(--waitbg);color:var(--wait);border-radius:99px;padding:0 10px;font-size:.8rem}.tag.ok{background:var(--accent);color:var(--on)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.slots button{display:grid;line-height:1.4}
+.slots button:disabled{opacity:.5;cursor:default}.slots .pend{background:var(--waitbg);color:var(--wait);opacity:1}.slots [aria-pressed="true"]{background:var(--accent);color:var(--on)}
+.tabs{display:flex;gap:6px;overflow-x:auto}.tabs button{flex:none;border-radius:99px;white-space:nowrap}.tabs [aria-selected="true"]{background:var(--accent);color:var(--on);font-weight:800}
+.num{font:800 1.6rem/1.4 Cairo,Tahoma,sans-serif;color:var(--accent);direction:ltr;text-align:center;user-select:all}
+img{max-width:100%;border-radius:12px}
+nav{position:fixed;bottom:0;inset-inline:0;display:flex;gap:2px;padding:12px 6px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(10,18,38,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:5}
+nav button{flex:1;display:grid;justify-items:center;line-height:1.3;font-size:.75rem;padding:4px 0;border:0;background:none;color:var(--mute);position:relative}nav b{font-size:1.55rem;font-weight:400;filter:grayscale(1);opacity:.65;transition:.2s}nav [aria-current]{color:var(--accent);font-weight:800}nav [aria-current] b{filter:none;opacity:1;transform:translateY(-2px) scale(1.12)}nav [aria-current]::before{content:"";position:absolute;top:-13px;width:30px;height:3px;border-radius:3px;background:var(--accent)}
+.gal{display:flex;gap:8px;overflow-x:auto}.gal img{height:150px;width:auto;flex:none}.av{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}.big{font-size:1.1rem;padding:16px;text-align:start;display:grid;width:100%}.cv{width:100%;height:140px;object-fit:cover}
+.balls{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}.balls i{position:absolute;bottom:-70px;font-style:normal;opacity:.22;animation:fly linear infinite}@keyframes fly{to{transform:translate(var(--dx),-120vh) rotate(720deg)}}
+.hero{padding:28px 20px;border-radius:28px;background:linear-gradient(160deg,#1b3a85,#0d1b3d);border:1px solid var(--line);display:grid;gap:16px}.hero h2{font-size:1.7rem;line-height:1.3}
+.sec{display:flex;justify-content:space-between;align-items:center}.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.rail>.pc{flex:0 0 84%;scroll-snap-align:center}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;cursor:pointer}.pc .bd{padding:16px;display:grid;gap:6px}
+.sl{position:relative;height:200px;overflow:hidden}.sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;opacity:0;transform:scale(1);transition:opacity 1s,transform 6s linear}.sl img.on{opacity:1;transform:scale(1.1)}.sl .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:3.5rem;background:linear-gradient(135deg,#14532d,#16306b)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.steps div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 8px;text-align:center;font-size:.85rem;display:grid;gap:4px}.steps b{font-size:1.5rem}
+.hero .sl{border-radius:20px;height:170px}
+@media (prefers-reduced-motion:reduce){.balls i{animation:none}.sl img{transition:opacity 1s}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>🏟️ ملاعبنا</h1><p>احجز ساعتك في أقرب ملعب ليك</p></header>
+<p id="msg" class="card" role="alert" hidden></p>
+<div id="view"></div>
+</main>
+<nav>
+<button type="button" data-v="home"><b>🏟️</b><span>الرئيسية</span></button>
+<button type="button" data-v="book"><b>🗓️</b><span>احجز</span></button>
+<button type="button" data-v="mine"><b>🎟️</b><span>حجوزاتي</span></button>
+<button type="button" data-v="panel" id="navPanel" hidden><b>🔑</b><span>لوحتي</span></button>
+<button type="button" data-v="account"><b>👕</b><span>حسابي</span></button>
+</nav>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ===== الصق بيانات مشروع Firebase الجديد هنا =====
+const C={apiKey:"AIzaSyAfIUo-DF7CSlVkAjcC7H669hgSvaxSBkw",authDomain:"malabena.firebaseapp.com",projectId:"malabena",appId:"1:17230054331:web:b518b3da3245b33fc9fa9e"};
+
+const $=id=>document.getElementById(id);
+const h=(t,p,...c)=>{const e=document.createElement(t),late={};
+  for(const k in p||{}){const v=p[k];if(v==null||v===false)continue;
+    if(k==="value"||k==="checked")late[k]=v;else if(k.slice(0,2)==="on"||k==="disabled")e[k]=v;else if(k==="cls")e.className=v;else e.setAttribute(k,v===true?"":v)}
+  e.append(...c.flat(9).filter(x=>x!=null&&x!==false));Object.assign(e,late);return e};
+const F=(l,i)=>h("label",{},l,i);
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dayN=s=>new Date(s+"T12:00").toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
+const fmt=x=>(x%12||12)+(x>=12&&x<24?" م":" ص"),rng=x=>fmt(x)+" – "+fmt(x+1);
+const startOf=(d,x)=>{const t=new Date(d+"T00:00");t.setHours(x);return t};
+const DAYS=[...Array(14)].map((_,i)=>iso(new Date(Date.now()+i*864e5)));
+const msg=t=>{$("msg").textContent=t;$("msg").hidden=!t;if(t)scrollTo(0,0)};
+const okImg=s=>typeof s==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
+const aerr=x=>({"auth/email-already-in-use":"الإيميل ده مسجل قبل كده.","auth/weak-password":"كلمة السر ضعيفة (8 حروف على الأقل).","auth/invalid-email":"الإيميل مكتوب غلط.","auth/operation-not-allowed":"الدخول بالإيميل مش مفعّل في Firebase.","auth/too-many-requests":"محاولات كتير. استنى شوية.","auth/popup-closed-by-user":"قفلت نافذة جوجل قبل ما تكمّل.","auth/cancelled-popup-request":"قفلت نافذة جوجل قبل ما تكمّل.","auth/popup-blocked":"المتصفح منع نافذة جوجل. اسمح بالنوافذ المنبثقة.","auth/unauthorized-domain":"الدومين ده مش مضاف في Authorized domains في Firebase."}[x.code]||(["auth/invalid-credential","auth/wrong-password","auth/user-not-found"].includes(x.code)?"الإيميل أو كلمة السر غلط.":"العملية متمتش. حاول تاني."));
+async function shrink(file,st,lim){st=st||[[1000,.7],[700,.55],[500,.45]];lim=lim||600000;const u=URL.createObjectURL(file);try{const i=new Image();i.src=u;await i.decode();
+  for(const [m,q] of st){const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);const o=c.toDataURL("image/jpeg",q);if(o.length<lim)return o}
+  throw new Error("big")}finally{URL.revokeObjectURL(u)}}
+
+let auth,db,U=null,P=null,adm=false,view="welcome",rm=null,aerrM="",pid=null,fa="",day=DAYS[0],pick=null,pt=null,lp=0,rn=0;
+const V={};if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+const ownerOk=()=>P&&P.role==="owner"&&P.status==="approved";
+function navUpdate(){$("navPanel").hidden=!(adm||(P&&P.role==="owner"));
+  document.querySelectorAll("nav button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.v===view||(view==="pitch"&&b.dataset.v==="book")))}
+function go(v,id){if(v!=="account")rm=null;view=v;pid=id||null;pick=null;msg("");render();scrollTo(0,0)}
+async function render(){const n=++rn;navUpdate();$("view").replaceChildren(h("p",{cls:"mute"},"ثانية واحدة..."));
+  try{const el=await V[view]();if(n===rn)$("view").replaceChildren(el)}catch(e){if(n===rn)$("view").replaceChildren(h("p",{cls:"card"},"حصلت مشكلة في التحميل. حدّث الصفحة."))}}
+const needLogin=()=>h("div",{cls:"card"},h("p",{},"لازم تسجّل دخول الأول."),h("button",{cls:"main",onclick:()=>go("welcome")},"تسجيل الدخول / حساب جديد"));
+
+V.welcome=async()=>h("div",{cls:"page"},
+  h("div",{cls:"card"},h("h2",{},"أهلاً بيك 👋"),h("p",{cls:"mute"},"اختار نوع حسابك عشان تبدأ")),
+  h("button",{cls:"card big",onclick:()=>{rm="player";go("account")}},h("b",{},"⚽ إنشاء حساب لاعب"),h("span",{cls:"mute"},"أحجز ساعتي في أي ملعب")),
+  h("button",{cls:"card big",onclick:()=>{rm="owner";go("account")}},h("b",{},"🏟️ إنشاء حساب صاحب ملعب"),h("span",{cls:"mute"},"أضيف ملعبي وأستلم الحجوزات")),
+  h("div",{cls:"row"},h("button",{onclick:()=>go("account")},"عندي حساب؟ دخول"),h("button",{onclick:()=>go("home")},"تصفح الملاعب")));
+// ===== اللاعب =====
+V.home=async()=>{
+  const [s,cf]=await Promise.all([db.collection("pitches").where("active","==",true).get(),db.collection("site").doc("home").get().catch(()=>({exists:false}))]),ps=s.docs.map(d=>({id:d.id,...d.data()})),nm=P&&P.name?P.name.split(" ")[0]:"",c=cf.exists?cf.data():{};
+  const balls=h("div",{cls:"balls"},[8,38,66,12,52,80,26,92].map((l,i)=>h("i",{style:`left:${l}%;font-size:${22+(i%4)*10}px;--dx:${(i%2?-1:1)*(40+i*12)}px;animation-duration:${9+i*2}s;animation-delay:-${i*2.3}s`},"⚽")));
+  const bn=(c.banners||[]).filter(okImg),hero=h("div",{cls:"hero"},bn.length?h("div",{cls:"sl"},bn.map((x,i)=>h("img",{src:x,alt:"",cls:i?"":"on"}))):null,h("h2",{},c.title||(nm?"أهلاً يا "+nm+" 👋":"احجز ملعبك في دقيقة")),h("p",{cls:"mute"},c.subtitle||"اختار الملعب والساعة، ادفع العربون، وخلاص."),h("div",{cls:"row",style:"justify-content:flex-start"},h("button",{cls:"main",onclick:()=>go("book")},"احجز دلوقتي"),U?null:h("button",{onclick:()=>go("welcome")},"إنشاء حساب")));
+  const card=p=>{const im=(p.photos||[]).filter(okImg);return h("div",{cls:"pc",onclick:()=>go("pitch",p.id)},h("div",{cls:"sl"},im.length?im.map((x,i)=>h("img",{src:x,alt:"",cls:i?"":"on"})):h("span",{cls:"ph"},"⚽")),h("div",{cls:"bd"},h("h3",{},p.name),h("p",{cls:"mute"},"📍 "+p.area+(p.address?" · "+p.address:"")),h("div",{cls:"row"},h("b",{},p.price+" جنيه / ساعة"),h("span",{cls:"tag"},"عربون "+p.deposit)),h("p",{cls:"mute"},"🕒 من "+fmt(p.openHour)+" إلى "+fmt(p.closeHour))))};
+  clearInterval(window._t);window._t=setInterval(()=>{if(view!=="home"){clearInterval(window._t);return}document.querySelectorAll(".sl").forEach(e=>{const m=e.querySelectorAll("img");if(m.length<2)return;let i=+e.dataset.i||0;m[i].classList.remove("on");i=(i+1)%m.length;m[i].classList.add("on");e.dataset.i=i})},3000);
+  return h("div",{cls:"page"},balls,hero,h("div",{cls:"sec"},h("h2",{},"ملاعب مميزة"),h("button",{onclick:()=>go("book")},"شوف الكل")),
+    ps.length?h("div",{cls:"rail"},ps.slice(0,8).map(card)):h("p",{cls:"card mute"},"لسه مفيش ملاعب متاحة. ارجع قريب."),
+    h("h2",{},"بتحجز إزاي؟"),h("div",{cls:"steps"},h("div",{},h("b",{},"🏟️"),"اختار ملعب"),h("div",{},h("b",{},"💸"),"ادفع العربون"),h("div",{},h("b",{},"✅"),"استنى التأكيد")));
+};
+V.book=async()=>{
+  const s=await db.collection("pitches").where("active","==",true).get(),ps=s.docs.map(d=>({id:d.id,...d.data()})),areas=[...new Set(ps.map(p=>p.area))];
+  const list=ps.filter(p=>!fa||p.area===fa);
+  return h("div",{cls:"page"},F("المنطقة",h("select",{value:fa,onchange:e=>{fa=e.target.value;render()}},h("option",{value:""},"كل المناطق"),areas.map(a=>h("option",{value:a},a)))),
+    list.length?list.map(p=>h("div",{cls:"card pitch",onclick:()=>go("pitch",p.id)},okImg((p.photos||[])[0])?h("img",{cls:"cv",src:p.photos[0],alt:""}):null,h("h2",{},p.name),h("p",{cls:"mute"},"📍 "+p.area+(p.address?" · "+p.address:"")),h("p",{},"الساعة "+p.price+" جنيه · العربون "+p.deposit+" جنيه"))):h("p",{cls:"card mute"},"لسه مفيش ملاعب متاحة."));
+};
+V.pitch=async()=>{
+  const d=await db.collection("pitches").doc(pid).get();if(!d.exists)return h("p",{cls:"card"},"الملعب ده مش موجود.");
+  const p={id:pid,...d.data()},s=await db.collection("slots").where("pitch","==",pid).where("date","==",day).get(),taken={};s.docs.forEach(x=>taken[x.data().hour]=x.data().status);
+  const hrs=[];for(let x=p.openHour;x<p.closeHour;x++)hrs.push(x);
+  const out=h("div",{cls:"page"},h("button",{onclick:()=>go("book")},"← رجوع"),
+    h("div",{cls:"card"},(p.photos||[]).some(okImg)?h("div",{cls:"gal"},p.photos.filter(okImg).map(x=>h("img",{src:x,alt:""}))):null,h("h2",{},p.name),h("p",{cls:"mute"},"📍 "+p.area+(p.address?" · "+p.address:"")),h("p",{},"الساعة "+p.price+" جنيه · العربون "+p.deposit+" جنيه"),p.ownerName?h("div",{cls:"row",style:"justify-content:flex-start"},okImg(p.ownerPhoto)?h("img",{cls:"av",src:p.ownerPhoto,alt:""}):null,h("span",{cls:"mute"},"صاحب الملعب: "+p.ownerName)):null),
+    F("اليوم",h("select",{value:day,onchange:e=>{day=e.target.value;pick=null;render()}},DAYS.map(x=>h("option",{value:x},dayN(x))))),
+    h("div",{cls:"slots"},hrs.map(x=>{const st=taken[x],past=startOf(day,x)<new Date();
+      return h("button",{type:"button","aria-pressed":String(pick===x),cls:st==="pending"?"pend":"",disabled:!!st||past,
+        onclick:()=>{if(!U||!P){go("account");msg("سجّل دخول الأول عشان تحجز.");return}pick=x;render()}},h("b",{},rng(x)),h("small",{},st==="confirmed"?"محجوز":st?"في انتظار التأكيد":past?"فات":"فاضي"))})));
+  if(pick!=null){
+    const nm=h("input",{required:true,maxlength:40,value:P.name}),ph=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",value:P.phone||""}),sh=h("input",{type:"file",accept:"image/*",required:true}),b=h("button",{cls:"main"},"ابعت طلب الحجز");
+    out.append(h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();b.disabled=true;msg("بنبعت طلبك...");
+      try{const shot=await shrink(sh.files[0]),id=pid+"_"+day+"_"+pick,w=db.batch();
+        w.set(db.collection("slots").doc(id),{pitch:pid,ownerId:p.ownerId,date:day,hour:pick,status:"pending",uid:U.uid});
+        w.set(db.collection("bookings").doc(id),{pitch:pid,ownerId:p.ownerId,date:day,hour:pick,uid:U.uid,name:nm.value.trim(),phone:ph.value,shot,created:firebase.firestore.FieldValue.serverTimestamp()});
+        await w.commit();pick=null;render();msg("طلبك وصل ✅ الساعة متحجزة مؤقتاً لحد ما صاحب الملعب يأكد.")}
+      catch(x){b.disabled=false;msg("الحجز متمش. ممكن حد سبقك على الساعة دي. حدّث وحاول تاني.")}}},
+      h("h2",{},p.name+" · "+dayN(day)+" · "+rng(pick)),h("p",{},"حوّل العربون ",h("b",{},p.deposit+" جنيه")," بفودافون كاش على الرقم:"),h("p",{cls:"num"},p.phone),h("p",{},"الباقي "+(p.price-p.deposit)+" جنيه في الملعب."),
+      F("اسمك",nm),F("رقم موبايلك",ph),F("صورة التحويل",sh),b))}
+  return out;
+};
+V.mine=async()=>{
+  if(!U)return needLogin();
+  const [bs,ps]=await Promise.all([db.collection("bookings").where("uid","==",U.uid).get(),db.collection("pitches").get()]),pn={};ps.docs.forEach(d=>pn[d.id]=d.data().name);
+  const rows=await Promise.all(bs.docs.map(async d=>({id:d.id,b:d.data(),s:(await db.collection("slots").doc(d.id).get()).data()})));
+  rows.sort((a,c)=>startOf(a.b.date,a.b.hour)-startOf(c.b.date,c.b.hour));
+  return h("div",{cls:"page"},h("h2",{},"حجوزاتي"),rows.length?rows.map(r=>h("div",{cls:"card"},h("h3",{},(pn[r.b.pitch]||"ملعب")+" · "+dayN(r.b.date)+" · "+rng(r.b.hour)),
+    h("span",{cls:"tag"+(r.s&&r.s.status==="confirmed"?" ok":"")},r.s&&r.s.status==="confirmed"?"✅ متأكد":"⏳ في انتظار التأكيد"),
+    startOf(r.b.date,r.b.hour+1)>new Date()?h("button",{onclick:async()=>{if(!confirm("تلغي الحجز؟"))return;try{const w=db.batch();w.delete(db.collection("slots").doc(r.id));w.delete(db.collection("bookings").doc(r.id));await w.commit();render();msg("الحجز اتلغى.")}catch(x){msg("الإلغاء متمش.")}}},"إلغاء الحجز"):null)):h("p",{cls:"card mute"},"مفيش حجوزات لسه."));
+};
+
+// ===== الحساب =====
+async function loadProfile(u){const n=++lp;let p=null,a=false;
+  if(u){try{const d=await db.collection("users").doc(u.uid).get();p=d.exists?d.data():null}catch(e){}try{a=(await db.collection("admins").doc(u.uid).get()).exists;aerrM=""}catch(e){aerrM=e.code||"error"}}
+  if(n===lp){P=p;adm=a}}
+const G=()=>{const e=h("span",{style:"display:inline-flex;vertical-align:middle;margin-inline-end:8px"});
+  e.innerHTML='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';return e};
+function gLoginBtn(){return h("button",{type:"button",onclick:async()=>{try{const cr=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()),ex=await db.collection("users").doc(cr.user.uid).get();
+  if(!ex.exists){await auth.signOut();go("welcome");msg("الإيميل ده مالوش حساب عندنا. اختار نوع حسابك واعمل حساب جديد.");return}
+  await loadProfile(cr.user);go(P&&P.role==="owner"?"panel":"home")}catch(x){msg(aerr(x))}}},G(),"الدخول بجوجل")}
+function loginForm(){
+  const em=h("input",{type:"email",required:true,dir:"ltr",autocomplete:"email"}),pw=h("input",{type:"password",required:true,dir:"ltr",autocomplete:"current-password"});
+  return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();try{await auth.signInWithEmailAndPassword(em.value.trim(),pw.value);go("home")}catch(x){msg(aerr(x))}}},
+    h("h2",{},"تسجيل الدخول"),F("الإيميل",em),F("كلمة السر",pw),
+    h("div",{cls:"row"},h("button",{cls:"main"},"دخول"),h("button",{type:"button",onclick:async()=>{if(!em.value.trim())return msg("اكتب الإيميل الأول.");try{await auth.sendPasswordResetEmail(em.value.trim());msg("بعتنالك رابط تغيير كلمة السر. شوف الـ Spam كمان.")}catch(x){msg(aerr(x))}}},"نسيت كلمة السر؟")),gLoginBtn());
+}
+function regForm(role){const ow=role==="owner",
+  nm=h("input",{required:true,maxlength:40,autocomplete:"name"}),ph=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",placeholder:"01xxxxxxxxx"}),
+  ad=h("input",{required:true,maxlength:120,placeholder:"مثلًا: شارع النصر، الدقي"}),
+  em=h("input",{type:"email",required:true,dir:"ltr"}),pw=h("input",{type:"password",required:true,minlength:8,dir:"ltr",autocomplete:"new-password"});
+  return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();
+    try{const cr=await auth.createUserWithEmailAndPassword(em.value.trim(),pw.value),d={name:nm.value.trim(),phone:ph.value,role,status:ow?"pending":"approved",email:em.value.trim(),created:firebase.firestore.FieldValue.serverTimestamp()};
+      if(ow)d.address=ad.value.trim();
+      await db.collection("users").doc(cr.user.uid).set(d);
+      await loadProfile(cr.user);go(ow?"panel":"home");msg(ow?"اتعمل الحساب ✅ كمّل بياناتك، ولما الأدمن يوافق تقدر تضيف ملعبك.":"اتعمل الحساب ✅ تقدر تحجز دلوقتي.")}
+    catch(x){msg(aerr(x))}}},
+    h("h2",{},ow?"حساب صاحب ملعب":"حساب لاعب"),F("رقم موبايلك",ph),ow?F("عنوان الملعب",ad):null,
+    h("button",{type:"button",onclick:async()=>{if(!ph.reportValidity()||(ow&&!ad.reportValidity()))return;
+      try{const u=(await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())).user,ex=await db.collection("users").doc(u.uid).get();
+        if(!ex.exists){const d={name:(u.displayName||u.email.split("@")[0]).slice(0,40),phone:ph.value,role,status:ow?"pending":"approved",email:u.email,created:firebase.firestore.FieldValue.serverTimestamp()};
+          if(ow)d.address=ad.value.trim();await db.collection("users").doc(u.uid).set(d)}
+        await loadProfile(u);go(P&&P.role==="owner"?"panel":"home");msg(ex.exists?"رجعت لحسابك ✅":ow?"اتعمل الحساب ✅ كمّل بياناتك، ولما الأدمن يوافق تقدر تضيف ملعبك.":"اتعمل الحساب ✅ تقدر تحجز دلوقتي.")}
+      catch(x){msg(aerr(x))}}},G(),"التسجيل بجوجل (اكتب رقمك فوق الأول)"),
+    h("p",{cls:"mute"},"أو سجّل بالإيميل:"),F("اسمك",nm),F("الإيميل",em),F("كلمة السر (8 حروف على الأقل)",pw),h("button",{cls:"main"},"إنشاء الحساب"));
+}
+V.account=async()=>{
+  if(!U)return rm?h("div",{cls:"page"},h("button",{onclick:()=>go("welcome")},"← رجوع"),regForm(rm)):h("div",{cls:"page"},h("button",{onclick:()=>go("welcome")},"← رجوع"),loginForm());
+  const role=adm?"أدمن المنصة":P?(P.role==="owner"?"صاحب ملعب · "+({approved:"موافَق عليه",pending:"في انتظار موافقة الأدمن",rejected:"مرفوض"}[P.status]||""):"لاعب"):"";
+  return h("div",{cls:"card"},h("h2",{},P?P.name:U.email),h("p",{cls:"mute"},role+" · "+U.email),h("button",{onclick:()=>auth.signOut()},"خروج"));
+};
+
+// ===== لوحة صاحب الملعب / الأدمن =====
+const hourSel=(a,b,v)=>h("select",{value:v},[...Array(b-a+1)].map((_,i)=>h("option",{value:a+i},fmt(a+i)+(a+i>=24?" (بعد منتصف الليل)":""))));
+function pitchForm(p){
+  const nm=h("input",{required:true,maxlength:40,value:p.name||""}),ar=h("input",{required:true,maxlength:40,value:p.area||"",placeholder:"مثلًا: الدقي"}),ad=h("input",{maxlength:120,value:p.address||(P&&P.address)||""}),
+    pr=h("input",{type:"number",required:true,min:0,max:100000,value:p.price??150,inputmode:"numeric"}),dp=h("input",{type:"number",required:true,min:0,max:100000,value:p.deposit??50,inputmode:"numeric"}),
+    ph=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",value:p.phone||(P&&P.phone)||""}),op=hourSel(0,23,p.openHour??16),cl=hourSel(1,30,p.closeHour??24),
+    ac=h("input",{type:"checkbox",checked:p.active??true,style:"width:auto;min-height:0"}),pics=[...(p.photos||[])],th=h("div",{cls:"gal"}),
+    fi=h("input",{type:"file",accept:"image/*",multiple:true,onchange:async()=>{try{for(const f of [...fi.files]){if(pics.length>=4){msg("أقصى حاجة 4 صور.");break}pics.push(await shrink(f,[[800,.6],[600,.5],[450,.4]],150000))}}catch(x){msg("صورة منهم متتحملتش. جرب غيرها.")}fi.value="";draw()}});
+  const draw=()=>th.replaceChildren(pics.map((x,i)=>h("div",{},h("img",{src:x,alt:"",style:"height:90px"}),h("button",{type:"button",onclick:()=>{pics.splice(i,1);draw()}},"✕"))));draw();
+  return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();
+    const v={ownerId:U.uid,photos:pics,ownerName:P.name,ownerPhoto:P.photo||"",name:nm.value.trim(),area:ar.value.trim(),address:ad.value.trim(),price:+pr.value,deposit:+dp.value,phone:ph.value,openHour:+op.value,closeHour:+cl.value,active:ac.checked};
+    if(v.deposit>v.price)return msg("العربون لازم يكون أقل من أو يساوي سعر الساعة.");if(pics.join("").length>650000)return msg("الصور كبيرة. شيل صورة.");if(v.closeHour<=v.openHour)return msg("ميعاد القفل لازم يكون بعد الفتح.");
+    try{if(p.id)await db.collection("pitches").doc(p.id).update(v);else await db.collection("pitches").add({...v,created:firebase.firestore.FieldValue.serverTimestamp()});render();msg("اتحفظ ✅")}catch(x){msg("متحفظش. راجع البيانات وحاول تاني.")}}},
+    h("h3",{},p.id?p.name:"＋ ملعب جديد"),F("اسم الملعب",nm),F("صور الملعب (لحد 4)",fi),th,F("المنطقة",ar),F("العنوان (اختياري)",ad),F("سعر الساعة (جنيه)",pr),F("العربون (جنيه)",dp),F("رقم فودافون كاش للتحويل",ph),F("بيفتح الساعة",op),F("بيقفل الساعة",cl),
+    h("label",{cls:"row"},ac,h("span",{},"الملعب شغال ويظهر للاعبين")),
+    h("div",{cls:"row"},h("button",{cls:"main"},"حفظ"),p.id?h("button",{type:"button",onclick:async()=>{if(!confirm("تمسح الملعب؟ الغي حجوزاته الأول."))return;try{await db.collection("pitches").doc(p.id).delete();render()}catch(x){msg("المسح متمش.")}}},"مسح"):null));
+}
+async function tabBookings(){
+  const [bs,ss,ps]=await Promise.all([db.collection("bookings").where("ownerId","==",U.uid).get(),db.collection("slots").where("ownerId","==",U.uid).get(),db.collection("pitches").where("ownerId","==",U.uid).get()]),st={},pn={};
+  ss.docs.forEach(d=>st[d.id]=d.data().status);ps.docs.forEach(d=>pn[d.id]=d.data().name);
+  const rows=bs.docs.map(d=>({id:d.id,...d.data()})).sort((a,c)=>startOf(c.date,c.hour)-startOf(a.date,a.hour));
+  return h("div",{cls:"page"},h("p",{cls:"mute"},"قبل ما تأكد أي حجز، اتأكد إن الفلوس وصلت في محفظتك."),rows.length?rows.map(b=>{const ok=st[b.id]==="confirmed",over=startOf(b.date,b.hour+1)<new Date();
+    return h("div",{cls:"card"},h("h3",{},(pn[b.pitch]||"ملعب")+" · "+dayN(b.date)+" · "+rng(b.hour)),h("p",{},b.name),h("p",{cls:"mute",dir:"ltr"},b.phone),h("span",{cls:"tag"+(ok?" ok":"")},ok?"✅ متأكد":"⏳ في انتظار التأكيد"),
+      h("details",{},h("summary",{},"صورة التحويل"),okImg(b.shot)?h("img",{src:b.shot,alt:"صورة التحويل"}):null),
+      over?null:h("div",{cls:"row"},ok?null:h("button",{cls:"main",onclick:async()=>{try{await db.collection("slots").doc(b.id).update({status:"confirmed"});render()}catch(x){msg("التأكيد متمش.")}}},"تأكيد الحجز"),
+        h("button",{onclick:async()=>{if(!confirm("متأكد؟ الحجز هيتمسح."))return;try{const w=db.batch();w.delete(db.collection("slots").doc(b.id));w.delete(db.collection("bookings").doc(b.id));await w.commit();render()}catch(x){msg("العملية متمتش.")}}},ok?"إلغاء الحجز":"رفض")))}):h("p",{cls:"card mute"},"مفيش حجوزات لسه."));
+}
+async function tabPitches(){
+  const s=await db.collection("pitches").where("ownerId","==",U.uid).get();
+  return h("div",{cls:"page"},s.docs.map(d=>pitchForm({id:d.id,...d.data()})),pitchForm({}));
+}
+async function tabAdmin(){
+  const [us,ps,ss,bs,pl]=await Promise.all([db.collection("users").where("role","==","owner").get(),db.collection("pitches").get(),db.collection("slots").get(),db.collection("bookings").orderBy("created","desc").limit(30).get(),db.collection("users").where("role","==","player").get()]);
+  const pm={},st={};ps.docs.forEach(d=>pm[d.id]=d.data());ss.docs.forEach(d=>st[d.id]=d.data().status);
+  const sl=ss.docs.map(d=>d.data()),cf=sl.filter(x=>x.status==="confirmed"),ar={},own=us.docs.map(d=>d.data());
+  cf.forEach(x=>{const a=(pm[x.pitch]||{}).area;if(a)ar[a]=(ar[a]||0)+1});
+  const dep=cf.reduce((t,x)=>t+((pm[x.pitch]||{}).deposit||0),0),box=(n,l)=>h("div",{cls:"card",style:"text-align:center"},h("div",{cls:"num",style:"font-size:1.4rem"},String(n)),h("small",{cls:"mute"},l));
+  const stats=h("div",{cls:"page"},h("h2",{},"إحصائيات المنصة"),h("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},box(pl.size,"لاعبين"),box(own.filter(u=>u.status==="approved").length+" / "+own.length,"أصحاب ملاعب (موافَق / الكل)"),box(ps.docs.filter(d=>d.data().active).length+" / "+ps.size,"ملاعب شغالة / الكل"),box(sl.length,"كل الحجوزات"),box(cf.length,"حجوزات متأكدة"),box(sl.length-cf.length,"في الانتظار"),box(dep+" ج","إجمالي العربون المتأكد")),
+    Object.keys(ar).length?h("div",{cls:"card"},h("h3",{},"الحجوزات المتأكدة لكل منطقة"),Object.entries(ar).sort((x,y)=>y[1]-x[1]).map(([k,n])=>h("p",{},k+" · "+n))):null);
+  const recent=h("div",{cls:"page"},h("h2",{},"آخر الحجوزات"),bs.size?bs.docs.map(d=>{const b=d.data(),ok=st[d.id]==="confirmed";return h("div",{cls:"card"},h("h3",{},((pm[b.pitch]||{}).name||"ملعب")+" · "+dayN(b.date)+" · "+rng(b.hour)),h("p",{},b.name+" · "+b.phone),h("span",{cls:"tag"+(ok?" ok":"")},ok?"✅ متأكد":"⏳ في الانتظار"))}):h("p",{cls:"card mute"},"مفيش حجوزات لسه."));
+  const set=(id,status)=>async()=>{try{await db.collection("users").doc(id).update({status});render()}catch(x){msg("العملية متمتش.")}};
+  const pc={};sl.forEach(x=>{const o=pc[x.pitch]||(pc[x.pitch]={t:0,c:0});o.t++;if(x.status==="confirmed")o.c++});
+  const perPitch=h("div",{cls:"page"},h("h2",{},"إحصائيات كل ملعب"),ps.size?ps.docs.map(d=>{const q=d.data(),o=pc[d.id]||{t:0,c:0};return h("div",{cls:"card"},h("h3",{},q.name+(q.active?"":" (موقوف)")),h("p",{cls:"mute"},"📍 "+q.area+(q.address?" · "+q.address:"")+" · صاحب الملعب: "+(q.ownerName||"-")),h("p",{},q.price+" جنيه/ساعة · عربون "+q.deposit+" · من "+fmt(q.openHour)+" إلى "+fmt(q.closeHour)),h("div",{cls:"row"},h("span",{cls:"tag"},"كل الحجوزات "+o.t),h("span",{cls:"tag ok"},"متأكدة "+o.c),h("span",{cls:"tag"},"في الانتظار "+(o.t-o.c)),h("b",{},(o.c*q.deposit)+" ج عربون")))}):h("p",{cls:"card mute"},"مفيش ملاعب لسه."));
+  const dt=x=>x&&x.toDate?x.toDate().toLocaleDateString("ar-EG"):"";
+  const players=h("div",{cls:"page"},h("h2",{},"اللاعبين المسجلين ("+pl.size+")"),pl.size?pl.docs.map(x=>x.data()).sort((m,n)=>((n.created&&n.created.seconds)||0)-((m.created&&m.created.seconds)||0)).map(u=>h("div",{cls:"card"},h("h3",{},u.name),h("p",{cls:"mute"},u.phone+" · "+u.email),h("small",{cls:"mute"},"اتسجل: "+dt(u.created)))):h("p",{cls:"card mute"},"مفيش لاعبين لسه."));
+  return h("div",{cls:"page"},stats,perPitch,recent,players,h("h2",{},"أصحاب الملاعب"),us.docs.length?us.docs.map(d=>{const u=d.data();
+    return h("div",{cls:"card"},h("h3",{},u.name),h("p",{cls:"mute",dir:"ltr"},u.phone+" · "+u.email),u.address?h("p",{cls:"mute"},"📍 "+u.address):null,h("span",{cls:"tag"+(u.status==="approved"?" ok":"")},{approved:"موافَق عليه",pending:"في انتظار الموافقة",rejected:"مرفوض"}[u.status]),
+      h("div",{cls:"row"},u.status!=="approved"?h("button",{cls:"main",onclick:set(d.id,"approved")},"موافقة"):null,u.status!=="rejected"?h("button",{onclick:set(d.id,"rejected")},"رفض"):null))}):h("p",{cls:"card mute"},"مفيش أصحاب ملاعب لسه."),
+    h("h2",{},"كل الملاعب ("+ps.docs.length+")"),ps.docs.map(d=>{const p=d.data();return h("div",{cls:"card"},h("h3",{},p.name+" · "+p.area),
+      h("button",{onclick:async()=>{try{await db.collection("pitches").doc(d.id).update({active:!p.active});render()}catch(x){msg("العملية متمتش.")}}},p.active?"إيقاف الملعب":"تفعيل الملعب"))}));
+}
+async function tabHome(){
+  const d=await db.collection("site").doc("home").get(),c=d.exists?d.data():{};let bn=[...(c.banners||[])];
+  const tt=h("input",{maxlength:60,value:c.title||"",placeholder:"احجز ملعبك في دقيقة"}),sb=h("input",{maxlength:140,value:c.subtitle||"",placeholder:"اختار الملعب والساعة، ادفع العربون، وخلاص."}),th=h("div",{cls:"gal"}),
+    fi=h("input",{type:"file",accept:"image/*",multiple:true,onchange:async()=>{try{for(const f of [...fi.files]){if(bn.length>=4){msg("أقصى حاجة 4 صور.");break}bn.push(await shrink(f,[[1000,.6],[800,.5],[600,.4]],180000))}}catch(x){msg("صورة منهم متتحملتش.")}fi.value="";draw()}});
+  const draw=()=>th.replaceChildren(bn.map((x,i)=>h("div",{},h("img",{src:x,alt:"",style:"height:90px"}),h("button",{type:"button",onclick:()=>{bn.splice(i,1);draw()}},"✕"))));draw();
+  return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();try{await db.collection("site").doc("home").set({title:tt.value.trim(),subtitle:sb.value.trim(),banners:bn});msg("اتحفظ ✅ افتح الرئيسية وشوف.")}catch(x){msg("متحفظش. تأكد إن القواعد اتنشرت.")}}},
+    h("h3",{},"الصفحة الرئيسية"),F("العنوان",tt),F("الجملة تحتيه",sb),F("صور البانر (لحد 4)",fi),th,h("button",{cls:"main"},"حفظ"));
+}
+async function tabProfile(){
+  let ph=P.photo||"";const nm=h("input",{required:true,maxlength:40,value:P.name||""}),tl=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",value:P.phone||""}),ad=h("input",{maxlength:120,value:P.address||""}),img=h("div",{}),
+    fi=h("input",{type:"file",accept:"image/*",onchange:async()=>{try{ph=await shrink(fi.files[0],[[300,.7],[200,.6]],60000);draw()}catch(x){msg("الصورة متتحملتش.")}}});
+  const draw=()=>img.replaceChildren(okImg(ph)?h("img",{cls:"av",src:ph,alt:""}):h("p",{cls:"mute"},"مفيش صورة لسه"));draw();
+  return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();const d={name:nm.value.trim(),phone:tl.value,address:ad.value.trim(),photo:ph};
+    try{await db.collection("users").doc(U.uid).update(d);const ps=await db.collection("pitches").where("ownerId","==",U.uid).get(),w=db.batch();ps.docs.forEach(x=>w.update(x.ref,{ownerName:d.name,ownerPhoto:ph}));await w.commit();await loadProfile(U);render();msg("اتحفظ ✅")}catch(x){msg("متحفظش. حاول تاني.")}}},
+    h("h3",{},"بياناتي"),img,F("صورتك",fi),F("اسمك",nm),F("رقم موبايلك",tl),F("عنوان الملعب",ad),h("button",{cls:"main"},"حفظ"));
+}
+V.panel=async()=>{
+  if(!U)return needLogin();
+  const tabs=[];if(ownerOk())tabs.push(["b","الحجوزات"],["p","ملاعبي"]);if(P&&P.role==="owner")tabs.push(["m","بياناتي"]);if(adm)tabs.push(["a","الأدمن"],["h","الرئيسية"]);const note=P&&P.role==="owner"&&!ownerOk()?h("p",{cls:"card"},P.status==="rejected"?"للأسف طلبك اترفض.":"طلبك قيد مراجعة الأدمن. لحد ما يوافق كمّل بياناتك."):null;
+  if(!tabs.length)return h("div",{cls:"card"},h("h2",{},"طلبك قيد المراجعة"),h("p",{},P&&P.status==="rejected"?"للأسف طلبك اترفض.":"لما الأدمن يوافق على حسابك هتقدر تضيف ملاعبك وتستلم الحجوزات."));
+  if(!tabs.some(t=>t[0]===pt))pt=tabs[0][0];
+  const body=await({b:tabBookings,p:tabPitches,m:tabProfile,a:tabAdmin,h:tabHome}[pt])();
+  return h("div",{cls:"page"},note,h("div",{cls:"tabs"},tabs.map(([k,l])=>h("button",{"aria-selected":String(k===pt),onclick:()=>{pt=k;render()}},l))),body);
+};
+
+// ===== تشغيل =====
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+if(C.apiKey.startsWith("PASTE")||!window.firebase){$("view").replaceChildren(h("p",{cls:"card"},"المنصة لسه متوصلتش بقاعدة بيانات Firebase. حط بيانات المشروع في أول السكريبت."))}
+else{firebase.initializeApp(C);auth=firebase.auth();db=firebase.firestore();
+  auth.onAuthStateChanged(async u=>{U=u;await loadProfile(u);if(!u&&["mine","panel","account"].includes(view))view="welcome";if(u&&view==="welcome")view=P&&P.role==="owner"?"panel":"home";render()})}
+</script>
+</body>
+</html>
