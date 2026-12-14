@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a1226">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ملاعبنا">
 <title>ملاعبنا | منصة حجز الملاعب</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
@@ -77,7 +83,7 @@ async function shrink(file,st,lim){st=st||[[1000,.7],[700,.55],[500,.45]];lim=li
   throw new Error("big")}finally{URL.revokeObjectURL(u)}}
 
 let auth,db,U=null,P=null,adm=false,view="welcome",rm=null,aerrM="",pid=null,fa="",day=DAYS[0],pick=null,pt=null,lp=0,rn=0;
-const V={};
+const V={};if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 const ownerOk=()=>P&&P.role==="owner"&&P.status==="approved";
 function navUpdate(){$("navPanel").hidden=!(adm||(P&&P.role==="owner"));
   document.querySelectorAll("nav button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.v===view||(view==="pitch"&&b.dataset.v==="book")))}
@@ -177,15 +183,15 @@ function regForm(role){const ow=role==="owner",
 V.account=async()=>{
   if(!U)return rm?h("div",{cls:"page"},h("button",{onclick:()=>go("welcome")},"← رجوع"),regForm(rm)):h("div",{cls:"page"},h("button",{onclick:()=>go("welcome")},"← رجوع"),loginForm());
   const role=adm?"أدمن المنصة":P?(P.role==="owner"?"صاحب ملعب · "+({approved:"موافَق عليه",pending:"في انتظار موافقة الأدمن",rejected:"مرفوض"}[P.status]||""):"لاعب"):"";
-  return h("div",{cls:"card"},h("h2",{},P?P.name:U.email),h("p",{cls:"mute"},role+" · "+U.email),h("p",{cls:"mute",dir:"ltr",style:"user-select:all;word-break:break-all"},"UID: "+U.uid),h("p",{cls:"mute"},"فحص الأدمن: "+(adm?"أدمن ✅":aerrM?"خطأ: "+aerrM:"مستند الأدمن مش موجود لهذا الـ UID")),h("button",{onclick:()=>auth.signOut()},"خروج"));
+  return h("div",{cls:"card"},h("h2",{},P?P.name:U.email),h("p",{cls:"mute"},role+" · "+U.email),h("p",{cls:"mute",dir:"ltr",style:"user-select:all;word-break:break-all"},"UID: "+U.uid),h("button",{onclick:()=>auth.signOut()},"خروج"));
 };
 
 // ===== لوحة صاحب الملعب / الأدمن =====
-const hourSel=(a,b,v)=>h("select",{value:v},[...Array(b-a+1)].map((_,i)=>h("option",{value:a+i},fmt(a+i)+(a+i===24?" (آخر الليل)":""))));
+const hourSel=(a,b,v)=>h("select",{value:v},[...Array(b-a+1)].map((_,i)=>h("option",{value:a+i},fmt(a+i)+(a+i>=24?" (بعد منتصف الليل)":""))));
 function pitchForm(p){
   const nm=h("input",{required:true,maxlength:40,value:p.name||""}),ar=h("input",{required:true,maxlength:40,value:p.area||"",placeholder:"مثلًا: الدقي"}),ad=h("input",{maxlength:120,value:p.address||(P&&P.address)||""}),
     pr=h("input",{type:"number",required:true,min:0,max:100000,value:p.price??150,inputmode:"numeric"}),dp=h("input",{type:"number",required:true,min:0,max:100000,value:p.deposit??50,inputmode:"numeric"}),
-    ph=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",value:p.phone||(P&&P.phone)||""}),op=hourSel(0,23,p.openHour??16),cl=hourSel(1,24,p.closeHour??24),
+    ph=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",value:p.phone||(P&&P.phone)||""}),op=hourSel(0,23,p.openHour??16),cl=hourSel(1,30,p.closeHour??24),
     ac=h("input",{type:"checkbox",checked:p.active??true,style:"width:auto;min-height:0"}),pics=[...(p.photos||[])],th=h("div",{cls:"gal"}),
     fi=h("input",{type:"file",accept:"image/*",multiple:true,onchange:async()=>{try{for(const f of [...fi.files]){if(pics.length>=4){msg("أقصى حاجة 4 صور.");break}pics.push(await shrink(f,[[800,.6],[600,.5],[450,.4]],150000))}}catch(x){msg("صورة منهم متتحملتش. جرب غيرها.")}fi.value="";draw()}});
   const draw=()=>th.replaceChildren(pics.map((x,i)=>h("div",{},h("img",{src:x,alt:"",style:"height:90px"}),h("button",{type:"button",onclick:()=>{pics.splice(i,1);draw()}},"✕"))));draw();
@@ -221,7 +227,9 @@ async function tabAdmin(){
     Object.keys(ar).length?h("div",{cls:"card"},h("h3",{},"الحجوزات المتأكدة لكل منطقة"),Object.entries(ar).sort((x,y)=>y[1]-x[1]).map(([k,n])=>h("p",{},k+" · "+n))):null);
   const recent=h("div",{cls:"page"},h("h2",{},"آخر الحجوزات"),bs.size?bs.docs.map(d=>{const b=d.data(),ok=st[d.id]==="confirmed";return h("div",{cls:"card"},h("h3",{},((pm[b.pitch]||{}).name||"ملعب")+" · "+dayN(b.date)+" · "+rng(b.hour)),h("p",{},b.name+" · "+b.phone),h("span",{cls:"tag"+(ok?" ok":"")},ok?"✅ متأكد":"⏳ في الانتظار"))}):h("p",{cls:"card mute"},"مفيش حجوزات لسه."));
   const set=(id,status)=>async()=>{try{await db.collection("users").doc(id).update({status});render()}catch(x){msg("العملية متمتش.")}};
-  return h("div",{cls:"page"},stats,recent,h("h2",{},"أصحاب الملاعب"),us.docs.length?us.docs.map(d=>{const u=d.data();
+  const pc={};sl.forEach(x=>{const o=pc[x.pitch]||(pc[x.pitch]={t:0,c:0});o.t++;if(x.status==="confirmed")o.c++});
+  const perPitch=h("div",{cls:"page"},h("h2",{},"إحصائيات كل ملعب"),ps.size?ps.docs.map(d=>{const q=d.data(),o=pc[d.id]||{t:0,c:0};return h("div",{cls:"card"},h("h3",{},q.name+(q.active?"":" (موقوف)")),h("p",{cls:"mute"},"📍 "+q.area+(q.address?" · "+q.address:"")+" · صاحب الملعب: "+(q.ownerName||"-")),h("p",{},q.price+" جنيه/ساعة · عربون "+q.deposit+" · من "+fmt(q.openHour)+" إلى "+fmt(q.closeHour)),h("div",{cls:"row"},h("span",{cls:"tag"},"كل الحجوزات "+o.t),h("span",{cls:"tag ok"},"متأكدة "+o.c),h("span",{cls:"tag"},"في الانتظار "+(o.t-o.c)),h("b",{},(o.c*q.deposit)+" ج عربون")))}):h("p",{cls:"card mute"},"مفيش ملاعب لسه."));
+  return h("div",{cls:"page"},stats,perPitch,recent,h("h2",{},"أصحاب الملاعب"),us.docs.length?us.docs.map(d=>{const u=d.data();
     return h("div",{cls:"card"},h("h3",{},u.name),h("p",{cls:"mute",dir:"ltr"},u.phone+" · "+u.email),h("span",{cls:"tag"+(u.status==="approved"?" ok":"")},{approved:"موافَق عليه",pending:"في انتظار الموافقة",rejected:"مرفوض"}[u.status]),
       h("div",{cls:"row"},u.status!=="approved"?h("button",{cls:"main",onclick:set(d.id,"approved")},"موافقة"):null,u.status!=="rejected"?h("button",{onclick:set(d.id,"rejected")},"رفض"):null))}):h("p",{cls:"card mute"},"مفيش أصحاب ملاعب لسه."),
     h("h2",{},"كل الملاعب ("+ps.docs.length+")"),ps.docs.map(d=>{const p=d.data();return h("div",{cls:"card"},h("h3",{},p.name+" · "+p.area),
