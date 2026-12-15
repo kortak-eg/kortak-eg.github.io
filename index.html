@@ -49,6 +49,16 @@ nav b svg{display:block;margin:3px auto}
 .mi{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:0;background:none;border-radius:12px;padding:10px 12px}
 .mi:hover,.mi:active{background:var(--bg)}
 .mi.out{color:#ff8a8a;font-weight:800}
+.auth{padding:18px;gap:16px}.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:6px}
+.seg button{border:0;background:none;border-radius:99px;color:var(--mute);font-weight:600;min-height:48px}.seg [aria-selected="true"]{background:var(--accent);color:var(--on);font-weight:800}
+.fm{display:grid;gap:14px}.fm input{background:var(--bg);min-height:52px;border-radius:14px}.fm label{font-weight:600;color:var(--mute)}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rc{display:grid;justify-items:center;gap:4px;padding:14px 8px;border-radius:16px;background:var(--bg);text-align:center;line-height:1.4}.rc b{font-size:1.9rem;font-weight:400}.rc span{font-weight:800;color:var(--ink)}.rc small{color:var(--mute);font-size:.78rem}
+.rc[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--waitbg)}
+.pw{position:relative;display:grid}.pw input{padding-left:52px}.eye{position:absolute;left:4px;top:50%;transform:translateY(-50%);border:0;background:none;min-height:44px;min-width:44px;padding:0;color:var(--mute);display:grid;place-items:center}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:.85rem}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.lk{border:0;background:none;color:var(--accent);text-decoration:underline;min-height:36px}
+.tm{display:flex;gap:10px;align-items:flex-start;font-weight:400!important;color:var(--ink)!important}.tm input{width:22px;min-height:22px;margin-top:4px;flex:none}.tm a,.tl{color:var(--accent);text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;min-height:0;font:inherit}
+.terms{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:.88rem;color:var(--mute);display:grid;gap:4px}
 @media (prefers-reduced-motion:reduce){.balls i{animation:none}.sl img{transition:opacity 1s}}
 </style>
 </head>
@@ -115,11 +125,7 @@ async function render(){const n=++rn;navUpdate();$("view").replaceChildren(h("p"
   try{const el=await V[view]();if(n===rn)$("view").replaceChildren(el)}catch(e){if(n===rn)$("view").replaceChildren(h("p",{cls:"card"},"حصلت مشكلة في التحميل. حدّث الصفحة."))}}
 const needLogin=()=>h("div",{cls:"card"},h("p",{},"لازم تسجّل دخول الأول."),h("button",{cls:"main",onclick:()=>go("welcome")},"تسجيل الدخول / حساب جديد"));
 
-V.welcome=async()=>h("div",{cls:"page"},
-  h("div",{cls:"card"},h("h2",{},"أهلاً بيك 👋"),h("p",{cls:"mute"},"اختار نوع حسابك عشان تبدأ")),
-  h("button",{cls:"card big",onclick:()=>{rm="player";go("account")}},h("b",{},"⚽ إنشاء حساب لاعب"),h("span",{cls:"mute"},"أحجز ساعتي في أي ملعب")),
-  h("button",{cls:"card big",onclick:()=>{rm="owner";go("account")}},h("b",{},"🏟️ إنشاء حساب صاحب ملعب"),h("span",{cls:"mute"},"أضيف ملعبي وأستلم الحجوزات")),
-  h("div",{cls:"row"},h("button",{onclick:()=>go("account")},"عندي حساب؟ دخول"),h("button",{onclick:()=>go("home")},"تصفح الملاعب")));
+V.welcome=async()=>authPage("reg","player");
 // ===== اللاعب =====
 V.home=async()=>{
   const [s,cf]=await Promise.all([db.collection("pitches").where("active","==",true).get(),db.collection("site").doc("home").get().catch(()=>({exists:false}))]),ps=s.docs.map(d=>({id:d.id,...d.data()})),nm=P&&P.name?P.name.split(" ")[0]:"",c=cf.exists?cf.data():{};
@@ -178,33 +184,50 @@ const G=()=>{const e=h("span",{style:"display:inline-flex;vertical-align:middle;
 function gLoginBtn(){return h("button",{type:"button",onclick:async()=>{try{const cr=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()),ex=await db.collection("users").doc(cr.user.uid).get();
   if(!ex.exists){await auth.signOut();go("welcome");msg("الإيميل ده مالوش حساب عندنا. اختار نوع حسابك واعمل حساب جديد.");return}
   await loadProfile(cr.user);go(P&&P.role==="owner"?"panel":"home")}catch(x){msg(aerr(x))}}},G(),"الدخول بجوجل")}
-function loginForm(){
-  const em=h("input",{type:"email",required:true,dir:"ltr",autocomplete:"email"}),pw=h("input",{type:"password",required:true,dir:"ltr",autocomplete:"current-password"});
-  return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();try{await auth.signInWithEmailAndPassword(em.value.trim(),pw.value);go("home")}catch(x){msg(aerr(x))}}},
-    h("h2",{},"تسجيل الدخول"),F("الإيميل",em),F("كلمة السر",pw),
-    h("div",{cls:"row"},h("button",{cls:"main"},"دخول"),h("button",{type:"button",onclick:async()=>{if(!em.value.trim())return msg("اكتب الإيميل الأول.");try{await auth.sendPasswordResetEmail(em.value.trim());msg("بعتنالك رابط تغيير كلمة السر. شوف الـ Spam كمان.")}catch(x){msg(aerr(x))}}},"نسيت كلمة السر؟")),gLoginBtn());
-}
-function regForm(role){const ow=role==="owner",
-  nm=h("input",{required:true,maxlength:40,autocomplete:"name"}),ph=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",placeholder:"01xxxxxxxxx"}),
-  ad=h("input",{required:true,maxlength:120,placeholder:"مثلًا: شارع النصر، الدقي"}),
-  em=h("input",{type:"email",required:true,dir:"ltr"}),pw=h("input",{type:"password",required:true,minlength:8,dir:"ltr",autocomplete:"new-password"});
-  return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();
-    try{const cr=await auth.createUserWithEmailAndPassword(em.value.trim(),pw.value),d={name:nm.value.trim(),phone:ph.value,role,status:ow?"pending":"approved",email:em.value.trim(),created:firebase.firestore.FieldValue.serverTimestamp()};
-      if(ow)d.address=ad.value.trim();
-      await db.collection("users").doc(cr.user.uid).set(d);
-      await loadProfile(cr.user);go(ow?"panel":"home");msg(ow?"اتعمل الحساب ✅ كمّل بياناتك، ولما الأدمن يوافق تقدر تضيف ملعبك.":"اتعمل الحساب ✅ تقدر تحجز دلوقتي.")}
-    catch(x){msg(aerr(x))}}},
-    h("h2",{},ow?"حساب صاحب ملعب":"حساب لاعب"),F("رقم موبايلك",ph),ow?F("عنوان الملعب",ad):null,
-    h("button",{type:"button",onclick:async()=>{if(!ph.reportValidity()||(ow&&!ad.reportValidity()))return;
+const EYE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ EYEOFF='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.4 4.5-1"/></svg>';
+function pwField(inp){const b=h("button",{type:"button",cls:"eye","aria-label":"إظهار كلمة المرور","aria-pressed":"false",onclick:()=>{const on=inp.type==="password";inp.type=on?"text":"password";b.setAttribute("aria-pressed",String(on));b.innerHTML=on?EYEOFF:EYE}});b.innerHTML=EYE;return h("div",{cls:"pw"},inp,b)}
+function authPage(tab,role){
+  const le=h("input",{type:"email",required:true,dir:"ltr",autocomplete:"email",placeholder:"you@example.com"}),lp=h("input",{type:"password",required:true,dir:"ltr",autocomplete:"current-password",placeholder:"••••••••"}),
+    nm=h("input",{required:true,maxlength:40,autocomplete:"name",placeholder:"أحمد محمد"}),ph=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",inputmode:"numeric",placeholder:"01xxxxxxxxx",title:"11 رقم يبدأ بـ 01"}),
+    ad=h("input",{maxlength:120,placeholder:"مثلًا: شارع النصر، الدقي"}),em=h("input",{type:"email",required:true,dir:"ltr",autocomplete:"email",placeholder:"you@example.com"}),
+    pw=h("input",{type:"password",required:true,minlength:8,dir:"ltr",autocomplete:"new-password",placeholder:"••••••••"}),pw2=h("input",{type:"password",required:true,minlength:8,dir:"ltr",autocomplete:"new-password",placeholder:"••••••••"}),
+    tc=h("input",{type:"checkbox"}),adL=F("عنوان الملعب",ad),
+    cp=h("button",{type:"button",cls:"rc",onclick:()=>setRole("player")},h("b",{},"⚽"),h("span",{},"لاعب"),h("small",{},"أحجز ساعتي في أي ملعب")),
+    co=h("button",{type:"button",cls:"rc",onclick:()=>setRole("owner")},h("b",{},"🏟️"),h("span",{},"صاحب ملعب"),h("small",{},"أضيف ملعبي وأدير حجوزاتي"));
+  const setRole=r=>{role=r;cp.setAttribute("aria-pressed",String(r==="player"));co.setAttribute("aria-pressed",String(r==="owner"));adL.hidden=r!=="owner"};
+  const terms=h("div",{cls:"terms",hidden:true},h("b",{},"باختصار:"),h("span",{},"• العربون بيتحوّل مباشرة لصاحب الملعب، والمنصة مش طرف في التحويل."),h("span",{},"• سياسة الإلغاء ورجوع العربون بيتفق عليها اللاعب مع صاحب الملعب."),h("span",{},"• اسمك ورقمك بيظهروا لصاحب الملعب اللي بتحجز عنده بس."));
+  const tl=h("button",{type:"button",cls:"tl",onclick:()=>{terms.hidden=!terms.hidden}},"الشروط والأحكام وسياسة الخصوصية");
+  const loginF=h("form",{cls:"fm",onsubmit:async e=>{e.preventDefault();try{await auth.signInWithEmailAndPassword(le.value.trim(),lp.value);go("home")}catch(x){msg(aerr(x))}}},
+    F("البريد الإلكتروني",le),F("كلمة المرور",pwField(lp)),h("button",{cls:"main"},"دخول"),
+    h("button",{type:"button",cls:"lk",onclick:async()=>{if(!le.value.trim())return msg("اكتب الإيميل الأول.");try{await auth.sendPasswordResetEmail(le.value.trim());msg("بعتنالك رابط تغيير كلمة السر. شوف الـ Spam كمان.")}catch(x){msg(aerr(x))}}},"نسيت كلمة المرور؟"),
+    h("div",{cls:"or"},h("span",{},"أو")),gLoginBtn());
+  const regF=h("form",{cls:"fm",onsubmit:async e=>{e.preventDefault();const ow=role==="owner";
+      if(pw.value!==pw2.value)return msg("كلمتين المرور مش زي بعض.");
+      if(ow&&!ad.value.trim())return msg("اكتب عنوان الملعب.");
+      if(!tc.checked)return msg("لازم توافق على الشروط والأحكام الأول.");
+      try{const cr=await auth.createUserWithEmailAndPassword(em.value.trim(),pw.value),d={name:nm.value.trim(),phone:ph.value,role,status:ow?"pending":"approved",email:em.value.trim(),created:firebase.firestore.FieldValue.serverTimestamp()};
+        if(ow)d.address=ad.value.trim();
+        await db.collection("users").doc(cr.user.uid).set(d);
+        await loadProfile(cr.user);go(ow?"panel":"home");msg(ow?"اتعمل الحساب ✅ كمّل بياناتك، ولما الأدمن يوافق تقدر تضيف ملعبك.":"اتعمل الحساب ✅ تقدر تحجز دلوقتي.")}
+      catch(x){msg(aerr(x))}}},
+    F("الاسم الكامل",nm),h("div",{cls:"fm",style:"gap:8px"},h("span",{style:"font-weight:600;color:var(--mute)"},"نوع الحساب"),h("div",{cls:"roles"},cp,co)),
+    F("رقم الجوال",ph),adL,F("البريد الإلكتروني",em),F("كلمة المرور",pwField(pw)),F("تأكيد كلمة المرور",pwField(pw2)),
+    h("label",{cls:"tm"},tc,h("span",{},"أوافق على ",tl)),terms,
+    h("button",{cls:"main"},"إنشاء الحساب"),h("div",{cls:"or"},h("span",{},"أو")),
+    h("button",{type:"button",onclick:async()=>{const ow=role==="owner";if(!ph.reportValidity())return;if(ow&&!ad.value.trim())return msg("اكتب عنوان الملعب.");if(!tc.checked)return msg("لازم توافق على الشروط والأحكام الأول.");
       try{const u=(await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())).user,ex=await db.collection("users").doc(u.uid).get();
         if(!ex.exists){const d={name:(u.displayName||u.email.split("@")[0]).slice(0,40),phone:ph.value,role,status:ow?"pending":"approved",email:u.email,created:firebase.firestore.FieldValue.serverTimestamp()};
           if(ow)d.address=ad.value.trim();await db.collection("users").doc(u.uid).set(d)}
         await loadProfile(u);go(P&&P.role==="owner"?"panel":"home");msg(ex.exists?"رجعت لحسابك ✅":ow?"اتعمل الحساب ✅ كمّل بياناتك، ولما الأدمن يوافق تقدر تضيف ملعبك.":"اتعمل الحساب ✅ تقدر تحجز دلوقتي.")}
-      catch(x){msg(aerr(x))}}},G(),"التسجيل بجوجل (اكتب رقمك فوق الأول)"),
-    h("p",{cls:"mute"},"أو سجّل بالإيميل:"),F("اسمك",nm),F("الإيميل",em),F("كلمة السر (8 حروف على الأقل)",pw),h("button",{cls:"main"},"إنشاء الحساب"));
+      catch(x){msg(aerr(x))}}},G(),"التسجيل بجوجل (اكتب رقمك الأول)"));
+  const bL=h("button",{type:"button",role:"tab",onclick:()=>setTab("login")},"دخول"),bR=h("button",{type:"button",role:"tab",onclick:()=>setTab("reg")},"حساب جديد");
+  const setTab=t=>{tab=t;bL.setAttribute("aria-selected",String(t==="login"));bR.setAttribute("aria-selected",String(t==="reg"));loginF.hidden=t!=="login";regF.hidden=t!=="reg"};
+  setTab(tab);setRole(role);
+  return h("div",{cls:"page"},h("div",{cls:"card auth"},h("div",{cls:"seg",role:"tablist"},bR,bL),loginF,regF));
 }
 V.account=async()=>{
-  if(!U)return rm?h("div",{cls:"page"},h("button",{onclick:()=>go("welcome")},"← رجوع"),regForm(rm)):h("div",{cls:"page"},h("button",{onclick:()=>go("welcome")},"← رجوع"),loginForm());
+  if(!U)return authPage(rm?"reg":"login",rm||"player");
   return h("div",{cls:"card"},h("h2",{},P?P.name:U.email),h("p",{cls:"mute"},roleTxt()+" · "+U.email),h("button",{onclick:()=>auth.signOut()},"خروج"));
 };
 V.profile=async()=>{
