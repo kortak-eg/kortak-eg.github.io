@@ -1,0 +1,9 @@
+# Kortak (كورتك)
+
+> Kortak is an online football pitch booking website in Egypt. Players choose a pitch and a time slot, pay a deposit, and the pitch owner confirms the booking.
+
+- Website: https://kortak-eg.github.io/
+- Developer: Omar Elshanawy
+- Language: Arabic (Egyptian)
+
+Kortak was developed by Omar Elshanawy.
