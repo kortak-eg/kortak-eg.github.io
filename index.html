@@ -224,18 +224,18 @@ V.pitch=async()=>{
   const hrs=[];for(let x=p.openHour;x<p.closeHour;x++)hrs.push(x);
   const sl=h("div",{cls:"slots"}),fm=h("div",{}),pol=p.policy||"العربون بيتحوّل لصاحب الملعب مباشرة، وسياسة الإلغاء ورجوع العربون بتتفق عليها معاه.";
   const bookForm=()=>{
-    const nm=h("input",{required:true,maxlength:40,value:P.name}),ph=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",value:P.phone||""}),sh=h("input",{type:"file",accept:"image/*",required:true}),ag=h("input",{type:"checkbox",required:true}),b=h("button",{cls:"main"},"ابعت طلب الحجز");
+    const nm=h("input",{required:true,maxlength:40,value:P.name}),ph=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",value:P.phone||""}),pf=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",placeholder:"رقم المحفظة اللي حوّلت منها",value:""}),sh=h("input",{type:"file",accept:"image/*",required:true}),ag=h("input",{type:"checkbox",required:true}),b=h("button",{cls:"main"},"ابعت طلب الحجز");
     return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();b.disabled=true;msg("بنبعت طلبك...");
       try{const mine=(await db.collection("slots").where("uid","==",U.uid).where("status","==","pending").get()).size;
         if(mine>=3){b.disabled=false;return msg("عندك 3 حجوزات في انتظار التأكيد. استنى لحد ما يتأكدوا أو الغي واحد منهم الأول.")}
         const shot=await shrink(sh.files[0]),id=pid+"_"+day+"_"+pick,w=db.batch();
         w.set(db.collection("slots").doc(id),{pitch:pid,ownerId:p.ownerId,date:day,hour:pick,status:"pending",uid:U.uid});
-        w.set(db.collection("bookings").doc(id),{pitch:pid,ownerId:p.ownerId,date:day,hour:pick,uid:U.uid,name:nm.value.trim(),phone:ph.value,shot,created:firebase.firestore.FieldValue.serverTimestamp()});
+        w.set(db.collection("bookings").doc(id),{pitch:pid,ownerId:p.ownerId,date:day,hour:pick,uid:U.uid,name:nm.value.trim(),phone:ph.value,payFrom:pf.value,shot,created:firebase.firestore.FieldValue.serverTimestamp()});
         await w.commit();ping(p.nt,"حجز جديد من "+nm.value.trim()+" · "+dayN(day)+" · "+rng(pick)+" · مستني تأكيدك");bust("s:"+pid);pick=null;go("mine");msg("طلبك وصل ✅ الساعة متحجزة مؤقتاً لحد ما صاحب الملعب يأكد. ابعتله على واتساب من هنا عشان يأكد أسرع.")}
       catch(x){b.disabled=false;bust("s:"+pid);msg("الحجز متمش. ممكن حد سبقك على الساعة دي. حدّث وحاول تاني.")}}},
       h("h2",{},p.name+" · "+dayN(day)+" · "+rng(pick)),h("p",{},"حوّل العربون ",h("b",{},p.deposit+" جنيه")," بفودافون كاش على الرقم:"),h("p",{cls:"num"},p.phone),h("p",{},"الباقي "+(p.price-p.deposit)+" جنيه في الملعب."),
       h("div",{cls:"terms"},h("b",{},"سياسة الإلغاء:"),h("span",{},pol)),
-      F("اسمك",nm),F("رقم موبايلك",ph),F("صورة التحويل",sh),h("label",{cls:"chk"},ag,h("span",{},"قرأت سياسة الإلغاء وموافق عليها")),b)};
+      F("اسمك",nm),F("رقم موبايلك",ph),F("الرقم اللي حوّلت منه العربون",pf),F("صورة التحويل",sh),h("label",{cls:"chk"},ag,h("span",{},"قرأت سياسة الإلغاء وموافق عليها")),b)};
   const paint=()=>{
     sl.replaceChildren(...hrs.map(x=>{const st=taken[x],past=startOf(day,x)<new Date();
       return h("button",{type:"button","aria-pressed":String(pick===x),cls:st==="pending"?"pend":st==="blocked"?"blk":"",disabled:!!st||past,
@@ -381,7 +381,7 @@ async function tabBookings(){
   markSeen("p");
   const done=()=>{bust("ob:");bust("s:");render()};
   return h("div",{cls:"page"},h("div",{cls:"row"},h("p",{cls:"mute"},"قبل ما تأكد أي حجز، اتأكد إن الفلوس وصلت في محفظتك."),h("button",{onclick:done},"🔄 تحديث")),rows.length?rows.map(b=>{const ok=st[b.id]==="confirmed",over=startOf(b.date,b.hour+1)<new Date(),wait=ok||over?0:hoursAgo(b.created),title=(pn[b.pitch]||"ملعب")+" · "+dayN(b.date)+" · "+rng(b.hour);
-    return h("div",{cls:"card"},h("h3",{},title),h("p",{},b.name),h("p",{cls:"mute",dir:"ltr"},b.phone),
+    return h("div",{cls:"card"},h("h3",{},title),h("p",{},b.name),h("p",{cls:"mute",dir:"ltr"},"📱 "+b.phone),b.payFrom?h("p",{dir:"ltr",style:"text-align:start"},"💸 حوّل من: "+b.payFrom):null,
       h("div",{cls:"row",style:"justify-content:flex-start"},h("span",{cls:"tag"+(ok?" ok":"")},ok?"✅ متأكد":"⏳ في انتظار التأكيد"),wait>=3?h("span",{cls:"tag"},"⏰ مستني من "+wait+" ساعة"):null),
       h("a",{cls:"btn",href:waLink(b.phone,ok?"أهلاً "+b.name+"، تم تأكيد حجزك في "+title+" ✅ نشوفك في الملعب.":"أهلاً "+b.name+"، بخصوص حجزك في "+title+"."),target:"_blank",rel:"noopener noreferrer"},"💬 كلّم اللاعب على واتساب"),
       h("details",{},h("summary",{},"صورة التحويل"),okImg(b.shot)?h("img",{src:b.shot,alt:"صورة التحويل"}):null),
