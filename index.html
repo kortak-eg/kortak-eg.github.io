@@ -75,6 +75,7 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 .prose{line-height:1.9}.prose ul{margin:0;padding-inline-start:20px}.prose h3{margin-top:6px}
 .bdg{position:absolute;top:-2px;inset-inline-end:calc(50% - 26px);min-width:18px;height:18px;border-radius:99px;background:#ff5a5a;color:#fff;font-size:.7rem;font-weight:800;line-height:18px;text-align:center;padding:0 4px;box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){.balls i{animation:none}.sl img{transition:opacity 1s}}
+.dev{text-align:center;direction:ltr;color:var(--mute);font-size:.8rem;letter-spacing:.03em;padding:12px 0 4px}
 </style>
 </head>
 <body>
@@ -191,7 +192,8 @@ V.home=async()=>{
   clearInterval(window._t);window._t=setInterval(()=>{if(view!=="home"){clearInterval(window._t);return}document.querySelectorAll(".sl").forEach(e=>{const m=e.querySelectorAll("img");if(m.length<2)return;let i=+e.dataset.i||0;m[i].classList.remove("on");i=(i+1)%m.length;m[i].classList.add("on");e.dataset.i=i})},3000);
   return h("div",{cls:"page"},balls,hero,h("div",{cls:"sec"},h("h2",{},"ملاعب مميزة"),h("button",{onclick:()=>go("book")},"شوف الكل")),
     ps.length?h("div",{cls:"rail"},ps.slice(0,8).map(card)):h("p",{cls:"card mute"},"لسه مفيش ملاعب متاحة. ارجع قريب."),
-    h("h2",{},"بتحجز إزاي؟"),h("div",{cls:"steps"},h("div",{},h("b",{},"🏟️"),"اختار ملعب"),h("div",{},h("b",{},"💸"),"ادفع العربون"),h("div",{},h("b",{},"✅"),"استنى التأكيد")));
+    h("h2",{},"بتحجز إزاي؟"),h("div",{cls:"steps"},h("div",{},h("b",{},"🏟️"),"اختار ملعب"),h("div",{},h("b",{},"💸"),"ادفع العربون"),h("div",{},h("b",{},"✅"),"استنى التأكيد")),
+    h("p",{cls:"dev"},"Developed by Omar Elshanawy"));
 };
 V.book=async()=>{
   const [ps,rt]=await Promise.all([activePitches(),ratings()]),areas=[...new Set(ps.map(p=>p.area))];
