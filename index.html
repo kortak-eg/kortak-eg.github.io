@@ -955,7 +955,7 @@ async function tabProfile(){
     h("h3",{},"بياناتي"),img,F("صورتك",fi),F("اسمك",nm),F("رقم موبايلك",tl),ow?F("المحافظة",gv):null,ow?F("المركز / المدينة / الحي",cn):null,ow?F("عنوان الملعب بالتفصيل",ad):null,h("button",{cls:"main"},"حفظ"));
 }
 // ===== إشعارات ntfy لصاحب الملعب =====
-const ntfyPost=(t,title,body,click)=>fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:t,title,message:body,tags:["soccer"],priority:4,click})}).catch(()=>{});
+const ntfyPost=(t,title,body,click)=>fetch("https://ntfy.sh/"+encodeURIComponent(t)+"?title="+encodeURIComponent(title)+"&tags=soccer&priority=4"+(click?"&click="+encodeURIComponent(click):""),{method:"POST",body}).then(r=>r.ok?"":"HTTP "+r.status).catch(e=>String(e&&e.message||e));
 function ntfyCard(){
   const t=P.ntfyTopic,
     set=async v=>{try{await db.collection("users").doc(U.uid).update({ntfyTopic:v});const ps=await db.collection("pitches").where("ownerId","==",U.uid).get(),w=db.batch();ps.docs.forEach(x=>w.update(x.ref,{nt:v}));await w.commit();bust("pitches");bust("p:");bust("op:");await loadProfile(U);render();msg(v?"الإشعارات اتفعّلت ✅":"الإشعارات اتوقفت.")}catch(e){msg("متحفظش ("+(e.code||e.message)+"). راجع الرولز.")}},
@@ -971,7 +971,7 @@ function ntfyCard(){
     h("div",{cls:"row",style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},
       h("a",{cls:"btn main",href:"ntfy://ntfy.sh/"+t},"افتح في ntfy"),
       h("button",{type:"button",onclick:()=>navigator.clipboard.writeText(t).then(()=>msg("اتنسخ ✅"),()=>msg(t))},"نسخ الموضوع"),
-      h("button",{type:"button",onclick:()=>{ntfyPost(t,"🏟️ كورتك","إشعار تجريبي: الإشعارات شغالة ✅","");msg("بعتنالك إشعار تجريبي.")}},"إشعار تجريبي"),
+      h("button",{type:"button",onclick:async()=>{msg("بنبعت...");const e=await ntfyPost(t,"🏟️ Kortak","إشعار تجريبي: الإشعارات شغالة ✅","");msg(e?"الإرسال فشل: "+e+" (راجع النت أو مانع الإعلانات).":"السيرفر استلم الإشعار ✅ لو ماوصلش راجع إعدادات تطبيق ntfy.")}},"إشعار تجريبي"),
       h("button",{type:"button",onclick:()=>confirm("توقف الإشعارات؟")&&set("")},"إيقاف")),
     h("p",{cls:"mute"},"متشاركش اسم الموضوع مع حد."))}
 // ===== صفحات التواصل والخصوصية =====
