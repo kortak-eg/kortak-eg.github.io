@@ -2,7 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a1226">
 <script>try{var __m=localStorage.getItem("kt_theme");if(__m==="light"||__m==="dusk")document.documentElement.setAttribute("data-theme",__m)}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
@@ -119,11 +120,33 @@ body,.card,nav,.mp,.pc,.mi{transition:background-color .45s,color .45s,border-co
 @keyframes shine{to{background-position:-250% 0}}
 @keyframes pop{50%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){.ah .ball,.ah .ash,.ah h2,.ah p,.auth,.fm>*,.auth button.main,.auth .rc{animation:none!important}}
+
+/* ===== شكل التطبيق ===== */
+:root{--vx:-26px}html[dir=ltr]{--vx:26px}
+html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+input,textarea{-webkit-user-select:text;user-select:text}
+main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+header{position:sticky;top:0;z-index:3;margin:-14px -16px 0;padding:calc(8px + env(safe-area-inset-top,0px)) 20px 8px;background:var(--nav);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.lg{min-height:36px;padding:2px 14px;border-radius:99px;font-weight:800;color:var(--accent-ink)}
+#view.vin>*{animation:vin .3s cubic-bezier(.2,.8,.3,1) both}
+@keyframes vin{from{opacity:0;transform:translateX(var(--vx))}to{opacity:1;transform:none}}
+nav button:active b{transform:scale(.85)}
+@media (prefers-reduced-motion:reduce){#view.vin>*{animation:none}}
+/* اختيار الدولة */
+.pb{display:flex;direction:ltr;gap:8px;align-items:stretch}.pb input{flex:1;min-width:0}
+.cb{display:flex;align-items:center;gap:6px;flex:none;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:0 12px;min-height:52px;color:var(--ink);cursor:pointer;font-weight:600}.cb .fl{font-size:1.5rem;line-height:1}
+.cs{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.cs>div{background:var(--card);width:min(640px,100%);max-height:78vh;border-radius:22px 22px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:10px;grid-template-rows:auto auto 1fr;animation:up .25s ease both}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.cs .ls{overflow:auto;display:grid;align-content:start}
+.cs .ci{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;border-radius:12px;padding:8px 10px;text-align:start}.cs .ci:active,.cs .ci[aria-selected=true]{background:var(--bg)}.cs .ci .fl{font-size:1.5rem}.cs .ci b{margin-inline-start:auto;direction:ltr;color:var(--mute);font-weight:600}
+html[dir=ltr] .eye{left:auto;right:4px}html[dir=ltr] .pw input{padding-left:14px;padding-right:52px}html[dir=ltr] .mp{left:auto;right:12px}
 </style>
 </head>
 <body>
 <main>
-<header><h1>🏟️ كورتك</h1><p>احجز ساعتك في أقرب ملعب ليك</p></header>
+<header><h1>🏟️ كورتك</h1><button type="button" id="lg" class="lg" aria-label="Language"></button><p>احجز ساعتك في أقرب ملعب ليك</p></header>
 <p id="msg" class="card" role="alert" hidden></p>
 <div id="view"></div>
 <noscript><p>Kortak (كورتك) - Developed by Omar Elshanawy</p></noscript>
@@ -144,14 +167,160 @@ body,.card,nav,.mp,.pc,.mi{transition:background-color .45s,color .45s,border-co
 const C={apiKey:"AIzaSyAfIUo-DF7CSlVkAjcC7H669hgSvaxSBkw",authDomain:"malabena.firebaseapp.com",projectId:"malabena",appId:"1:17230054331:web:b518b3da3245b33fc9fa9e"};
 
 const $=id=>document.getElementById(id);
+
+// ===== اللغة + اختيار الدولة =====
+let LANG="ar";try{LANG=localStorage.getItem("kt_lang")==="en"?"en":"ar"}catch(e){}
+document.documentElement.lang=LANG;document.documentElement.dir=LANG==="en"?"ltr":"rtl";
+function toggleLang(){try{localStorage.setItem("kt_lang",LANG==="en"?"ar":"en")}catch(e){}location.reload()}
+const D1=`كورتك|Kortak
+الرئيسية|Home
+احجز|Book
+حجوزاتي|My bookings
+لوحتي|Dashboard
+القائمة|Menu
+احجز ساعتك في أقرب ملعب ليك|Book your hour at the nearest pitch
+احجز ملعبك من أي مكان|Book a pitch from anywhere
+دخول|Log in
+حساب جديد|Sign up
+إنشاء الحساب|Create account
+البريد الإلكتروني|Email
+كلمة المرور|Password
+تأكيد كلمة المرور|Confirm password
+نسيت كلمة المرور؟|Forgot password?
+أو|or
+الاسم الكامل|Full name
+نوع الحساب|Account type
+رقم الجوال|Mobile number
+لاعب|Player
+أحجز ساعتي في أي ملعب|Book my hour at any pitch
+صاحب ملعب|Pitch owner
+أضيف ملعبي وأدير حجوزاتي|List my pitch and manage bookings
+المحافظة|Governorate
+اختار المحافظة|Choose governorate
+المركز / المدينة / الحي|District / city / area
+عنوان الملعب بالتفصيل|Full pitch address
+أحمد محمد|John Smith
+مثلًا: شارع النصر، الدقي|e.g. Al-Nasr St, Dokki
+مثلًا: مركز طنطا أو الدقي|e.g. Tanta or Dokki
+أوافق على |I agree to the 
+الشروط والأحكام وسياسة الخصوصية|Terms and Privacy Policy
+باختصار:|In short:
+• العربون بيتحوّل مباشرة لصاحب الملعب، والمنصة مش طرف في التحويل.|• The deposit goes directly to the pitch owner; the platform is not part of the transfer.
+• سياسة الإلغاء ورجوع العربون بيتفق عليها اللاعب مع صاحب الملعب.|• Cancellation and deposit refunds are agreed between you and the pitch owner.
+• اسمك ورقمك بيظهروا لصاحب الملعب اللي بتحجز عنده بس.|• Your name and number are shown only to the pitch owner you book with.
+التسجيل بجوجل (اكتب رقمك الأول)|Sign up with Google (enter your number first)
+اكتب الإيميل الأول.|Enter your email first.
+بعتنالك رابط تغيير كلمة السر. شوف الـ Spam كمان.|We sent you a reset link. Check Spam too.
+كلمتين المرور مش زي بعض.|Passwords don't match.
+اختار المحافظة واكتب المركز وعنوان الملعب.|Choose the governorate and enter the district and pitch address.
+لازم توافق على الشروط والأحكام الأول.|You need to accept the terms first.
+اتعمل الحساب ✅ تقدر تحجز دلوقتي.|Account created ✅ You can book now.
+اتعمل الحساب ✅ كمّل بياناتك، ولما الأدمن يوافق تقدر تضيف ملعبك.|Account created ✅ Complete your details; once the admin approves you can add your pitch.
+رجعت لحسابك ✅|Welcome back ✅
+الإيميل أو كلمة السر غلط.|Wrong email or password.
+الإيميل ده مسجل قبل كده.|This email is already registered.
+كلمة السر ضعيفة (8 حروف على الأقل).|Weak password (at least 8 characters).
+الإيميل مكتوب غلط.|Invalid email.
+محاولات كتير. استنى شوية.|Too many attempts. Please wait.
+العملية متمتش. حاول تاني.|That didn't work. Try again.
+ثانية واحدة...|One moment...
+حصلت مشكلة في التحميل. حدّث الصفحة.|Loading failed. Refresh the page.
+احجز دلوقتي|Book now
+إنشاء حساب|Create account
+شوف الكل|See all
+ملاعب مميزة|Featured pitches
+بتحجز إزاي؟|How does it work?
+اختار ملعب|Pick a pitch
+ادفع العربون|Pay the deposit
+استنى التأكيد|Wait for confirmation
+احجز ملعبك في دقيقة|Book your pitch in a minute
+اختار الملعب والساعة، ادفع العربون، وخلاص.|Pick a pitch and hour, pay the deposit, done.
+لسه مفيش ملاعب متاحة. ارجع قريب.|No pitches available yet. Check back soon.
+تسجيل الدخول / حساب جديد|Log in / Sign up
+تسجيل الخروج|Log out
+الملف الشخصي|Profile
+تواصل معنا|Contact us
+الخصوصية والشروط|Privacy & terms
+فعّل إشعارات الجهاز|Enable device notifications
+المظهر|Theme
+مظهر الموقع|Site theme
+فاتح|Light
+غروب|Dusk
+داكن|Dark
+لازم تسجّل دخول الأول.|You need to log in first.
+جنيه|EGP
+عربون |Deposit 
+ساعة|hour
+دقيقة|min`;
+const GV=`القاهرة|Cairo
+الجيزة|Giza
+الإسكندرية|Alexandria
+القليوبية|Qalyubia
+الشرقية|Sharqia
+الدقهلية|Dakahlia
+الغربية|Gharbia
+المنوفية|Monufia
+البحيرة|Beheira
+كفر الشيخ|Kafr El-Sheikh
+دمياط|Damietta
+بورسعيد|Port Said
+الإسماعيلية|Ismailia
+السويس|Suez
+شمال سيناء|North Sinai
+جنوب سيناء|South Sinai
+الفيوم|Faiyum
+بني سويف|Beni Suef
+المنيا|Minya
+أسيوط|Asyut
+سوهاج|Sohag
+قنا|Qena
+الأقصر|Luxor
+أسوان|Aswan
+البحر الأحمر|Red Sea
+الوادي الجديد|New Valley
+مطروح|Matrouh`;
+const pr=t=>t.split("\n").map(l=>l.split("|"));
+const EXA=new Map(pr(D1).concat(pr(GV)).map(([a,b])=>[a.trim(),b.trim()]));
+const PART=pr(D1).concat(pr(GV)).filter(([a])=>a.length>=8).concat(pr(GV)).sort((x,y)=>y[0].length-x[0].length);
+const AR=/[\u0600-\u06FF]/;
+const trs=s=>{if(LANG!=="en"||!s||!AR.test(s))return s;const t=s.trim();if(EXA.has(t))return s.replace(t,EXA.get(t));for(const [a,b] of PART)if(s.includes(a))s=s.split(a).join(b);return s};
+function trDom(r){if(LANG!=="en")return;
+  const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=trs(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+  if(r.nodeType===1)[r,...r.querySelectorAll("[placeholder],[title],[aria-label]")].forEach(e=>["placeholder","title","aria-label"].forEach(a=>{const v=e.getAttribute&&e.getAttribute(a);if(v&&AR.test(v))e.setAttribute(a,trs(v))}))}
+if(LANG==="en"){const _c=window.confirm;window.confirm=s=>_c(trs(s));
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===3){const v=trs(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}else if(n.nodeType===1)trDom(n)}))).observe(document.body,{childList:true,subtree:true})}
+$lg=document.getElementById("lg");$lg.textContent=LANG==="en"?"عربي":"EN";$lg.onclick=toggleLang;
+if(LANG==="en"){document.title="Kortak - Book a football pitch online";document.querySelectorAll("nav,header").forEach(trDom)}
+const CC="EG20 SA966 AE971 KW965 QA974 BH973 OM968 JO962 LB961 SY963 IQ964 PS970 YE967 LY218 TN216 DZ213 MA212 SD249 SS211 SO252 DJ253 MR222 KM269 US1 CA1 GB44 DE49 FR33 IT39 ES34 PT351 NL31 BE32 CH41 AT43 SE46 NO47 DK45 FI358 IE353 GR30 TR90 CY357 RU7 UA380 PL48 CZ420 RO40 BG359 HU36 RS381 IR98 AF93 PK92 IN91 BD880 LK94 NP977 CN86 JP81 KR82 HK852 SG65 MY60 TH66 VN84 ID62 PH63 AU61 NZ64 BR55 AR54 MX52 CL56 CO57 PE51 VE58 ZA27 NG234 GH233 KE254 ET251 TZ255 UG256 SN221 CI225 CM237 AO244 MZ258 ZW263 CD243 ML223 NE227 TD235 AZ994 GE995 AM374 KZ7 UZ998 AL355 BA387 HR385 SI386 SK421 LT370 LV371 EE372 IS354 LU352 MT356 MK389".split(" ").map(x=>{const m=/^([A-Z]{2})(\d+)$/.exec(x);return{i:m[1],d:m[2]}});
+const flag=i=>String.fromCodePoint(...[...i].map(c=>127397+c.charCodeAt(0)));
+let RN;try{RN=new Intl.DisplayNames([LANG],{type:"region"})}catch(e){}
+const cname=i=>{try{return RN.of(i)}catch(e){return i}};
+function phoneBox(ph){
+  let cur=CC[0];
+  const fl=h("span",{cls:"fl"},flag(cur.i)),cd=h("span",{},"+"+cur.d),btn=h("div",{cls:"cb",role:"button",tabindex:"0","aria-label":LANG==="en"?"Choose country":"اختار الدولة"},fl,cd,h("span",{"aria-hidden":"true"},"▾"));
+  const show=c=>{cur=c;fl.textContent=flag(c.i);cd.textContent="+"+c.d};
+  const detect=()=>{const v=ph.value.trim();if(v[0]!=="+")return show(CC[0]);const d=v.slice(1);let b=null;for(const c of CC)if(d.startsWith(c.d)&&(!b||c.d.length>b.d.length))b=c;if(b)show(b)};
+  ph.addEventListener("input",detect);
+  ph.addEventListener("blur",()=>{const v=ph.value.trim();if(v[0]==="+"&&v.slice(1).startsWith(cur.d+"0"))ph.value="+"+cur.d+v.slice(cur.d.length+2)});
+  const pick=c=>{const v=ph.value.trim();let rest=v[0]==="+"?v.slice(1).replace(new RegExp("^"+cur.d),""):v.replace(/^0+/,"");ph.value="+"+c.d+rest.replace(/\D/g,"");show(c);ph.focus()};
+  const open=()=>{
+    const q=h("input",{type:"search",placeholder:LANG==="en"?"Search country or code":"ابحث باسم الدولة أو الكود",autocomplete:"off"}),ls=h("div",{cls:"ls"}),
+      list=CC.map(c=>({c,n:cname(c.i)})).sort((a,b)=>a.n.localeCompare(b.n,LANG)),
+      close=()=>sh.remove(),
+      draw=()=>{const t=q.value.trim().replace(/^\+/,"").toLowerCase();ls.replaceChildren(...list.filter(x=>!t||x.n.toLowerCase().includes(t)||x.c.d.startsWith(t)||x.c.i.toLowerCase()===t).map(x=>h("button",{type:"button",cls:"ci","aria-selected":String(x.c===cur),onclick:()=>{pick(x.c);close()}},h("span",{cls:"fl"},flag(x.c.i)),h("span",{},x.n),h("b",{},"+"+x.c.d))))},
+      sh=h("div",{cls:"cs",onclick:e=>{if(e.target===sh)close()}},h("div",{},h("h3",{},LANG==="en"?"Choose your country":"اختار دولتك"),q,ls));
+    q.oninput=draw;draw();document.body.append(sh);q.focus()};
+  btn.onclick=open;btn.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}};
+  return h("div",{cls:"pb"},btn,ph)}
+
 const h=(t,p,...c)=>{const e=document.createElement(t),late={};
   for(const k in p||{}){const v=p[k];if(v==null||v===false)continue;
     if(k==="value"||k==="checked")late[k]=v;else if(k.slice(0,2)==="on"||k==="disabled")e[k]=v;else if(k==="cls")e.className=v;else e.setAttribute(k,v===true?"":v)}
   e.append(...c.flat(9).filter(x=>x!=null&&x!==false));Object.assign(e,late);return e};
 const F=(l,i)=>h("label",{},l,i);
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const dayN=s=>new Date(s+"T12:00").toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
-const fmt=x=>(x%12||12)+(x>=12&&x<24?" م":" ص"),rng=x=>fmt(x)+" – "+fmt(x+1);
+const dayN=s=>new Date(s+"T12:00").toLocaleDateString((LANG==="en"?"en-GB":"ar-EG"),{weekday:"long",day:"numeric",month:"long"});
+const fmt=x=>(x%12||12)+(x>=12&&x<24?(LANG==="en"?" PM":" م"):(LANG==="en"?" AM":" ص")),rng=x=>fmt(x)+" – "+fmt(x+1);
 const startOf=(d,x)=>{const t=new Date(d+"T00:00");t.setHours(x);return t};
 const DAYS=[...Array(14)].map((_,i)=>iso(new Date(Date.now()+i*864e5)));
 const msg=t=>{$("msg").textContent=t;$("msg").hidden=!t;if(t)scrollTo(0,0)};
@@ -275,6 +444,7 @@ function menuShow(){mo=true;
     if(P)items.push(it("👤","الملف الشخصي",()=>go("profile")));
     items.push(h("div",{cls:"msp"}));
   }
+  items.push(it("🌐",LANG==="en"?"العربية":"English",toggleLang),h("div",{cls:"msp"}));
   items.push(h("small",{cls:"mute tl2"},"المظهر"),themeBox(),h("div",{cls:"msp"}));
   if(U&&notifSupported())items.push(it("🔔","فعّل إشعارات الجهاز",()=>Notification.requestPermission().then(r=>msg(r==="granted"?"الإشعارات اتفعّلت ✅":"الإشعارات مش مفعّلة."))));
   items.push(it("📞","تواصل معنا",()=>go("contact")),it("📄","الخصوصية والشروط",()=>go("privacy")));
@@ -288,8 +458,8 @@ function go(v,id,replace){const prev=view;if(mo)menuHide();if(v!=="account")rm=n
   const hs=hashOf(v,pid);
   if(location.hash!==hs){try{const rep=replace||((prev==="welcome"||prev==="account")&&U&&(v==="home"||v==="panel"));(rep?history.replaceState:history.pushState).call(history,null,"",hs)}catch(e){}}
   render();scrollTo(0,0)}
-async function render(){const n=++rn;navUpdate();$("view").replaceChildren(h("p",{cls:"mute"},"ثانية واحدة..."));
-  try{const el=await V[view]();if(n===rn)$("view").replaceChildren(el)}catch(e){if(n===rn)$("view").replaceChildren(h("p",{cls:"card"},"حصلت مشكلة في التحميل. حدّث الصفحة."))}}
+async function render(){const n=++rn;$("view").classList.remove("vin");navUpdate();$("view").replaceChildren(h("p",{cls:"mute"},"ثانية واحدة..."));
+  try{const el=await V[view]();if(n===rn){$("view").replaceChildren(el);void $("view").offsetWidth;$("view").classList.add("vin")}}catch(e){if(n===rn)$("view").replaceChildren(h("p",{cls:"card"},"حصلت مشكلة في التحميل. حدّث الصفحة."))}}
 const needLogin=()=>h("div",{cls:"card"},h("p",{},"لازم تسجّل دخول الأول."),h("button",{cls:"main",onclick:()=>go("welcome")},"تسجيل الدخول / حساب جديد"));
 
 V.welcome=async()=>authPage("reg","player");
@@ -411,7 +581,7 @@ const EYE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="c
 function pwField(inp){const b=h("button",{type:"button",cls:"eye","aria-label":"إظهار كلمة المرور","aria-pressed":"false",onclick:()=>{const on=inp.type==="password";inp.type=on?"text":"password";b.setAttribute("aria-pressed",String(on));b.innerHTML=on?EYEOFF:EYE}});b.innerHTML=EYE;return h("div",{cls:"pw"},inp,b)}
 function authPage(tab,role){
   const le=h("input",{type:"email",required:true,dir:"ltr",autocomplete:"email",placeholder:"you@example.com"}),lp=h("input",{type:"password",required:true,dir:"ltr",autocomplete:"current-password",placeholder:"••••••••"}),
-    nm=h("input",{required:true,maxlength:40,autocomplete:"name",placeholder:"أحمد محمد"}),ph=h("input",{type:"tel",required:true,pattern:PH_PAT,dir:"ltr",inputmode:"tel",autocomplete:"tel",placeholder:"01xxxxxxxxx أو +491701234567",title:"رقم موبايل من أي دولة (مثال: 01012345678 أو +491701234567)"}),
+    nm=h("input",{required:true,maxlength:40,autocomplete:"name",placeholder:"أحمد محمد"}),ph=h("input",{type:"tel",required:true,pattern:PH_PAT,dir:"ltr",inputmode:"tel",autocomplete:"tel",placeholder:"+20 1xx xxx xxxx",title:"رقم موبايل من أي دولة (مثال: 01012345678 أو +491701234567)"}),
     ad=h("input",{maxlength:120,placeholder:"مثلًا: شارع النصر، الدقي"}),em=h("input",{type:"email",required:true,dir:"ltr",autocomplete:"email",placeholder:"you@example.com"}),
     pw=h("input",{type:"password",required:true,minlength:8,dir:"ltr",autocomplete:"new-password",placeholder:"••••••••"}),pw2=h("input",{type:"password",required:true,minlength:8,dir:"ltr",autocomplete:"new-password",placeholder:"••••••••"}),
     tc=h("input",{type:"checkbox"}),gv=govSel(""),cn=h("input",{maxlength:40,placeholder:"مثلًا: مركز طنطا أو الدقي"}),adL=h("div",{cls:"fm",style:"gap:14px"},F("المحافظة",gv),F("المركز / المدينة / الحي",cn),F("عنوان الملعب بالتفصيل",ad)),
@@ -434,7 +604,7 @@ function authPage(tab,role){
         await loadProfile(cr.user);go(ow?"panel":"home");msg(ow?"اتعمل الحساب ✅ كمّل بياناتك، ولما الأدمن يوافق تقدر تضيف ملعبك.":"اتعمل الحساب ✅ تقدر تحجز دلوقتي.")}
       catch(x){msg(aerr(x))}}},
     F("الاسم الكامل",nm),h("div",{cls:"fm",style:"gap:8px"},h("span",{style:"font-weight:600;color:var(--mute)"},"نوع الحساب"),h("div",{cls:"roles"},cp,co)),
-    F("رقم الجوال",ph),adL,F("البريد الإلكتروني",em),F("كلمة المرور",pwField(pw)),F("تأكيد كلمة المرور",pwField(pw2)),
+    F("رقم الجوال",phoneBox(ph)),adL,F("البريد الإلكتروني",em),F("كلمة المرور",pwField(pw)),F("تأكيد كلمة المرور",pwField(pw2)),
     h("label",{cls:"tm"},tc,h("span",{},"أوافق على ",tl)),terms,
     h("button",{cls:"main"},"إنشاء الحساب"),h("div",{cls:"or"},h("span",{},"أو")),
     h("button",{type:"button",onclick:async()=>{const ow=role==="owner";if(!ph.reportValidity())return;if(ow&&!(gv.value&&cn.value.trim()&&ad.value.trim()))return msg("اختار المحافظة واكتب المركز وعنوان الملعب.");if(!tc.checked)return msg("لازم توافق على الشروط والأحكام الأول.");
@@ -556,7 +726,7 @@ async function tabSub(){
 let ast="stats",plList=[],plLast=null,plDone=false;
 const U_=()=>db.collection("users"),allPitches=()=>cached("adm:pitches",async()=>(await db.collection("pitches").get()).docs.map(d=>({id:d.id,...d.data()})));
 const admBox=(n,l)=>h("div",{cls:"card",style:"text-align:center"},h("div",{cls:"num",style:"font-size:1.4rem"},String(n)),h("small",{cls:"mute"},l));
-const admDt=x=>x&&x.toDate?x.toDate().toLocaleDateString("ar-EG"):"";
+const admDt=x=>x&&x.toDate?x.toDate().toLocaleDateString((LANG==="en"?"en-GB":"ar-EG")):"";
 async function admStats(){
   const D=await cached("adm:stats",async()=>{
     const ps=await allPitches(),sl=db.collection("slots"),pc=await Promise.all(ps.map(async q=>{const [a,c,bk]=await Promise.all([countOf(sl.where("pitch","==",q.id)),countOf(sl.where("pitch","==",q.id).where("status","==","confirmed")),countOf(sl.where("pitch","==",q.id).where("status","==","blocked"))]);return [a-bk,c,bk]}));
@@ -614,7 +784,7 @@ async function admRegs(){
   const dt=h("input",{type:"date",value:rdt,max:iso(new Date()),onchange:e=>{rdt=e.target.value;render()}}),
     rl=h("select",{value:rrl,onchange:e=>{rrl=e.target.value;render()}},[["","الكل"],["player","لاعبين"],["owner","أصحاب ملاعب"]].map(([k,l])=>h("option",{value:k},l)));
   rl.value=rrl;
-  const tm=x=>x&&x.toDate?x.toDate().toLocaleString("ar-EG",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}):"";
+  const tm=x=>x&&x.toDate?x.toDate().toLocaleString((LANG==="en"?"en-GB":"ar-EG"),{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}):"";
   return h("div",{cls:"page"},h("h2",{},"المسجلين"),
     h("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},F("اتسجلوا يوم",dt),F("النوع",rl)),
     rdt?h("button",{onclick:()=>{rdt="";render()}},"عرض كل الأيام"):null,
