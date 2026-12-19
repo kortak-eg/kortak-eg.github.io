@@ -183,6 +183,27 @@ const getPlans=()=>cached("plans",async()=>{try{const d=await db.collection("sit
 const waNum=ph=>{const s=String(ph).trim(),d=s.replace(/\D/g,"");if(s.startsWith("+"))return d;if(d.startsWith("00"))return d.slice(2);return /^01[0125][0-9]{8}$/.test(d)?"20"+d.slice(1):d};
 const waLink=(ph,t)=>"https://wa.me/"+waNum(ph)+"?text="+encodeURIComponent(t);
 const PH_PAT="\\+?[0-9]{8,15}"; // رقم موبايل من أي دولة (يفضّل مع كود الدولة)
+// ===== انتهاء الحجز المعلّق تلقائيًا =====
+const PEND_MIN=120; // الحجز اللي صاحب الملعب مردش عليه بيتلغى بعد كام دقيقة. غيّر الرقم لو عايز.
+const pendLeft=t=>t&&t.toMillis?Math.ceil((t.toMillis()+PEND_MIN*6e4-Date.now())/6e4):null; // الدقايق المتبقية، أو null لو الوقت مجهول
+const fmtLeft=m=>m>=60?Math.floor(m/60)+" ساعة"+(m%60?" و"+m%60+" دقيقة":""):m+" دقيقة";
+// بيمسح الحجوزات المعلّقة المنتهية (بعد ما يتأكد من السيرفر إنها لسه معلّقة فعلًا). بيرجّع true/false لكل واحد.
+async function reap(ids){
+  const r=await Promise.allSettled(ids.map(async id=>{const s=await db.collection("slots").doc(id).get();
+    if(s.exists){const d=s.data();if(d.status!=="pending"||(pendLeft(d.created)??1)>0)return false}
+    const w=db.batch();w.delete(db.collection("slots").doc(id));w.delete(db.collection("bookings").doc(id));await w.commit();return true}));
+  bust("s:");bust("ob:");return r.map(x=>x.status==="fulfilled"&&x.value===true)}
+// ===== الروابط وزرار الرجوع =====
+const ROUTES=new Set(["welcome","home","book","pitch","mine","panel","account","profile","contact","privacy"]);
+const hashOf=(v,id)=>"#/"+v+(id?"/"+encodeURIComponent(id):"");
+function readHash(){const m=/^#\/([a-z]+)(?:\/([^/]+))?$/.exec(location.hash);if(!m||!ROUTES.has(m[1]))return false;
+  let id=null;try{id=m[2]?decodeURIComponent(m[2]):null}catch(e){}
+  if(m[1]==="pitch"&&!id)return false;view=m[1];pid=id;return true}
+const sync=()=>{try{const hs=hashOf(view,pid);if(location.hash!==hs)history.replaceState(null,"",hs)}catch(e){}};
+const shareUrl=id=>location.origin+location.pathname+hashOf("pitch",id);
+async function sharePitch(p){const url=shareUrl(p.id);
+  try{if(navigator.share){await navigator.share({title:p.name,text:p.name+" على كورتك ⚽",url});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(url);msg("اتنسخ لينك الملعب ✅")}catch(e){msg(url)}}
 const safeUrl=s=>typeof s==="string"&&/^https:\/\/[^\s]+$/.test(s)?s:"";
 const AM=["إضاءة ليلية","غرف تغيير","كافيتريا","باركينج","حمامات"],SF=["نجيل صناعي","نجيل طبيعي","أسفلت","أرضية مطاطية"],SZ=["5×5","6×6","7×7","11×11"];
 const starTxt=n=>"★".repeat(n)+"☆".repeat(5-n);
@@ -191,9 +212,6 @@ const ratings=async()=>{const m={};(await allReviews()).forEach(r=>{const x=m[r.
 const rtAvg=(m,id)=>m[id]?m[id].s/m[id].n:0;
 const rtTxt=(m,id)=>m[id]?"⭐ "+(m[id].s/m[id].n).toFixed(1)+" ("+m[id].n+")":"";
 const meta=(p,rt)=>{const t=[rtTxt(rt,p.id),p.size,p.surface,...(p.amenities||[])].filter(Boolean);return t.length?h("div",{cls:"row",style:"justify-content:flex-start;gap:6px"},t.map(x=>h("span",{cls:"tag"},x))):null};
-const genTopic=()=>"kortak-"+[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,"0")).join("");
-const okTopic=s=>typeof s==="string"&&/^kortak-[0-9a-f]{24}$/.test(s);
-async function ping(topic,message){if(!okTopic(topic))return;try{await fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic,title:"كورتك 🔔",message,click:"https://kortak-eg.github.io/",priority:4})})}catch(e){}}
 const GOV=["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","شمال سيناء","جنوب سيناء","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح"];
 const govSel=v=>{const s=h("select",{},h("option",{value:""},"اختار المحافظة"),GOV.map(g=>h("option",{value:g},g)));s.value=GOV.includes(v)?v:"";return s};
 const loc=p=>(p.gov?p.gov+" · ":"")+p.area+(p.address?" · "+p.address:"");
@@ -266,7 +284,10 @@ function menuShow(){mo=true;
   const p=h("div",{cls:"mp",role:"menu"},items),r=document.querySelector("nav").getBoundingClientRect();p.style.bottom=(innerHeight-r.top+8)+"px";
   $("menu").replaceChildren(h("div",{cls:"mbg",onclick:menuHide}),p);$("menu").hidden=false;navUpdate()}
 const menuToggle=()=>mo?menuHide():menuShow();
-function go(v,id){if(mo)menuHide();if(v!=="account")rm=null;view=v;pid=id||null;pick=null;msg("");render();scrollTo(0,0)}
+function go(v,id,replace){const prev=view;if(mo)menuHide();if(v!=="account")rm=null;view=v;pid=id||null;pick=null;msg("");
+  const hs=hashOf(v,pid);
+  if(location.hash!==hs){try{const rep=replace||((prev==="welcome"||prev==="account")&&U&&(v==="home"||v==="panel"));(rep?history.replaceState:history.pushState).call(history,null,"",hs)}catch(e){}}
+  render();scrollTo(0,0)}
 async function render(){const n=++rn;navUpdate();$("view").replaceChildren(h("p",{cls:"mute"},"ثانية واحدة..."));
   try{const el=await V[view]();if(n===rn)$("view").replaceChildren(el)}catch(e){if(n===rn)$("view").replaceChildren(h("p",{cls:"card"},"حصلت مشكلة في التحميل. حدّث الصفحة."))}}
 const needLogin=()=>h("div",{cls:"card"},h("p",{},"لازم تسجّل دخول الأول."),h("button",{cls:"main",onclick:()=>go("welcome")},"تسجيل الدخول / حساب جديد"));
@@ -307,20 +328,20 @@ V.book=async()=>{
 V.pitch=async()=>{
   const p=await cached("p:"+pid,async()=>{const L=CACHE.pitches&&CACHE.pitches.v.find(x=>x.id===pid);if(L)return L;const d=await db.collection("pitches").doc(pid).get();return d.exists?{id:pid,...d.data()}:null},120000);
   if(!p||!(p.paidUntil&&p.paidUntil.toDate&&p.paidUntil.toDate()>new Date()))return h("p",{cls:"card"},"الملعب ده مش متاح دلوقتي.");
-  const [taken,rt]=await Promise.all([cached("s:"+pid+":"+day,async()=>{try{const s=await db.collection("slots").where("pitch","==",pid).where("date","==",day).get(),t={};s.docs.forEach(x=>t[x.data().hour]=x.data().status);return t}catch(e){return {}}},30000),ratings()]);
+  const [taken,rt]=await Promise.all([cached("s:"+pid+":"+day,async()=>{try{const s=await db.collection("slots").where("pitch","==",pid).where("date","==",day).get(),t={},old=[];s.docs.forEach(x=>{const d=x.data();t[d.hour]=d.status;if(d.status==="pending"&&(pendLeft(d.created)??1)<=0)old.push([x.id,d.hour])});if(old.length){const ok=await reap(old.map(o=>o[0]));old.forEach((o,i)=>{if(ok[i])delete t[o[1]]})}return t}catch(e){return {}}},30000),ratings()]);
   const hrs=[];for(let x=p.openHour;x<p.closeHour;x++)hrs.push(x);
   const sl=h("div",{cls:"slots"}),fm=h("div",{}),pol=p.policy||"العربون بيتحوّل لصاحب الملعب مباشرة، وسياسة الإلغاء ورجوع العربون بتتفق عليها معاه.";
   const bookForm=()=>{
     const nm=h("input",{required:true,maxlength:40,value:P.name}),ph=h("input",{type:"tel",required:true,pattern:PH_PAT,dir:"ltr",value:P.phone||""}),pf=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",placeholder:"رقم المحفظة اللي حوّلت منها",value:""}),sh=h("input",{type:"file",accept:"image/*",required:true}),ag=h("input",{type:"checkbox",required:true}),b=h("button",{cls:"main"},"ابعت طلب الحجز");
     return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();b.disabled=true;msg("بنبعت طلبك...");
-      try{const mine=(await db.collection("slots").where("uid","==",U.uid).where("status","==","pending").get()).size;
+      try{const mine=(await db.collection("slots").where("uid","==",U.uid).where("status","==","pending").get()).docs.filter(d=>(pendLeft(d.data().created)??1)>0).length;
         if(mine>=3){b.disabled=false;return msg("عندك 3 حجوزات في انتظار التأكيد. استنى لحد ما يتأكدوا أو الغي واحد منهم الأول.")}
         const shot=await shrink(sh.files[0]),id=pid+"_"+day+"_"+pick,w=db.batch();
-        w.set(db.collection("slots").doc(id),{pitch:pid,ownerId:p.ownerId,date:day,hour:pick,status:"pending",uid:U.uid});
+        w.set(db.collection("slots").doc(id),{pitch:pid,ownerId:p.ownerId,date:day,hour:pick,status:"pending",uid:U.uid,created:firebase.firestore.FieldValue.serverTimestamp()});
         w.set(db.collection("bookings").doc(id),{pitch:pid,ownerId:p.ownerId,date:day,hour:pick,uid:U.uid,name:nm.value.trim(),phone:ph.value,payFrom:pf.value,shot,created:firebase.firestore.FieldValue.serverTimestamp()});
-        await w.commit();ping(p.nt,"حجز جديد من "+nm.value.trim()+" · "+dayN(day)+" · "+rng(pick)+" · مستني تأكيدك");bust("s:"+pid);pick=null;go("mine");msg("طلبك وصل ✅ الساعة متحجزة مؤقتاً لحد ما صاحب الملعب يأكد. ابعتله على واتساب من هنا عشان يأكد أسرع.")}
+        await w.commit();bust("s:"+pid);pick=null;go("mine");msg("طلبك وصل ✅ الساعة متحجزة مؤقتاً لمدة "+fmtLeft(PEND_MIN)+" لحد ما صاحب الملعب يأكد. ابعتله على واتساب من هنا عشان يأكد أسرع.")}
       catch(x){b.disabled=false;bust("s:"+pid);msg("الحجز متمش. ممكن حد سبقك على الساعة دي. حدّث وحاول تاني.")}}},
-      h("h2",{},p.name+" · "+dayN(day)+" · "+rng(pick)),h("p",{},"حوّل العربون ",h("b",{},p.deposit+" جنيه")," بفودافون كاش على الرقم:"),h("p",{cls:"num"},p.phone),h("p",{},"الباقي "+(p.price-p.deposit)+" جنيه في الملعب."),
+      h("h2",{},p.name+" · "+dayN(day)+" · "+rng(pick)),h("p",{},"حوّل العربون ",h("b",{},p.deposit+" جنيه")," بفودافون كاش على الرقم:"),h("p",{cls:"num"},p.phone),h("p",{},"الباقي "+(p.price-p.deposit)+" جنيه في الملعب."),h("p",{cls:"mute"},"لو صاحب الملعب مردش في ظرف "+fmtLeft(PEND_MIN)+"، الحجز بيتلغى تلقائيًا والساعة بترجع فاضية."),
       h("div",{cls:"terms"},h("b",{},"سياسة الإلغاء:"),h("span",{},pol)),
       F("اسمك",nm),F("رقم موبايلك",ph),F("الرقم اللي حوّلت منه العربون",pf),F("صورة التحويل",sh),h("label",{cls:"chk"},ag,h("span",{},"قرأت سياسة الإلغاء وموافق عليها")),b)};
   const paint=()=>{
@@ -332,6 +353,7 @@ V.pitch=async()=>{
   return h("div",{cls:"page"},h("button",{onclick:()=>go("book")},"← رجوع"),
     h("div",{cls:"card"},(p.photos||[]).some(okImg)?h("div",{cls:"gal"},p.photos.filter(okImg).map(x=>h("img",{src:x,alt:""}))):null,h("h2",{},p.name),meta(p,rt),h("p",{cls:"mute"},"📍 "+loc(p)),
       safeUrl(p.mapUrl)?h("a",{cls:"btn",href:safeUrl(p.mapUrl),target:"_blank",rel:"noopener noreferrer"},"🗺️ افتح الموقع على الخريطة"):null,
+      h("button",{type:"button",cls:"btn",onclick:()=>sharePitch(p)},"🔗 شارك الملعب"),
       /^01[0125][0-9]{8}$/.test(p.phone||"")?h("div",{cls:"row",style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},
         h("a",{cls:"btn main",href:waLink(p.phone,"أهلاً، عندي استفسار بخصوص ملعب "+p.name+" على كورتك."),target:"_blank",rel:"noopener noreferrer"},"💬 واتساب صاحب الملعب"),
         h("a",{cls:"btn",href:"tel:"+p.phone},"📞 اتصل")):null,
@@ -364,11 +386,14 @@ V.mine=async()=>{
   const all0=bs.docs.map(d=>({id:d.id,b:d.data()})),cut=cutDate();purge(all0.filter(r=>r.b.date<cut).map(r=>r.id),new Set(all0.map(r=>r.id)));
   const r0=all0.filter(r=>r.b.date>=cut).sort((a,c)=>startOf(a.b.date,a.b.hour)-startOf(c.b.date,c.b.hour));
   await Promise.all([...new Set(r0.map(r=>r.b.pitch))].map(async id=>{const L=CACHE.pitches&&CACHE.pitches.v.find(x=>x.id===id);pm[id]=L||await cached("pm:"+id,async()=>{try{const d=await db.collection("pitches").doc(id).get();return d.exists?{id,...d.data()}:{name:"ملعب"}}catch(e){return {name:"ملعب"}}},3600000)}));
-  const rows=await Promise.all(r0.map(async r=>{const end=startOf(r.b.date,r.b.hour+1);return {...r,up:end>now,s:end>now-30*864e5?(await db.collection("slots").doc(r.id).get()).data():null}}));
+  const rows1=await Promise.all(r0.map(async r=>{const end=startOf(r.b.date,r.b.hour+1);return {...r,up:end>now,s:end>now-30*864e5?(await db.collection("slots").doc(r.id).get()).data():null}}));
+  const dead=rows1.filter(r=>r.up&&r.s&&r.s.status==="pending"&&(pendLeft(r.s.created)??1)<=0);let gone=0;
+  if(dead.length){const okk=await reap(dead.map(r=>r.id));dead.forEach((r,i)=>{if(okk[i]){r.gone=1;gone++}})}
+  const rows=rows1.filter(r=>!r.gone);if(gone)msg("اتلغى "+gone+" حجز لأن صاحب الملعب مردش في ظرف "+fmtLeft(PEND_MIN)+".");
   markSeen("m");
-  return h("div",{cls:"page"},h("h2",{},"حجوزاتي"),rows.length?rows.map(r=>{const p=pm[r.b.pitch]||{name:"ملعب"},ok=!!(r.s&&r.s.status==="confirmed"),title=p.name+" · "+dayN(r.b.date)+" · "+rng(r.b.hour);
+  return h("div",{cls:"page"},h("h2",{},"حجوزاتي"),rows.length?rows.map(r=>{const p=pm[r.b.pitch]||{name:"ملعب"},ok=!!(r.s&&r.s.status==="confirmed"),lf=ok?null:pendLeft(r.s&&r.s.created),title=p.name+" · "+dayN(r.b.date)+" · "+rng(r.b.hour);
     return h("div",{cls:"card"},h("h3",{},title),
-      r.up?h("span",{cls:"tag"+(ok?" ok":"")},ok?"✅ متأكد":"⏳ في انتظار التأكيد"):h("span",{cls:"tag"},"⌛ انتهى"),
+      r.up?h("span",{cls:"tag"+(ok?" ok":"")},ok?"✅ متأكد":"⏳ في انتظار التأكيد"+(lf>0?" · هيتلغى تلقائيًا بعد "+fmtLeft(lf):"")):h("span",{cls:"tag"},"⌛ انتهى"),
       r.up&&p.phone?h("a",{cls:"btn",href:waLink(p.phone,"أهلاً، أنا "+(P?P.name:"")+". حجزت "+title+" وحوّلت العربون"+(p.deposit?" "+p.deposit+" جنيه":"")+". ممكن تأكيد الحجز؟"),target:"_blank",rel:"noopener noreferrer"},"💬 كلّم صاحب الملعب على واتساب"):null,
       !r.up&&ok?h("button",{onclick:()=>go("pitch",r.b.pitch)},"⭐ قيّم الملعب"):null,
       r.up?h("button",{onclick:async()=>{if(!confirm("تلغي الحجز؟"+(ok?"\nالحجز متأكد والعربون اتدفع. اتفق مع صاحب الملعب على رجوعه قبل ما تلغي.":"")+(p.policy?"\nسياسة الإلغاء: "+p.policy:"")))return;try{const w=db.batch();w.delete(db.collection("slots").doc(r.id));w.delete(db.collection("bookings").doc(r.id));await w.commit();bust("s:"+r.b.pitch);render();msg("الحجز اتلغى.")}catch(x){msg("الإلغاء متمش.")}}},"إلغاء الحجز"):null)}):h("p",{cls:"card mute"},"مفيش حجوزات لسه."));
@@ -450,10 +475,10 @@ function pitchForm(p){
   const draw=()=>th.replaceChildren(...pics.map((x,i)=>h("div",{},h("img",{src:x,alt:"",style:"height:90px"}),h("button",{type:"button",onclick:()=>{pics.splice(i,1);draw()}},"✕"))));draw();
   return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();
     const v={ownerId:U.uid,photos:pics,ownerName:P.name,ownerPhoto:P.photo||"",name:nm.value.trim(),gov:gv.value,area:ar.value.trim(),address:ad.value.trim(),price:+pr.value,deposit:+dp.value,phone:ph.value,openHour:+op.value,closeHour:+cl.value,active:ac.checked,
-      nt:okTopic(p.nt)?p.nt:genTopic(),size:sz.value,surface:sf.value,amenities:AM.filter((_,i)=>cbs[i].checked),mapUrl:mu.value.trim(),policy:pol.value.trim()};
+      size:sz.value,surface:sf.value,amenities:AM.filter((_,i)=>cbs[i].checked),mapUrl:mu.value.trim(),policy:pol.value.trim()};
     if(!v.gov)return msg("اختار المحافظة.");if(v.deposit>v.price)return msg("العربون لازم يكون أقل من أو يساوي سعر الساعة.");if(pics.join("").length>650000)return msg("الصور كبيرة. شيل صورة.");if(v.closeHour<=v.openHour)return msg("ميعاد القفل لازم يكون بعد الفتح.");
     if(v.mapUrl&&!safeUrl(v.mapUrl))return msg("رابط الخريطة لازم يبدأ بـ https:// ومن غير مسافات.");
-    try{if(p.id)await db.collection("pitches").doc(p.id).update(v);else{if(!subOk())return msg("لازم تشترك الأول عشان تضيف ملعب.");await db.collection("pitches").add({...v,paidUntil:P.subUntil,created:firebase.firestore.FieldValue.serverTimestamp()})}bust("pitches");bust("p:");bust("op:");render();msg("اتحفظ ✅")}catch(x){msg("متحفظش. راجع البيانات وحاول تاني.")}}},
+    try{if(p.id)await db.collection("pitches").doc(p.id).update({...v,nt:firebase.firestore.FieldValue.delete()});else{if(!subOk())return msg("لازم تشترك الأول عشان تضيف ملعب.");await db.collection("pitches").add({...v,paidUntil:P.subUntil,created:firebase.firestore.FieldValue.serverTimestamp()})}bust("pitches");bust("p:");bust("op:");render();msg("اتحفظ ✅")}catch(x){msg("متحفظش. راجع البيانات وحاول تاني.")}}},
     h("h3",{},p.id?p.name:"＋ ملعب جديد"),F("اسم الملعب",nm),F("صور الملعب (لحد 4)",fi),th,F("المحافظة",gv),F("المركز / المدينة / الحي",ar),F("عنوان الملعب بالتفصيل",ad),F("سعر الساعة (جنيه)",pr),F("العربون (جنيه)",dp),F("رقم فودافون كاش للتحويل",ph),F("بيفتح الساعة",op),F("بيقفل الساعة",cl),
     F("حجم الملعب",sz),F("الأرضية",sf),
     h("div",{cls:"fm",style:"gap:6px"},h("span",{style:"font-weight:600;color:var(--mute)"},"المميزات"),h("div",{cls:"row",style:"justify-content:flex-start;gap:12px"},AM.map((a,i)=>h("label",{cls:"chk"},cbs[i],h("span",{},a))))),
@@ -467,8 +492,11 @@ async function tabBookings(){
   const D=await cached("ob:"+U.uid,async()=>{
     const [bs,ss,ps]=await Promise.all([db.collection("bookings").where("ownerId","==",U.uid).get(),db.collection("slots").where("ownerId","==",U.uid).get(),db.collection("pitches").where("ownerId","==",U.uid).get()]),st={},pn={},sd={};
     ss.docs.forEach(d=>{st[d.id]=d.data().status;sd[d.id]=d.data().date});ps.docs.forEach(d=>pn[d.id]=d.data().name);
-    return {st,pn,sd,rows:bs.docs.map(d=>({id:d.id,...d.data()})).sort((a,c)=>startOf(c.date,c.hour)-startOf(a.date,a.hour))}},60000),{st,pn,sd}=D,cut=cutDate(),rows=D.rows.filter(b=>b.date>=cut);
+    return {st,pn,sd,rows:bs.docs.map(d=>({id:d.id,...d.data()})).sort((a,c)=>startOf(c.date,c.hour)-startOf(a.date,a.hour))}},60000),{st,pn,sd}=D,cut=cutDate(),rows0=D.rows.filter(b=>b.date>=cut);
   purge([...new Set([...D.rows.filter(b=>b.date<cut).map(b=>b.id),...Object.keys(sd).filter(i=>sd[i]<cut)])],new Set(D.rows.map(b=>b.id)));
+  const stale=rows0.filter(b=>st[b.id]==="pending"&&startOf(b.date,b.hour+1)>new Date()&&(pendLeft(b.created)??1)<=0),gone=new Set();
+  if(stale.length){const okk=await reap(stale.map(b=>b.id));stale.forEach((b,i)=>{if(okk[i])gone.add(b.id)})}
+  const rows=rows0.filter(b=>!gone.has(b.id));if(gone.size)msg("اتلغى "+gone.size+" حجز تلقائيًا لأنه عدّى "+fmtLeft(PEND_MIN)+" من غير تأكيد.");
   markSeen("p");
   const done=()=>{bust("ob:");bust("s:");render()};
   const lastCard=LA?h("div",{cls:"card",style:"border-color:var(--accent)"},
@@ -476,9 +504,9 @@ async function tabBookings(){
     h("p",{cls:"mute"},LA.k==="ok"?"ابعت للاعب تأكيد على واتساب عشان يطمّن.":"ابعت للاعب على واتساب عشان يعرف وتتفقوا على العربون."),
     h("a",{cls:"btn main",href:waLink(LA.phone,LA.k==="ok"?"أهلاً "+LA.name+"، تم تأكيد حجزك في "+LA.title+" ✅ نشوفك في الملعب.":"أهلاً "+LA.name+"، للأسف اتعذّر تأكيد حجزك في "+LA.title+". ممكن نتفق على ترجيع العربون أو على ميعاد تاني."),target:"_blank",rel:"noopener noreferrer"},LA.k==="ok"?"💬 ابعت تأكيد للاعب على واتساب":"💬 ابعت للاعب إن الحجز اتلغى"),
     h("button",{onclick:()=>{LA=null;render()}},"إغلاق")):null;
-  return h("div",{cls:"page"},lastCard,h("div",{cls:"row"},h("p",{cls:"mute"},"قبل ما تأكد أي حجز، اتأكد إن الفلوس وصلت في محفظتك."),h("button",{onclick:done},"🔄 تحديث")),rows.length?rows.map(b=>{const ok=st[b.id]==="confirmed",over=startOf(b.date,b.hour+1)<new Date(),wait=ok||over?0:hoursAgo(b.created),title=(pn[b.pitch]||"ملعب")+" · "+dayN(b.date)+" · "+rng(b.hour);
+  return h("div",{cls:"page"},lastCard,h("div",{cls:"row"},h("p",{cls:"mute"},"قبل ما تأكد أي حجز، اتأكد إن الفلوس وصلت في محفظتك."),h("button",{onclick:done},"🔄 تحديث")),rows.length?rows.map(b=>{const ok=st[b.id]==="confirmed",over=startOf(b.date,b.hour+1)<new Date(),lf=ok||over?null:pendLeft(b.created),title=(pn[b.pitch]||"ملعب")+" · "+dayN(b.date)+" · "+rng(b.hour);
     return h("div",{cls:"card"},h("h3",{},title),h("p",{},b.name),h("p",{cls:"mute",dir:"ltr"},"📱 "+b.phone),b.payFrom?h("p",{dir:"ltr",style:"text-align:start"},"💸 حوّل من: "+b.payFrom):null,
-      h("div",{cls:"row",style:"justify-content:flex-start"},h("span",{cls:"tag"+(ok?" ok":"")},ok?"✅ متأكد":"⏳ في انتظار التأكيد"),wait>=3?h("span",{cls:"tag"},"⏰ مستني من "+wait+" ساعة"):null),
+      h("div",{cls:"row",style:"justify-content:flex-start"},h("span",{cls:"tag"+(ok?" ok":"")},ok?"✅ متأكد":"⏳ في انتظار التأكيد"),lf>0?h("span",{cls:"tag"},"⏳ هيتلغى تلقائيًا بعد "+fmtLeft(lf)):null),
       h("a",{cls:"btn",href:waLink(b.phone,ok?"أهلاً "+b.name+"، تم تأكيد حجزك في "+title+" ✅ نشوفك في الملعب.":"أهلاً "+b.name+"، بخصوص حجزك في "+title+"."),target:"_blank",rel:"noopener noreferrer"},"💬 كلّم اللاعب على واتساب"),
       h("details",{},h("summary",{},"صورة التحويل"),okImg(b.shot)?h("img",{src:b.shot,alt:"صورة التحويل"}):null),
       over?null:h("div",{cls:"row"},ok?null:h("button",{cls:"main",onclick:async()=>{try{await db.collection("slots").doc(b.id).update({status:"confirmed"});LA={k:"ok",name:b.name,phone:b.phone,title};done()}catch(x){msg("التأكيد متمش.")}}},"تأكيد الحجز"),
@@ -490,6 +518,8 @@ async function tabSchedule(){
   if(!ps.some(x=>x.id===tp))tp=ps[0].id;
   const p=ps.find(x=>x.id===tp),sn=await db.collection("slots").where("pitch","==",tp).where("date","==",td).get(),st={};
   sn.docs.forEach(d=>st[d.data().hour]=d.data());
+  const old=sn.docs.filter(d=>d.data().status==="pending"&&(pendLeft(d.data().created)??1)<=0);
+  if(old.length){const okk=await reap(old.map(d=>d.id));old.forEach((d,i)=>{if(okk[i])delete st[d.data().hour]})}
   const hrs=[];for(let x=p.openHour;x<p.closeHour;x++)hrs.push(x);
   const flip=x=>async()=>{const s=st[x],id=tp+"_"+td+"_"+x;
     try{if(s&&s.status==="blocked")await db.collection("slots").doc(id).delete();
@@ -501,23 +531,12 @@ async function tabSchedule(){
     h("div",{cls:"slots"},hrs.map(x=>{const s=st[x],past=startOf(td,x)<new Date();
       return h("button",{type:"button",cls:s?(s.status==="blocked"?"blk":s.status==="pending"?"pend":""):"",disabled:past||(s&&s.status!=="blocked"),onclick:flip(x)},h("b",{},rng(x)),h("small",{},s?(s.status==="blocked"?"مقفولة · اضغط لفتحها":s.status==="confirmed"?"حجز متأكد":"حجز في الانتظار"):past?"فات":"فاضية · اضغط لقفلها"))})));
 }
-function notifyCard(l){
-  const tp=(l.find(x=>okTopic(x.nt))||{}).nt;
-  if(!l.length)return null;
-  const on=async()=>{const nt=tp||genTopic();try{const w=db.batch();l.forEach(x=>w.update(db.collection("pitches").doc(x.id),{nt}));await w.commit();bust("op:");bust("pitches");bust("p:");render();msg("اتجهّز ✅ كمّل الخطوات اللي تحت.")}catch(e){msg("متفعّلش. اتأكد إن الرولز الجديدة اتنشرت.")}};
-  if(!tp||l.some(x=>x.nt!==tp))return h("div",{cls:"card"},h("h3",{},"🔔 إشعارات الموبايل"),h("p",{cls:"mute"},"استقبل إشعار على موبايلك أول ما حد يحجز، حتى والموقع مقفول، ومن غير أي تكلفة."),h("button",{cls:"main",onclick:on},"تجهيز الإشعارات"));
-  return h("div",{cls:"card"},h("h3",{},"🔔 إشعارات الموبايل"),
-    h("p",{},"1) نزّل تطبيق ntfy (مجاني) من متجر Google Play أو App Store."),
-    h("p",{},"2) افتحه واضغط + ثم اكتب اسم القناة ده بالظبط:"),
-    h("p",{cls:"num",style:"font-size:1rem;word-break:break-all"},tp),
-    h("p",{},"3) اضغط Subscribe. من دلوقتي أي حجز جديد هيجيلك إشعار."),
-    h("div",{cls:"row"},h("button",{onclick:async()=>{await ping(tp,"ده إشعار تجريبي من كورتك ✅");msg("بعتنا إشعار تجريبي.")}},"ابعت إشعار تجريبي"),
-      h("button",{onclick:()=>navigator.clipboard&&navigator.clipboard.writeText(tp).then(()=>msg("اتنسخ ✅"))},"نسخ اسم القناة")),
-    h("p",{cls:"mute"},"اسم القناة سري. متشاركوش مع حد."));
-}
+// قناة ntfy القديمة كانت متخزنة في وثيقة الملعب العامة (أي حد كان يقدر يقراها). بنمسحها تلقائيًا أول ما صاحب الملعب يفتح «ملاعبي».
+async function scrubTopics(l){const old=l.filter(x=>x.nt);if(!old.length)return;
+  try{const w=db.batch();old.forEach(x=>w.update(db.collection("pitches").doc(x.id),{nt:firebase.firestore.FieldValue.delete()}));await w.commit();bust("op:");bust("pitches");bust("p:");old.forEach(x=>delete x.nt)}catch(e){}}
 async function tabPitches(){
-  const l=await ownerPitches();
-  return h("div",{cls:"page"},notifyCard(l),subOk()?null:h("div",{cls:"card"},h("p",{},"⚠️ ملاعبك مش ظاهرة للاعبين لأن اشتراكك مش مفعّل."),h("button",{cls:"main",onclick:()=>{pt="s";render()}},"اشترك دلوقتي")),l.map(x=>pitchForm(x)),subOk()?pitchForm({}):null);
+  const l=await ownerPitches();await scrubTopics(l);
+  return h("div",{cls:"page"},subOk()?null:h("div",{cls:"card"},h("p",{},"⚠️ ملاعبك مش ظاهرة للاعبين لأن اشتراكك مش مفعّل."),h("button",{cls:"main",onclick:()=>{pt="s";render()}},"اشترك دلوقتي")),l.map(x=>pitchForm(x)),subOk()?pitchForm({}):null);
 }
 async function tabSub(){
   const [cfg,rq]=await Promise.all([getPlans(),db.collection("subRequests").where("ownerId","==",U.uid).get()]),
@@ -706,9 +725,13 @@ const notifSupported=()=>"Notification"in window&&Notification.permission==="def
 // ===== تشغيل =====
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>b.dataset.v==="menu"?menuToggle():go(b.dataset.v));
 addEventListener("keydown",e=>{if(e.key==="Escape"&&mo)menuHide()});
+addEventListener("popstate",()=>{if(!readHash())return;if(mo)menuHide();if(view!=="account")rm=null;
+  if(U&&view==="welcome")view=P&&P.role==="owner"?"panel":"home";
+  pick=null;msg("");sync();render();scrollTo(0,0)});
+readHash();
 if(C.apiKey.startsWith("PASTE")||!window.firebase){$("view").replaceChildren(h("p",{cls:"card"},"المنصة لسه متوصلتش بقاعدة بيانات Firebase. حط بيانات المشروع في أول السكريبت."))}
 else{firebase.initializeApp(C);auth=firebase.auth();db=firebase.firestore();
-  auth.onAuthStateChanged(async u=>{bust();U=u;await loadProfile(u);if(!u&&["mine","panel","account","profile"].includes(view))view="welcome";if(u&&view==="welcome")view=P&&P.role==="owner"?"panel":"home";NT.first=true;render();checkNotes()})}
+  auth.onAuthStateChanged(async u=>{bust();U=u;await loadProfile(u);if(!u&&["mine","panel","account","profile"].includes(view))view="welcome";if(u&&view==="welcome")view=P&&P.role==="owner"?"panel":"home";sync();NT.first=true;render();checkNotes()})}
 </script>
 </body>
 </html>
