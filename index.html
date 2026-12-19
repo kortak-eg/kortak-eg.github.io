@@ -100,6 +100,25 @@ body,.card,nav,.mp,.pc,.mi{transition:background-color .45s,color .45s,border-co
 @media (prefers-reduced-motion:reduce){.mood,.mood .knob,.knob svg,body,.card,nav,.mp,.pc,.mi{transition:none}}
 @media (prefers-reduced-motion:reduce){.balls i{animation:none}.sl img{transition:opacity 1s}}
 .dev{text-align:center;direction:ltr;color:var(--mute);font-size:.8rem;letter-spacing:.03em;padding:12px 0 4px}
+/* انيميشن صفحة الدخول */
+.ah{display:grid;justify-items:center;gap:4px;padding:22px 0 0;text-align:center}
+.ah .ball{font-size:4.2rem;line-height:1;display:block;animation:bnc 1.3s cubic-bezier(.3,.7,.4,1) infinite}
+.ah .ash{width:46px;height:8px;border-radius:50%;background:rgba(0,0,0,.4);animation:shd 1.3s cubic-bezier(.3,.7,.4,1) infinite}
+.ah h2{font-size:2rem;font-weight:800;margin-top:8px;color:var(--accent-ink);animation:rise .7s both .1s}
+.ah p{animation:rise .7s both .25s}
+.auth{animation:rise .7s both .35s}
+.fm:not([hidden])>*{animation:rise .5s both}
+.fm>:nth-child(1){animation-delay:.05s}.fm>:nth-child(2){animation-delay:.12s}.fm>:nth-child(3){animation-delay:.19s}.fm>:nth-child(4){animation-delay:.26s}.fm>:nth-child(5){animation-delay:.33s}.fm>:nth-child(6){animation-delay:.4s}.fm>:nth-child(n+7){animation-delay:.45s}
+.auth button.main{background:linear-gradient(110deg,var(--accent) 35%,#ffe9a8 50%,var(--accent) 65%) 0 0/250% 100%;animation:shine 3.5s linear infinite}
+.auth .rc,.auth button{transition:transform .2s,box-shadow .2s,background-color .3s,border-color .3s}
+.auth .rc:hover{transform:translateY(-3px)}.auth button:active{transform:scale(.96)}
+.auth .rc[aria-pressed="true"]{animation:pop .35s}
+@keyframes bnc{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-38px) rotate(180deg)}}
+@keyframes shd{0%,100%{transform:scale(1);opacity:.4}50%{transform:scale(.45);opacity:.12}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes shine{to{background-position:-250% 0}}
+@keyframes pop{50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.ah .ball,.ah .ash,.ah h2,.ah p,.auth,.fm>*,.auth button.main,.auth .rc{animation:none!important}}
 </style>
 </head>
 <body>
@@ -160,7 +179,10 @@ const subOk=()=>!!(P&&P.role==="owner"&&tsOk(P.subUntil));
 const DEF_PLANS={phone:"",plans:[{id:"m1",name:"شهري",months:1,price:200},{id:"m3",name:"3 شهور",months:3,price:500},{id:"y1",name:"سنوي",months:12,price:1800}]};
 const getPlans=()=>cached("plans",async()=>{try{const d=await db.collection("site").doc("plans").get();return d.exists&&d.data().plans&&d.data().plans.length?d.data():DEF_PLANS}catch(e){return DEF_PLANS}},120000);
 
-const waLink=(ph,t)=>"https://wa.me/20"+String(ph).replace(/^0/,"")+"?text="+encodeURIComponent(t);
+// رقم واتساب: المصري (01...) بيتحوّل لـ 20، والدولي (+... أو 00...) بيتستخدم زي ما هو
+const waNum=ph=>{const s=String(ph).trim(),d=s.replace(/\D/g,"");if(s.startsWith("+"))return d;if(d.startsWith("00"))return d.slice(2);return /^01[0125][0-9]{8}$/.test(d)?"20"+d.slice(1):d};
+const waLink=(ph,t)=>"https://wa.me/"+waNum(ph)+"?text="+encodeURIComponent(t);
+const PH_PAT="\\+?[0-9]{8,15}"; // رقم موبايل من أي دولة (يفضّل مع كود الدولة)
 const safeUrl=s=>typeof s==="string"&&/^https:\/\/[^\s]+$/.test(s)?s:"";
 const AM=["إضاءة ليلية","غرف تغيير","كافيتريا","باركينج","حمامات"],SF=["نجيل صناعي","نجيل طبيعي","أسفلت","أرضية مطاطية"],SZ=["5×5","6×6","7×7","11×11"];
 const starTxt=n=>"★".repeat(n)+"☆".repeat(5-n);
@@ -289,7 +311,7 @@ V.pitch=async()=>{
   const hrs=[];for(let x=p.openHour;x<p.closeHour;x++)hrs.push(x);
   const sl=h("div",{cls:"slots"}),fm=h("div",{}),pol=p.policy||"العربون بيتحوّل لصاحب الملعب مباشرة، وسياسة الإلغاء ورجوع العربون بتتفق عليها معاه.";
   const bookForm=()=>{
-    const nm=h("input",{required:true,maxlength:40,value:P.name}),ph=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",value:P.phone||""}),pf=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",placeholder:"رقم المحفظة اللي حوّلت منها",value:""}),sh=h("input",{type:"file",accept:"image/*",required:true}),ag=h("input",{type:"checkbox",required:true}),b=h("button",{cls:"main"},"ابعت طلب الحجز");
+    const nm=h("input",{required:true,maxlength:40,value:P.name}),ph=h("input",{type:"tel",required:true,pattern:PH_PAT,dir:"ltr",value:P.phone||""}),pf=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",placeholder:"رقم المحفظة اللي حوّلت منها",value:""}),sh=h("input",{type:"file",accept:"image/*",required:true}),ag=h("input",{type:"checkbox",required:true}),b=h("button",{cls:"main"},"ابعت طلب الحجز");
     return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();b.disabled=true;msg("بنبعت طلبك...");
       try{const mine=(await db.collection("slots").where("uid","==",U.uid).where("status","==","pending").get()).size;
         if(mine>=3){b.disabled=false;return msg("عندك 3 حجوزات في انتظار التأكيد. استنى لحد ما يتأكدوا أو الغي واحد منهم الأول.")}
@@ -364,7 +386,7 @@ const EYE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="c
 function pwField(inp){const b=h("button",{type:"button",cls:"eye","aria-label":"إظهار كلمة المرور","aria-pressed":"false",onclick:()=>{const on=inp.type==="password";inp.type=on?"text":"password";b.setAttribute("aria-pressed",String(on));b.innerHTML=on?EYEOFF:EYE}});b.innerHTML=EYE;return h("div",{cls:"pw"},inp,b)}
 function authPage(tab,role){
   const le=h("input",{type:"email",required:true,dir:"ltr",autocomplete:"email",placeholder:"you@example.com"}),lp=h("input",{type:"password",required:true,dir:"ltr",autocomplete:"current-password",placeholder:"••••••••"}),
-    nm=h("input",{required:true,maxlength:40,autocomplete:"name",placeholder:"أحمد محمد"}),ph=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",inputmode:"numeric",placeholder:"01xxxxxxxxx",title:"11 رقم يبدأ بـ 01"}),
+    nm=h("input",{required:true,maxlength:40,autocomplete:"name",placeholder:"أحمد محمد"}),ph=h("input",{type:"tel",required:true,pattern:PH_PAT,dir:"ltr",inputmode:"tel",autocomplete:"tel",placeholder:"01xxxxxxxxx أو +491701234567",title:"رقم موبايل من أي دولة (مثال: 01012345678 أو +491701234567)"}),
     ad=h("input",{maxlength:120,placeholder:"مثلًا: شارع النصر، الدقي"}),em=h("input",{type:"email",required:true,dir:"ltr",autocomplete:"email",placeholder:"you@example.com"}),
     pw=h("input",{type:"password",required:true,minlength:8,dir:"ltr",autocomplete:"new-password",placeholder:"••••••••"}),pw2=h("input",{type:"password",required:true,minlength:8,dir:"ltr",autocomplete:"new-password",placeholder:"••••••••"}),
     tc=h("input",{type:"checkbox"}),gv=govSel(""),cn=h("input",{maxlength:40,placeholder:"مثلًا: مركز طنطا أو الدقي"}),adL=h("div",{cls:"fm",style:"gap:14px"},F("المحافظة",gv),F("المركز / المدينة / الحي",cn),F("عنوان الملعب بالتفصيل",ad)),
@@ -399,7 +421,8 @@ function authPage(tab,role){
   const bL=h("button",{type:"button",role:"tab",onclick:()=>setTab("login")},"دخول"),bR=h("button",{type:"button",role:"tab",onclick:()=>setTab("reg")},"حساب جديد");
   const setTab=t=>{tab=t;bL.setAttribute("aria-selected",String(t==="login"));bR.setAttribute("aria-selected",String(t==="reg"));loginF.hidden=t!=="login";regF.hidden=t!=="reg"};
   setTab(tab);setRole(role);
-  return h("div",{cls:"page"},h("div",{cls:"card auth"},h("div",{cls:"seg",role:"tablist"},bR,bL),loginF,regF));
+  const balls=h("div",{cls:"balls"},[8,38,66,12,52,80,26,92].map((l,i)=>h("i",{style:`left:${l}%;font-size:${22+(i%4)*10}px;--dx:${(i%2?-1:1)*(40+i*12)}px;animation-duration:${9+i*2}s;animation-delay:-${i*2.3}s`},"⚽")));
+  return h("div",{cls:"page"},balls,h("div",{cls:"ah"},h("span",{cls:"ball","aria-hidden":"true"},"⚽"),h("span",{cls:"ash","aria-hidden":"true"}),h("h2",{},"كورتك"),h("p",{cls:"mute"},"احجز ملعبك من أي مكان")),h("div",{cls:"card auth"},h("div",{cls:"seg",role:"tablist"},bR,bL),loginF,regF));
 }
 V.account=async()=>{
   if(!U)return authPage(rm?"reg":"login",rm||"player");
@@ -601,7 +624,7 @@ async function tabHome(){
 }
 async function tabProfile(){
   const ow=P.role==="owner";
-  let ph=P.photo||"";const nm=h("input",{required:true,maxlength:40,value:P.name||""}),tl=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",value:P.phone||""}),ad=h("input",{maxlength:120,value:P.address||""}),gv=govSel(P.gov||""),cn=h("input",{maxlength:40,value:P.center||"",placeholder:"مثلًا: مركز طنطا أو الدقي"}),img=h("div",{}),
+  let ph=P.photo||"";const nm=h("input",{required:true,maxlength:40,value:P.name||""}),tl=h("input",{type:"tel",required:true,pattern:PH_PAT,dir:"ltr",value:P.phone||""}),ad=h("input",{maxlength:120,value:P.address||""}),gv=govSel(P.gov||""),cn=h("input",{maxlength:40,value:P.center||"",placeholder:"مثلًا: مركز طنطا أو الدقي"}),img=h("div",{}),
     fi=h("input",{type:"file",accept:"image/*",onchange:async()=>{try{ph=await shrink(fi.files[0],[[300,.7],[200,.6]],60000);draw()}catch(x){msg("الصورة متتحملتش.")}}});
   const draw=()=>img.replaceChildren(okImg(ph)?h("img",{cls:"av",src:ph,alt:""}):h("p",{cls:"mute"},"مفيش صورة لسه"));draw();
   return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();const d={name:nm.value.trim(),phone:tl.value,address:ow?ad.value.trim():(P.address||""),photo:ph};
