@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0a1226">
+<meta name="theme-color" content="#F1F4EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1226" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="48x48" href="icon-48.png">
@@ -24,75 +28,115 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Kortak","alternateName":["كورتك","Kortak كورتك"],"url":"https://kortak-eg.github.io/","description":"Kortak (كورتك) is an online football pitch booking website in Egypt, developed by Omar Elshanawy.","inLanguage":"ar","author":{"@type":"Person","name":"Omar Elshanawy"},"creator":{"@type":"Person","name":"Omar Elshanawy"}}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
 <style>
-:root{--bg:#0a1226;--card:#121d3a;--ink:#eef2ff;--mute:#9aa8cc;--line:#24335c;--accent:#ffc233;--on:#1a1300;--wait:#ffd166;--waitbg:#3a2f0c;color-scheme:dark}
+:root{--bg:#F1F4EE;--card:#fff;--ink:#0B1530;--mute:#5B6678;--line:#DCE3D8;--night:#0B1530;--night2:#16275A;--turf:#1E7B40;--turf-t:#E3F0E6;--turf-ink:#14522C;--ball:#FFC72C;--on-ball:#1A1300;--wait-bg:#FFF1CC;--wait:#7A4E00;--hatch:#E9EDE6;--danger:#B3261E;--nav:rgba(255,255,255,.94);--sh:0 1px 2px rgba(11,21,48,.06),0 8px 24px -12px rgba(11,21,48,.18);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1226;--card:#121D3A;--ink:#EEF2FF;--mute:#9AA8CC;--line:#24335C;--turf:#4FC27A;--turf-t:#12341F;--turf-ink:#9BE3B4;--wait-bg:#3A2F0C;--wait:#FFD166;--hatch:#1A2646;--nav:rgba(18,29,58,.94);--sh:0 8px 24px -12px rgba(0,0,0,.6)}}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Cairo,Tahoma,sans-serif}
-main{max-width:640px;margin:auto;padding:14px 16px 110px;display:grid;gap:20px;position:relative}main>*{min-width:0}
-h1,h2,h3,p{margin:0}h1{font-size:1.4rem;font-weight:800}h2{font-size:1.1rem}
-header{padding:6px 4px}header p{display:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:12px}
-.page{display:grid;gap:20px}.mute{color:var(--mute);font-size:.9rem}.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
-button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px}
-input,select{width:100%;box-sizing:border-box}button{cursor:pointer}label{display:grid;gap:4px}
-.main{background:var(--accent);color:var(--on);border:0;font-weight:800}
-.pitch{cursor:pointer}.tag{display:inline-block;background:var(--waitbg);color:var(--wait);border-radius:99px;padding:0 10px;font-size:.8rem}.tag.ok{background:var(--accent);color:var(--on)}
-.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.slots button{display:grid;line-height:1.4}
-.slots button:disabled{opacity:.5;cursor:default}.slots .pend{background:var(--waitbg);color:var(--wait);opacity:1}.slots [aria-pressed="true"]{background:var(--accent);color:var(--on)}
-.tabs{display:flex;gap:6px;overflow-x:auto}.tabs button{flex:none;border-radius:99px;white-space:nowrap}.tabs [aria-selected="true"]{background:var(--accent);color:var(--on);font-weight:800}
-.num{font:800 1.6rem/1.4 Cairo,Tahoma,sans-serif;color:var(--accent);direction:ltr;text-align:center;user-select:all}
+*{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 "Readex Pro",Cairo,Tahoma,sans-serif}
+main{max-width:640px;margin:auto;padding:10px 16px 120px;display:grid;gap:18px;position:relative}main>*{min-width:0}
+h1,h2,h3,p{margin:0}h1{font-size:1.25rem;font-weight:700;display:flex;align-items:center;gap:10px}h1 img{width:34px;height:34px;border-radius:10px;display:block}
+h2{font-size:1.2rem;font-weight:700;line-height:1.4}h3{font-size:1.02rem;font-weight:600;line-height:1.5}
+header{padding:8px 2px 0}header p{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px;box-shadow:var(--sh)}
+.page{display:grid;gap:18px}.mute{color:var(--mute);font-size:.88rem}.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;min-height:46px}
+input,select{width:100%;box-sizing:border-box}button{cursor:pointer;font-weight:500;transition:background .15s,border-color .15s}
+button:hover{border-color:var(--mute)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2.5px solid var(--turf);outline-offset:2px}
+label{display:grid;gap:5px;font-weight:500;font-size:.92rem}
+.main{background:var(--ball);color:var(--on-ball);border-color:var(--ball);font-weight:700}.main:hover{border-color:var(--on-ball)}
+.main:disabled{opacity:.6}
+a.btn{font-size:.92rem;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:9px 14px;min-height:28px;font-weight:600}
+a.btn.main{background:var(--ball);color:var(--on-ball);border-color:var(--ball);font-weight:700}
+textarea{width:100%;box-sizing:border-box;min-height:84px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400}.chk input{width:22px;min-height:22px;flex:none;accent-color:var(--turf)}
+input[type=checkbox]{accent-color:var(--turf)}
+.ic{display:inline-flex;vertical-align:-3px;margin-inline-end:6px}.ic svg{width:17px;height:17px}
+.tag{display:inline-flex;align-items:center;background:var(--turf-t);color:var(--turf-ink);border-radius:99px;padding:1px 11px;font-size:.78rem;font-weight:500;line-height:1.7}
+.tag.ok{background:var(--turf);color:#fff}.tag.wait{background:var(--wait-bg);color:var(--wait)}
+.num{font:700 1.5rem/1.4 "Readex Pro",sans-serif;color:var(--turf-ink);direction:ltr;text-align:center;user-select:all;background:var(--turf-t);border-radius:12px;padding:6px}
 img{max-width:100%;border-radius:12px}
-nav{position:fixed;bottom:0;inset-inline:0;display:flex;gap:2px;padding:12px 6px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(10,18,38,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:5}
-nav button{flex:1;display:grid;justify-items:center;line-height:1.3;font-size:.75rem;padding:4px 0;border:0;background:none;color:var(--mute);position:relative}nav b{font-size:1.55rem;font-weight:400;filter:grayscale(1);opacity:.65;transition:.2s}nav [aria-current]{color:var(--accent);font-weight:800}nav [aria-current] b{filter:none;opacity:1;transform:translateY(-2px) scale(1.12)}nav [aria-current]::before{content:"";position:absolute;top:-13px;width:30px;height:3px;border-radius:3px;background:var(--accent)}
-.gal{display:flex;gap:8px;overflow-x:auto}.gal img{height:150px;width:auto;flex:none}.av{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}.big{font-size:1.1rem;padding:16px;text-align:start;display:grid;width:100%}.cv{width:100%;height:140px;object-fit:cover}
-.balls{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}.balls i{position:absolute;bottom:-70px;font-style:normal;opacity:.22;animation:fly linear infinite}@keyframes fly{to{transform:translate(var(--dx),-120vh) rotate(720deg)}}
-.hero{padding:28px 20px;border-radius:28px;background:linear-gradient(160deg,#1b3a85,#0d1b3d);border:1px solid var(--line);display:grid;gap:16px}.hero h2{font-size:1.7rem;line-height:1.3}
-.sec{display:flex;justify-content:space-between;align-items:center}.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.rail>.pc{flex:0 0 84%;scroll-snap-align:center}
-.pc{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;cursor:pointer}.pc .bd{padding:16px;display:grid;gap:6px}
-.sl{position:relative;height:200px;overflow:hidden}.sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;opacity:0;transform:scale(1);transition:opacity 1s,transform 6s linear}.sl img.on{opacity:1;transform:scale(1.1)}.sl .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:3.5rem;background:linear-gradient(135deg,#14532d,#16306b)}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.steps div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 8px;text-align:center;font-size:.85rem;display:grid;gap:4px}.steps b{font-size:1.5rem}
-.hero .sl{border-radius:20px;height:170px}
-nav b svg{display:block;margin:3px auto}
-.mbg{position:fixed;inset:0;z-index:4;background:rgba(0,0,0,.5)}
-.mp{position:fixed;left:12px;z-index:6;width:min(290px,calc(100vw - 24px));box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px;display:grid;gap:2px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.mp .mh{padding:8px 12px 10px;border-bottom:1px solid var(--line);display:grid;gap:2px;line-height:1.4;margin-bottom:4px}
-.mp .mh .av{width:44px;height:44px;margin-bottom:6px}
+/* الساعات */
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.slots button{display:grid;line-height:1.35;padding:9px 6px;justify-items:center;border-radius:14px}
+.slots button b{font-size:.9rem;font-weight:600}.slots button small{font-size:.72rem;color:var(--turf);font-weight:600}
+.slots button:disabled{cursor:default;color:var(--mute);background:repeating-linear-gradient(135deg,var(--hatch) 0 6px,transparent 6px 12px),var(--card);border-style:dashed}
+.slots button:disabled small{color:var(--mute);font-weight:400}
+.slots .pend:disabled{background:var(--wait-bg);color:var(--wait);border:1.5px solid transparent}.slots .pend small{color:var(--wait)}
+.slots .blk{background:repeating-linear-gradient(135deg,var(--hatch) 0 6px,transparent 6px 12px),var(--card);border-style:dashed;color:var(--mute)}.slots .blk small{color:var(--mute);font-weight:400}
+.slots .blk:disabled{opacity:.8}
+.slots [aria-pressed="true"]{background:var(--night);color:#fff;border-color:var(--night)}.slots [aria-pressed="true"] small{color:var(--ball)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border-radius:99px;white-space:nowrap;min-height:40px;padding:4px 16px;font-size:.9rem}
+.tabs [aria-selected="true"]{background:var(--night);color:#fff;border-color:var(--night);font-weight:600}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabs [aria-selected="true"]{background:var(--ball);color:var(--on-ball);border-color:var(--ball)}:root:not([data-theme="light"]) .slots [aria-pressed="true"]{background:var(--ball);color:var(--on-ball);border-color:var(--ball)}:root:not([data-theme="light"]) .slots [aria-pressed="true"] small{color:var(--on-ball)}}
+/* شريط التنقل */
+nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));inset-inline:12px;max-width:616px;margin-inline:auto;display:flex;gap:2px;padding:6px;background:var(--nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 32px -10px rgba(11,21,48,.35);z-index:5}
+nav button{flex:1;display:grid;justify-items:center;gap:1px;line-height:1.3;font-size:.7rem;padding:7px 0 5px;border:0;background:none;color:var(--mute);position:relative;border-radius:16px;min-height:0;font-weight:500}
+nav b{display:grid;place-items:center;height:26px;font-weight:400}nav b svg{display:block;width:23px;height:23px}
+nav [aria-current]{color:var(--turf-ink);background:var(--turf-t);font-weight:700}
+.bdg{position:absolute;top:2px;inset-inline-end:calc(50% - 24px);min-width:17px;height:17px;border-radius:99px;background:var(--danger);color:#fff;font-size:.68rem;font-weight:700;line-height:17px;text-align:center;padding:0 4px;box-sizing:border-box}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.gal img{height:210px;width:auto;max-width:92%;flex:none;border-radius:14px;scroll-snap-align:start;object-fit:cover}
+.av{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}.big{font-size:1.1rem;padding:16px;text-align:start;display:grid;width:100%}.cv{width:100%;height:140px;object-fit:cover}
+.balls{display:none}
+/* الرئيسية */
+.hero{position:relative;overflow:hidden;isolation:isolate;padding:30px 22px 24px;border-radius:26px;background:radial-gradient(120% 90% at 100% 0%,var(--night2),var(--night) 62%);color:#fff;display:grid;gap:14px}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260' fill='none' stroke='rgba%28255%2C255%2C255%2C.16%29' stroke-width='2'%3E%3Crect x='20' y='14' width='360' height='232' rx='4'/%3E%3Cpath d='M200 14v232'/%3E%3Ccircle cx='200' cy='130' r='44'/%3E%3Ccircle cx='200' cy='130' r='3' fill='rgba%28255%2C255%2C255%2C.16%29'/%3E%3Cpath d='M20 76h56v108H20M380 76h-56v108h56'/%3E%3Cpath d='M20 104h22v52H20M380 104h-22v52h22'/%3E%3C/svg%3E") center/cover no-repeat}
+.hero h2{font-size:1.85rem;line-height:1.3;font-weight:700}.hero .mute{color:#BCC7E4;font-size:.98rem}
+.hero button:not(.main){background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.28)}
+.hero .main{padding-inline:22px}
+.sec{display:flex;justify-content:space-between;align-items:center}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}.rail>.pc{flex:0 0 82%;scroll-snap-align:start}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;cursor:pointer;box-shadow:var(--sh)}.pc .bd{padding:14px 16px 16px;display:grid;gap:7px}
+.pc .pr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-top:2px;border-top:1px dashed var(--line);margin-top:2px;padding-top:9px}.pc .pr b{font-size:1.05rem;color:var(--turf-ink)}
+.sl{position:relative;height:188px;overflow:hidden;background:var(--turf)}.sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;opacity:0;transform:scale(1);transition:opacity 1s,transform 6s linear}.sl img.on{opacity:1;transform:scale(1.06)}.sl .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:3rem;background:linear-gradient(135deg,var(--turf-ink),var(--turf))}
+.sl .chip{position:absolute;z-index:1;inset-block-start:10px;inset-inline-start:10px;background:rgba(11,21,48,.78);color:#fff;border-radius:99px;padding:1px 12px;font-size:.78rem;font-weight:600;backdrop-filter:blur(6px)}
+.hero .sl{border-radius:18px;height:170px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:relative}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 8px;text-align:center;font-size:.84rem;font-weight:500;display:grid;gap:6px;justify-items:center;line-height:1.5}
+.steps b{width:30px;height:30px;border-radius:50%;background:var(--ball);color:var(--on-ball);display:grid;place-items:center;font-size:.95rem;font-weight:700}
+.fl{gap:10px}
+.mbg{position:fixed;inset:0;z-index:4;background:rgba(11,21,48,.5)}
+.mp{position:fixed;inset-inline-start:12px;z-index:6;width:min(290px,calc(100vw - 24px));box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px;display:grid;gap:2px;box-shadow:0 18px 40px -12px rgba(11,21,48,.45)}
+.mp .mh{padding:8px 12px 10px;border-bottom:1px solid var(--line);display:grid;gap:2px;line-height:1.4;margin-bottom:4px}.mp .mh .av{width:44px;height:44px;margin-bottom:6px}
 .mp .msp{height:1px;background:var(--line);margin:6px 4px}
-.mi{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:0;background:none;border-radius:12px;padding:10px 12px}
-.mi:hover,.mi:active{background:var(--bg)}
-.mi.out{color:#ff8a8a;font-weight:800}
-.auth{padding:18px;gap:16px}.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:6px}
-.seg button{border:0;background:none;border-radius:99px;color:var(--mute);font-weight:600;min-height:48px}.seg [aria-selected="true"]{background:var(--accent);color:var(--on);font-weight:800}
-.fm{display:grid;gap:14px}.fm input{background:var(--bg);min-height:52px;border-radius:14px}.fm label{font-weight:600;color:var(--mute)}
-.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rc{display:grid;justify-items:center;gap:4px;padding:14px 8px;border-radius:16px;background:var(--bg);text-align:center;line-height:1.4}.rc b{font-size:1.9rem;font-weight:400}.rc span{font-weight:800;color:var(--ink)}.rc small{color:var(--mute);font-size:.78rem}
-.rc[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--waitbg)}
-.pw{position:relative;display:grid}.pw input{padding-left:52px}.eye{position:absolute;left:4px;top:50%;transform:translateY(-50%);border:0;background:none;min-height:44px;min-width:44px;padding:0;color:var(--mute);display:grid;place-items:center}
+.mi{display:flex;align-items:center;gap:10px;width:100%;text-align:start;border:0;background:none;border-radius:12px;padding:10px 12px}.mi:hover,.mi:active{background:var(--bg)}.mi.out{color:var(--danger);font-weight:600}
+/* الحساب */
+.auth{padding:18px;gap:16px}.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:5px}
+.seg button{border:0;background:none;border-radius:99px;color:var(--mute);font-weight:500;min-height:46px}.seg [aria-selected="true"]{background:var(--night);color:#fff;font-weight:700}
+.fm{display:grid;gap:14px}.fm input,.fm select{min-height:50px;border-radius:13px}.fm label{font-weight:500;color:var(--mute)}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rc{display:grid;justify-items:center;gap:4px;padding:14px 8px;border-radius:16px;background:var(--card);text-align:center;line-height:1.4}.rc b{font-size:1.8rem;font-weight:400}.rc span{font-weight:700;color:var(--ink)}.rc small{color:var(--mute);font-size:.76rem}
+.rc[aria-pressed="true"]{border-color:var(--turf);box-shadow:inset 0 0 0 1px var(--turf);background:var(--turf-t)}
+.pw{position:relative;display:grid}.pw input{padding-inline-end:52px}.eye{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);border:0;background:none;min-height:44px;min-width:44px;padding:0;color:var(--mute);display:grid;place-items:center}
 .or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:.85rem}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
-.lk{border:0;background:none;color:var(--accent);text-decoration:underline;min-height:36px}
-.tm{display:flex;gap:10px;align-items:flex-start;font-weight:400!important;color:var(--ink)!important}.tm input{width:22px;min-height:22px;margin-top:4px;flex:none}.tm a,.tl{color:var(--accent);text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;min-height:0;font:inherit}
-.terms{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:.88rem;color:var(--mute);display:grid;gap:4px}
-.btn{display:block;text-align:center;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;min-height:26px;font-weight:600}a.btn.main{background:var(--accent);color:var(--on);border:0;font-weight:800}
-textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 14px;width:100%;box-sizing:border-box;min-height:80px;resize:vertical}
-.chk{display:flex;gap:8px;align-items:center}.chk input{width:22px;min-height:22px;flex:none}
-.slots .blk{background:var(--bg);color:var(--mute);opacity:.7}
-.prose{line-height:1.9}.prose ul{margin:0;padding-inline-start:20px}.prose h3{margin-top:6px}
-.bdg{position:absolute;top:-2px;inset-inline-end:calc(50% - 26px);min-width:18px;height:18px;border-radius:99px;background:#ff5a5a;color:#fff;font-size:.7rem;font-weight:800;line-height:18px;text-align:center;padding:0 4px;box-sizing:border-box}
-@media (prefers-reduced-motion:reduce){.balls i{animation:none}.sl img{transition:opacity 1s}}
-.dev{text-align:center;direction:ltr;color:var(--mute);font-size:.8rem;letter-spacing:.03em;padding:12px 0 4px}
+.lk{border:0;background:none;color:var(--turf-ink);text-decoration:underline;min-height:36px}
+.tm{display:flex;gap:10px;align-items:flex-start;font-weight:400!important;color:var(--ink)!important}.tm input{width:22px;min-height:22px;margin-top:4px;flex:none}.tm a,.tl{color:var(--turf-ink);text-decoration:underline;cursor:pointer;background:none;border:0;padding:0;min-height:0;font:inherit}
+.terms{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:.86rem;color:var(--mute);display:grid;gap:4px}
+.prose{line-height:1.95}.prose ul{margin:0;padding-inline-start:20px}.prose h3{margin-top:6px}
+.dev{text-align:center;direction:ltr;color:var(--mute);font-size:.78rem;padding:14px 0 4px}
+details summary{cursor:pointer;font-weight:500;padding:4px 0}
+.back{justify-self:start;border:0;background:none;box-shadow:none;padding:2px 0;min-height:0;color:var(--turf-ink);font-weight:600}
+.sec button{min-height:36px;padding:2px 16px;font-size:.88rem;border-radius:99px}
+.gal img{flex:0 0 88%;width:88%;height:210px;max-width:none;object-fit:cover}.gal img:only-child{flex-basis:100%;width:100%}
+.btn .ic{margin:0}.btn .ic svg{width:19px;height:19px}
+.pw input{padding-inline-end:14px;padding-left:52px}.eye{inset-inline-end:auto;left:4px}
+.fl{gap:10px 12px}.fl select{min-height:44px}
+@media (prefers-reduced-motion:reduce){.sl img{transition:opacity 1s}*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <main>
-<header><h1>🏟️ كورتك</h1><p>احجز ساعتك في أقرب ملعب ليك</p></header>
+<header><h1><img src="icon-48.png" alt="" width="34" height="34"><span>كورتك</span></h1><p>احجز ساعتك في أقرب ملعب ليك</p></header>
 <p id="msg" class="card" role="alert" hidden></p>
 <div id="view"></div>
 <noscript><p>Kortak (كورتك) - Developed by Omar Elshanawy</p></noscript>
 </main>
 <nav>
-<button type="button" data-v="home"><b>🏟️</b><span>الرئيسية</span></button>
-<button type="button" data-v="book"><b>🗓️</b><span>احجز</span></button>
-<button type="button" data-v="mine"><b>🎟️</b><span>حجوزاتي</span></button>
-<button type="button" data-v="panel" id="navPanel" hidden><b>🔑</b><span>لوحتي</span></button>
-<button type="button" data-v="menu" id="navMenu" aria-label="القائمة" aria-haspopup="true" aria-expanded="false"><b><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></b><span>القائمة</span></button>
+<button type="button" data-v="home"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></b><span>الرئيسية</span></button>
+<button type="button" data-v="book"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></b><span>احجز</span></button>
+<button type="button" data-v="mine"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2.4"/></svg></b><span>حجوزاتي</span></button>
+<button type="button" data-v="panel" id="navPanel" hidden><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></b><span>لوحتي</span></button>
+<button type="button" data-v="menu" id="navMenu" aria-label="القائمة" aria-haspopup="true" aria-expanded="false"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></b><span>القائمة</span></button>
 </nav>
 <div id="menu" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -160,6 +204,14 @@ const PG=new Set();
 async function purge(ids,bookingIds){
   const list=ids.filter(i=>!PG.has(i));if(!list.length)return;list.forEach(i=>PG.add(i));
   try{for(let i=0;i<list.length;i+=200){const w=db.batch();list.slice(i,i+200).forEach(id=>{w.delete(db.collection("slots").doc(id));if(bookingIds.has(id))w.delete(db.collection("bookings").doc(id))});await w.commit()}bust("ob:");bust("s:");bust("adm")}catch(e){list.forEach(i=>PG.delete(i))}}
+const ICON={chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.7 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/></svg>',phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>',pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'};
+const ic=n=>{const e=document.createElement("span");e.className="ic";e.innerHTML=ICON[n];return e};
+const pitchCard=(p,rt)=>{const im=(p.photos||[]).filter(okImg),rating=rtTxt(rt,p.id);
+  return h("div",{cls:"pc",onclick:()=>go("pitch",p.id)},
+    h("div",{cls:"sl"},im.length?im.map((x,i)=>h("img",{src:x,alt:"",cls:i?"":"on"})):h("span",{cls:"ph"},"⚽"),rating?h("span",{cls:"chip"},rating):null),
+    h("div",{cls:"bd"},h("h3",{},p.name),h("p",{cls:"mute"},ic("pin"),[p.gov,p.area,p.address].filter(Boolean).join(" · ")),meta(p,{}),
+      h("div",{cls:"pr"},h("b",{},p.price+" جنيه / ساعة"),h("span",{cls:"mute"},"عربون "+p.deposit)),
+      h("p",{cls:"mute"},ic("clock"),"من "+fmt(p.openHour)+" إلى "+fmt(p.closeHour))))};
 const hoursAgo=ts=>ts&&ts.toDate?Math.floor((Date.now()-ts.toDate().getTime())/36e5):0;
 const addMonths=(d,m)=>{const x=new Date(d);x.setMonth(x.getMonth()+m);return x};
 // يفعّل الاشتراك: يمد المدة من آخر تاريخ ساري، ويحدّث ملاعب الصاحب
@@ -199,13 +251,12 @@ V.welcome=async()=>authPage("reg","player");
 // ===== اللاعب =====
 V.home=async()=>{
   const [ps,c,rt]=await Promise.all([activePitches(),siteHome(),ratings()]),nm=P&&P.name?P.name.split(" ")[0]:"";
-  const balls=h("div",{cls:"balls"},[8,38,66,12,52,80,26,92].map((l,i)=>h("i",{style:`left:${l}%;font-size:${22+(i%4)*10}px;--dx:${(i%2?-1:1)*(40+i*12)}px;animation-duration:${9+i*2}s;animation-delay:-${i*2.3}s`},"⚽")));
   const bn=(c.banners||[]).filter(okImg),hero=h("div",{cls:"hero"},bn.length?h("div",{cls:"sl"},bn.map((x,i)=>h("img",{src:x,alt:"",cls:i?"":"on"}))):null,h("h2",{},c.title||(nm?"أهلاً يا "+nm+" 👋":"احجز ملعبك في دقيقة")),h("p",{cls:"mute"},c.subtitle||"اختار الملعب والساعة، ادفع العربون، وخلاص."),h("div",{cls:"row",style:"justify-content:flex-start"},h("button",{cls:"main",onclick:()=>go("book")},"احجز دلوقتي"),U?null:h("button",{onclick:()=>go("welcome")},"إنشاء حساب")));
-  const card=p=>{const im=(p.photos||[]).filter(okImg);return h("div",{cls:"pc",onclick:()=>go("pitch",p.id)},h("div",{cls:"sl"},im.length?im.map((x,i)=>h("img",{src:x,alt:"",cls:i?"":"on"})):h("span",{cls:"ph"},"⚽")),h("div",{cls:"bd"},h("h3",{},p.name),h("p",{cls:"mute"},"📍 "+loc(p)),meta(p,rt),h("div",{cls:"row"},h("b",{},p.price+" جنيه / ساعة"),h("span",{cls:"tag"},"عربون "+p.deposit)),h("p",{cls:"mute"},"🕒 من "+fmt(p.openHour)+" إلى "+fmt(p.closeHour))))};
+  const card=p=>pitchCard(p,rt);
   clearInterval(window._t);window._t=setInterval(()=>{if(view!=="home"){clearInterval(window._t);return}document.querySelectorAll(".sl").forEach(e=>{const m=e.querySelectorAll("img");if(m.length<2)return;let i=+e.dataset.i||0;m[i].classList.remove("on");i=(i+1)%m.length;m[i].classList.add("on");e.dataset.i=i})},3000);
-  return h("div",{cls:"page"},balls,hero,h("div",{cls:"sec"},h("h2",{},"ملاعب مميزة"),h("button",{onclick:()=>go("book")},"شوف الكل")),
+  return h("div",{cls:"page"},hero,h("div",{cls:"sec"},h("h2",{},"ملاعب مميزة"),h("button",{onclick:()=>go("book")},"شوف الكل")),
     ps.length?h("div",{cls:"rail"},ps.slice(0,8).map(card)):h("p",{cls:"card mute"},"لسه مفيش ملاعب متاحة. ارجع قريب."),
-    h("h2",{},"بتحجز إزاي؟"),h("div",{cls:"steps"},h("div",{},h("b",{},"🏟️"),"اختار ملعب"),h("div",{},h("b",{},"💸"),"ادفع العربون"),h("div",{},h("b",{},"✅"),"استنى التأكيد")),
+    h("h2",{},"بتحجز إزاي؟"),h("div",{cls:"steps"},h("div",{},h("b",{},"١"),"اختار ملعب"),h("div",{},h("b",{},"٢"),"ادفع العربون"),h("div",{},h("b",{},"٣"),"استنى التأكيد")),
     h("p",{cls:"dev"},"Developed by Omar Elshanawy"));
 };
 V.book=async()=>{
@@ -217,7 +268,7 @@ V.book=async()=>{
   if(fs==="price")list.sort((a,b)=>a.price-b.price);else if(fs==="rating")list.sort((a,b)=>rtAvg(rt,b.id)-rtAvg(rt,a.id));
   const sel=(v,set,opts)=>h("select",{value:v,onchange:e=>{set(e.target.value);render()}},opts.map(([k,l])=>h("option",{value:k},l)));
   const any=fa||fz||fp||fs||fh!=="";
-  return h("div",{cls:"page"},h("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},
+  return h("div",{cls:"page"},h("div",{cls:"card fl",style:"grid-template-columns:1fr 1fr"},
       F("المحافظة",sel(fg,v=>fg=v,[["","كل المحافظات"],...[...new Set(ps.map(p=>p.gov).filter(Boolean))].map(a=>[a,a])])),
       F("المركز / المنطقة",sel(fa,v=>fa=v,[["","كل المناطق"],...areas.map(a=>[a,a])])),
       F("حجم الملعب",sel(fz,v=>fz=v,[["","أي حجم"],...SZ.map(x=>[x,x])])),
@@ -226,7 +277,7 @@ V.book=async()=>{
       F("اليوم",sel(fd,v=>fd=v,DAYS.map(x=>[x,dayN(x)]))),
       F("متاح الساعة",sel(fh,v=>fh=v,[["","أي ساعة"],...[...Array(22)].map((_,i)=>[String(8+i),fmt(8+i)])]))),
     any?h("button",{onclick:()=>{fa=fg=fz=fp=fs=fh="";fd=DAYS[0];render()}},"مسح الفلاتر"):null,
-    list.length?list.map(p=>h("div",{cls:"card pitch",onclick:()=>go("pitch",p.id)},okImg((p.photos||[])[0])?h("img",{cls:"cv",src:p.photos[0],alt:""}):null,h("h2",{},p.name),meta(p,rt),h("p",{cls:"mute"},"📍 "+loc(p)),h("p",{},"الساعة "+p.price+" جنيه · العربون "+p.deposit+" جنيه"))):h("p",{cls:"card mute"},any?"مفيش ملاعب بالمواصفات دي.":"لسه مفيش ملاعب متاحة."));
+    list.length?list.map(p=>pitchCard(p,rt)):h("p",{cls:"card mute"},any?"مفيش ملاعب بالمواصفات دي.":"لسه مفيش ملاعب متاحة."));
 };
 V.pitch=async()=>{
   const p=await cached("p:"+pid,async()=>{const L=CACHE.pitches&&CACHE.pitches.v.find(x=>x.id===pid);if(L)return L;const d=await db.collection("pitches").doc(pid).get();return d.exists?{id:pid,...d.data()}:null},120000);
@@ -253,12 +304,12 @@ V.pitch=async()=>{
         onclick:()=>{if(!U||!P){go("account");msg("سجّل دخول الأول عشان تحجز.");return}pick=x;paint();fm.scrollIntoView({block:"nearest",behavior:"smooth"})}},h("b",{},rng(x)),h("small",{},st==="confirmed"?"محجوز":st==="blocked"?"غير متاح":st?"في انتظار التأكيد":past?"فات":"فاضي"))}));
     fm.replaceChildren(pick!=null?bookForm():"")};
   paint();
-  return h("div",{cls:"page"},h("button",{onclick:()=>go("book")},"← رجوع"),
-    h("div",{cls:"card"},(p.photos||[]).some(okImg)?h("div",{cls:"gal"},p.photos.filter(okImg).map(x=>h("img",{src:x,alt:""}))):null,h("h2",{},p.name),meta(p,rt),h("p",{cls:"mute"},"📍 "+loc(p)),
-      safeUrl(p.mapUrl)?h("a",{cls:"btn",href:safeUrl(p.mapUrl),target:"_blank",rel:"noopener noreferrer"},"🗺️ افتح الموقع على الخريطة"):null,
-      /^01[0125][0-9]{8}$/.test(p.phone||"")?h("div",{cls:"row",style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},
-        h("a",{cls:"btn main",href:waLink(p.phone,"أهلاً، عندي استفسار بخصوص ملعب "+p.name+" على كورتك."),target:"_blank",rel:"noopener noreferrer"},"💬 واتساب صاحب الملعب"),
-        h("a",{cls:"btn",href:"tel:"+p.phone},"📞 اتصل")):null,
+  return h("div",{cls:"page"},h("button",{cls:"back",onclick:()=>go("book")},"→ رجوع"),
+    h("div",{cls:"card"},(p.photos||[]).some(okImg)?h("div",{cls:"gal"},p.photos.filter(okImg).map(x=>h("img",{src:x,alt:""}))):null,h("h2",{},p.name),meta(p,rt),h("p",{cls:"mute"},ic("pin"),loc(p)),
+      safeUrl(p.mapUrl)?h("a",{cls:"btn",href:safeUrl(p.mapUrl),target:"_blank",rel:"noopener noreferrer"},ic("map"),"افتح الموقع على الخريطة"):null,
+      /^01[0125][0-9]{8}$/.test(p.phone||"")?h("div",{cls:"row",style:"display:grid;grid-template-columns:1.7fr 1fr;gap:8px"},
+        h("a",{cls:"btn main",href:waLink(p.phone,"أهلاً، عندي استفسار بخصوص ملعب "+p.name+" على كورتك."),target:"_blank",rel:"noopener noreferrer"},ic("chat"),"واتساب صاحب الملعب"),
+        h("a",{cls:"btn",href:"tel:"+p.phone},ic("phone"),"اتصل")):null,
       h("p",{},"الساعة "+p.price+" جنيه · العربون "+p.deposit+" جنيه"),p.policy?h("p",{cls:"mute"},"سياسة الإلغاء: "+p.policy):null,
       p.ownerName?h("div",{cls:"row",style:"justify-content:flex-start"},okImg(p.ownerPhoto)?h("img",{cls:"av",src:p.ownerPhoto,alt:""}):null,h("span",{cls:"mute"},"صاحب الملعب: "+p.ownerName)):null),
     F("اليوم",h("select",{value:day,onchange:e=>{day=e.target.value;pick=null;render()}},DAYS.map(x=>h("option",{value:x},dayN(x))))),sl,fm,await reviewBox(p));
@@ -292,8 +343,8 @@ V.mine=async()=>{
   markSeen("m");
   return h("div",{cls:"page"},h("h2",{},"حجوزاتي"),rows.length?rows.map(r=>{const p=pm[r.b.pitch]||{name:"ملعب"},ok=!!(r.s&&r.s.status==="confirmed"),title=p.name+" · "+dayN(r.b.date)+" · "+rng(r.b.hour);
     return h("div",{cls:"card"},h("h3",{},title),
-      r.up?h("span",{cls:"tag"+(ok?" ok":"")},ok?"✅ متأكد":"⏳ في انتظار التأكيد"):h("span",{cls:"tag"},"⌛ انتهى"),
-      r.up&&p.phone?h("a",{cls:"btn",href:waLink(p.phone,"أهلاً، أنا "+(P?P.name:"")+". حجزت "+title+" وحوّلت العربون"+(p.deposit?" "+p.deposit+" جنيه":"")+". ممكن تأكيد الحجز؟"),target:"_blank",rel:"noopener noreferrer"},"💬 كلّم صاحب الملعب على واتساب"):null,
+      r.up?h("span",{cls:"tag"+(ok?" ok":" wait")},ok?"✅ متأكد":"⏳ في انتظار التأكيد"):h("span",{cls:"tag"},"⌛ انتهى"),
+      r.up&&p.phone?h("a",{cls:"btn",href:waLink(p.phone,"أهلاً، أنا "+(P?P.name:"")+". حجزت "+title+" وحوّلت العربون"+(p.deposit?" "+p.deposit+" جنيه":"")+". ممكن تأكيد الحجز؟"),target:"_blank",rel:"noopener noreferrer"},ic("chat"),"كلّم صاحب الملعب على واتساب"):null,
       !r.up&&ok?h("button",{onclick:()=>go("pitch",r.b.pitch)},"⭐ قيّم الملعب"):null,
       r.up?h("button",{onclick:async()=>{if(!confirm("تلغي الحجز؟"+(ok?"\nالحجز متأكد والعربون اتدفع. اتفق مع صاحب الملعب على رجوعه قبل ما تلغي.":"")+(p.policy?"\nسياسة الإلغاء: "+p.policy:"")))return;try{const w=db.batch();w.delete(db.collection("slots").doc(r.id));w.delete(db.collection("bookings").doc(r.id));await w.commit();bust("s:"+r.b.pitch);render();msg("الحجز اتلغى.")}catch(x){msg("الإلغاء متمش.")}}},"إلغاء الحجز"):null)}):h("p",{cls:"card mute"},"مفيش حجوزات لسه."));
 };
@@ -401,8 +452,8 @@ async function tabBookings(){
     h("button",{onclick:()=>{LA=null;render()}},"إغلاق")):null;
   return h("div",{cls:"page"},lastCard,h("div",{cls:"row"},h("p",{cls:"mute"},"قبل ما تأكد أي حجز، اتأكد إن الفلوس وصلت في محفظتك."),h("button",{onclick:done},"🔄 تحديث")),rows.length?rows.map(b=>{const ok=st[b.id]==="confirmed",over=startOf(b.date,b.hour+1)<new Date(),wait=ok||over?0:hoursAgo(b.created),title=(pn[b.pitch]||"ملعب")+" · "+dayN(b.date)+" · "+rng(b.hour);
     return h("div",{cls:"card"},h("h3",{},title),h("p",{},b.name),h("p",{cls:"mute",dir:"ltr"},"📱 "+b.phone),b.payFrom?h("p",{dir:"ltr",style:"text-align:start"},"💸 حوّل من: "+b.payFrom):null,
-      h("div",{cls:"row",style:"justify-content:flex-start"},h("span",{cls:"tag"+(ok?" ok":"")},ok?"✅ متأكد":"⏳ في انتظار التأكيد"),wait>=3?h("span",{cls:"tag"},"⏰ مستني من "+wait+" ساعة"):null),
-      h("a",{cls:"btn",href:waLink(b.phone,ok?"أهلاً "+b.name+"، تم تأكيد حجزك في "+title+" ✅ نشوفك في الملعب.":"أهلاً "+b.name+"، بخصوص حجزك في "+title+"."),target:"_blank",rel:"noopener noreferrer"},"💬 كلّم اللاعب على واتساب"),
+      h("div",{cls:"row",style:"justify-content:flex-start"},h("span",{cls:"tag"+(ok?" ok":" wait")},ok?"✅ متأكد":"⏳ في انتظار التأكيد"),wait>=3?h("span",{cls:"tag wait"},"⏰ مستني من "+wait+" ساعة"):null),
+      h("a",{cls:"btn",href:waLink(b.phone,ok?"أهلاً "+b.name+"، تم تأكيد حجزك في "+title+" ✅ نشوفك في الملعب.":"أهلاً "+b.name+"، بخصوص حجزك في "+title+"."),target:"_blank",rel:"noopener noreferrer"},ic("chat"),"كلّم اللاعب على واتساب"),
       h("details",{},h("summary",{},"صورة التحويل"),okImg(b.shot)?h("img",{src:b.shot,alt:"صورة التحويل"}):null),
       over?null:h("div",{cls:"row"},ok?null:h("button",{cls:"main",onclick:async()=>{try{await db.collection("slots").doc(b.id).update({status:"confirmed"});LA={k:"ok",name:b.name,phone:b.phone,title};done()}catch(x){msg("التأكيد متمش.")}}},"تأكيد الحجز"),
         h("button",{onclick:async()=>{if(!confirm("متأكد؟ الحجز هيتمسح."))return;try{const w=db.batch();w.delete(db.collection("slots").doc(b.id));w.delete(db.collection("bookings").doc(b.id));await w.commit();LA={k:"no",name:b.name,phone:b.phone,title};done()}catch(x){msg("العملية متمتش.")}}},ok?"إلغاء الحجز":"رفض")))}):h("p",{cls:"card mute"},"مفيش حجوزات لسه."));
@@ -422,7 +473,7 @@ async function tabSchedule(){
     F("الملعب",h("select",{value:tp,onchange:e=>{tp=e.target.value;render()}},ps.map(x=>h("option",{value:x.id},x.name)))),
     F("اليوم",h("select",{value:td,onchange:e=>{td=e.target.value;render()}},DAYS.map(x=>h("option",{value:x},dayN(x))))),
     h("div",{cls:"slots"},hrs.map(x=>{const s=st[x],past=startOf(td,x)<new Date();
-      return h("button",{type:"button",cls:s?(s.status==="blocked"?"blk":s.status==="pending"?"pend":""):"",disabled:past||(s&&s.status!=="blocked"),onclick:flip(x)},h("b",{},rng(x)),h("small",{},s?(s.status==="blocked"?"مقفولة · اضغط لفتحها":s.status==="confirmed"?"حجز متأكد":"حجز في الانتظار"):past?"فات":"فاضية · اضغط لقفلها"))})));
+      return h("button",{type:"button",cls:s?(s.status==="blocked"?"blk":s.status==="pending"?"pend":""):"",disabled:past||(s&&s.status!=="blocked"),onclick:flip(x)},h("b",{},rng(x)),h("small",{},s?(s.status==="blocked"?"مقفولة":s.status==="confirmed"?"حجز متأكد":"حجز في الانتظار"):past?"فات":"فاضية"))})));
 }
 function notifyCard(l){
   const tp=(l.find(x=>okTopic(x.nt))||{}).nt;
@@ -488,7 +539,7 @@ async function admPitches(){
 async function admRecent(){
   const [ps,rows]=await Promise.all([allPitches(),cached("adm:recent",async()=>{const bs=await db.collection("bookings").orderBy("created","desc").limit(30).get();
     return Promise.all(bs.docs.map(async d=>({...d.data(),st:((await db.collection("slots").doc(d.id).get()).data()||{}).status})))})]),pm={};ps.forEach(q=>pm[q.id]=q);
-  return h("div",{cls:"page"},h("h2",{},"آخر الحجوزات"),rows.length?rows.map(b=>{const ok=b.st==="confirmed";return h("div",{cls:"card"},h("h3",{},((pm[b.pitch]||{}).name||"ملعب")+" · "+dayN(b.date)+" · "+rng(b.hour)),h("p",{},b.name+" · "+b.phone),h("span",{cls:"tag"+(ok?" ok":"")},ok?"✅ متأكد":"⏳ في الانتظار"))}):h("p",{cls:"card mute"},"مفيش حجوزات لسه."));
+  return h("div",{cls:"page"},h("h2",{},"آخر الحجوزات"),rows.length?rows.map(b=>{const ok=b.st==="confirmed";return h("div",{cls:"card"},h("h3",{},((pm[b.pitch]||{}).name||"ملعب")+" · "+dayN(b.date)+" · "+rng(b.hour)),h("p",{},b.name+" · "+b.phone),h("span",{cls:"tag"+(ok?" ok":" wait")},ok?"✅ متأكد":"⏳ في الانتظار"))}):h("p",{cls:"card mute"},"مفيش حجوزات لسه."));
 }
 async function admPlayers(){
   const total=await cached("adm:pcount",()=>countOf(U_().where("role","==","player")));
@@ -562,7 +613,7 @@ const getContact=()=>cached("contact",async()=>{try{const d=await db.collection(
 V.contact=async()=>{
   const c=await getContact(),wa=/^01[0125][0-9]{8}$/.test(c.whatsapp||"")?c.whatsapp:"",em=/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(c.email||"")?c.email:"";
   return h("div",{cls:"page"},h("div",{cls:"card"},h("h2",{},"تواصل معنا"),h("p",{cls:"mute"},c.note||"عندك سؤال أو مشكلة في حجز أو اشتراك؟ كلمنا."),
-    wa?h("a",{cls:"btn main",href:waLink(wa,"أهلاً، عندي استفسار بخصوص كورتك."),target:"_blank",rel:"noopener noreferrer"},"💬 واتساب"):null,
+    wa?h("a",{cls:"btn main",href:waLink(wa,"أهلاً، عندي استفسار بخصوص كورتك."),target:"_blank",rel:"noopener noreferrer"},ic("chat"),"واتساب"):null,
     em?h("a",{cls:"btn",href:"mailto:"+em},"✉️ "+em):null,
     !wa&&!em?h("p",{cls:"mute"},"وسيلة التواصل هتتضاف قريب."):null),
     h("button",{onclick:()=>go("privacy")},"الخصوصية والشروط"));
