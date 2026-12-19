@@ -146,7 +146,7 @@ html[dir=ltr] .eye{left:auto;right:4px}html[dir=ltr] .pw input{padding-left:14px
 </head>
 <body>
 <main>
-<header><h1>🏟️ كورتك</h1><button type="button" id="lg" class="lg" aria-label="Language"></button><p>احجز ساعتك في أقرب ملعب ليك</p></header>
+<header><h1>🏟️ كورتك</h1><p>احجز ساعتك في أقرب ملعب ليك</p></header>
 <p id="msg" class="card" role="alert" hidden></p>
 <div id="view"></div>
 <noscript><p>Kortak (كورتك) - Developed by Omar Elshanawy</p></noscript>
@@ -168,10 +168,13 @@ const C={apiKey:"AIzaSyAfIUo-DF7CSlVkAjcC7H669hgSvaxSBkw",authDomain:"malabena.f
 
 const $=id=>document.getElementById(id);
 
-// ===== اللغة + اختيار الدولة =====
-let LANG="ar";try{LANG=localStorage.getItem("kt_lang")==="en"?"en":"ar"}catch(e){}
-document.documentElement.lang=LANG;document.documentElement.dir=LANG==="en"?"ltr":"rtl";
-function toggleLang(){try{localStorage.setItem("kt_lang",LANG==="en"?"ar":"en")}catch(e){}location.reload()}
+// ===== اللغة بتتغير حسب دولة رقم الموبايل =====
+let LANG="ar",US=false;try{LANG=localStorage.getItem("kt_lang")||"ar";US=localStorage.getItem("kt_us")==="1"}catch(e){}
+const LOC=()=>LANG==="en"?(US?"en-US":"en-GB"):LANG==="ar"?"ar-EG":LANG;
+const L3=(a,e,s)=>LANG==="ar"?a:LANG==="es"?s:e;
+const GT_KEY=""; // مفتاح Google Cloud Translation API (راجع الشرح) - من غيره اللغات الإضافية بتظهر إنجليزي
+const LM={};"ar:EG SA AE KW QA BH OM JO LB SY IQ PS YE LY TN DZ MA SD SS SO DJ MR KM|es:ES MX AR CL CO PE VE BO CR CU DO EC GT HN NI PA PY SV UY PR GQ|fr:FR BE LU MC SN CI CM ML NE TD BF BJ TG GN GA CG CD CF MG BI RW HT|de:DE AT CH LI|it:IT SM|pt:PT BR AO MZ CV GW TL|nl:NL SR|tr:TR|ru:RU BY|uk:UA|pl:PL|cs:CZ|sk:SK|ro:RO MD|bg:BG|hu:HU|sr:RS ME|hr:HR|bs:BA|sl:SI|mk:MK|sq:AL XK|lt:LT|lv:LV|et:EE|is:IS|mt:MT|el:GR CY|sv:SE|no:NO|da:DK|fi:FI|ka:GE|hy:AM|az:AZ|kk:KZ|uz:UZ|ky:KG|tg:TJ|tk:TM|mn:MN|fa:IR AF|ur:PK|hi:IN|bn:BD|si:LK|ne:NP|zh-CN:CN SG|zh-TW:HK MO|ja:JP|ko:KR KP|th:TH|vi:VN|id:ID|ms:MY BN|fil:PH|km:KH|lo:LA|my:MM|sw:KE TZ|am:ET|ti:ER|ny:MW|mg:MG|sn:ZW".split("|").forEach(g=>{const[l,c]=g.split(":");c.split(" ").forEach(x=>LM[x]=l)});
+const BI=new Set(["ar","en","es"]),RTL=new Set(["ar","fa","ur","he"]),RTC={};
 const D1=`كورتك|Kortak
 الرئيسية|Home
 احجز|Book
@@ -251,8 +254,7 @@ const D1=`كورتك|Kortak
 جنيه|EGP
 عربون |Deposit 
 ساعة|hour
-دقيقة|min`;
-const GV=`القاهرة|Cairo
+دقيقة|min`,GV=`القاهرة|Cairo
 الجيزة|Giza
 الإسكندرية|Alexandria
 القليوبية|Qalyubia
@@ -278,37 +280,159 @@ const GV=`القاهرة|Cairo
 أسوان|Aswan
 البحر الأحمر|Red Sea
 الوادي الجديد|New Valley
-مطروح|Matrouh`;
-const pr=t=>t.split("\n").map(l=>l.split("|"));
-const EXA=new Map(pr(D1).concat(pr(GV)).map(([a,b])=>[a.trim(),b.trim()]));
-const PART=pr(D1).concat(pr(GV)).filter(([a])=>a.length>=8).concat(pr(GV)).sort((x,y)=>y[0].length-x[0].length);
+مطروح|Matrouh`,ESX=`Kortak|Kortak
+Home|Inicio
+Book|Reservar
+My bookings|Mis reservas
+Dashboard|Mi panel
+Menu|Menú
+Book your hour at the nearest pitch|Reserva tu hora en la cancha más cercana
+Book a pitch from anywhere|Reserva una cancha desde cualquier lugar
+Log in|Iniciar sesión
+Sign up|Crear cuenta
+Create account|Crear cuenta
+Email|Correo electrónico
+Password|Contraseña
+Confirm password|Confirmar contraseña
+Forgot password?|¿Olvidaste tu contraseña?
+or|o
+Full name|Nombre completo
+Account type|Tipo de cuenta
+Mobile number|Número de móvil
+Player|Jugador
+Book my hour at any pitch|Reservo mi hora en cualquier cancha
+Pitch owner|Dueño de cancha
+List my pitch and manage bookings|Publico mi cancha y gestiono reservas
+Governorate|Gobernación
+Choose governorate|Elige la gobernación
+District / city / area|Distrito / ciudad / zona
+Full pitch address|Dirección completa de la cancha
+John Smith|Juan Pérez
+e.g. Al-Nasr St, Dokki|p. ej. calle Al-Nasr, Dokki
+e.g. Tanta or Dokki|p. ej. Tanta o Dokki
+I agree to the|Acepto los
+Terms and Privacy Policy|Términos y Política de Privacidad
+In short:|En resumen:
+• The deposit goes directly to the pitch owner; the platform is not part of the transfer.|• El depósito se envía directamente al dueño de la cancha; la plataforma no participa en la transferencia.
+• Cancellation and deposit refunds are agreed between you and the pitch owner.|• La cancelación y el reembolso del depósito se acuerdan con el dueño de la cancha.
+• Your name and number are shown only to the pitch owner you book with.|• Tu nombre y número solo los ve el dueño de la cancha donde reservas.
+Sign up with Google (enter your number first)|Registrarse con Google (escribe tu número primero)
+Enter your email first.|Escribe tu correo primero.
+We sent you a reset link. Check Spam too.|Te enviamos un enlace para restablecerla. Revisa también el spam.
+Passwords don't match.|Las contraseñas no coinciden.
+Choose the governorate and enter the district and pitch address.|Elige la gobernación e ingresa el distrito y la dirección de la cancha.
+You need to accept the terms first.|Primero debes aceptar los términos.
+Account created ✅ You can book now.|Cuenta creada ✅ Ya puedes reservar.
+Account created ✅ Complete your details; once the admin approves you can add your pitch.|Cuenta creada ✅ Completa tus datos; cuando el administrador te apruebe podrás añadir tu cancha.
+Welcome back ✅|Bienvenido de nuevo ✅
+Wrong email or password.|Correo o contraseña incorrectos.
+This email is already registered.|Este correo ya está registrado.
+Weak password (at least 8 characters).|Contraseña débil (mínimo 8 caracteres).
+Invalid email.|Correo no válido.
+Too many attempts. Please wait.|Demasiados intentos. Espera un momento.
+That didn't work. Try again.|No se pudo completar. Inténtalo de nuevo.
+One moment...|Un momento...
+Loading failed. Refresh the page.|Error al cargar. Actualiza la página.
+Book now|Reservar ahora
+See all|Ver todo
+Featured pitches|Canchas destacadas
+How does it work?|¿Cómo funciona?
+Pick a pitch|Elige una cancha
+Pay the deposit|Paga el depósito
+Wait for confirmation|Espera la confirmación
+Book your pitch in a minute|Reserva tu cancha en un minuto
+Pick a pitch and hour, pay the deposit, done.|Elige cancha y hora, paga el depósito y listo.
+No pitches available yet. Check back soon.|Aún no hay canchas disponibles. Vuelve pronto.
+Log in / Sign up|Iniciar sesión / Crear cuenta
+Log out|Cerrar sesión
+Profile|Perfil
+Contact us|Contáctanos
+Privacy & terms|Privacidad y términos
+Enable device notifications|Activar notificaciones del dispositivo
+Theme|Tema
+Site theme|Tema del sitio
+Light|Claro
+Dusk|Atardecer
+Dark|Oscuro
+You need to log in first.|Primero debes iniciar sesión.
+EGP|EGP
+Deposit|Depósito
+hour|hora
+min|min
+Cairo|El Cairo
+Giza|Guiza
+Alexandria|Alejandría
+Qalyubia|Qalyubia
+Sharqia|Sharqia
+Dakahlia|Dakahlia
+Gharbia|Gharbia
+Monufia|Monufia
+Beheira|Beheira
+Kafr El-Sheikh|Kafr el-Sheij
+Damietta|Damieta
+Port Said|Port Said
+Ismailia|Ismailia
+Suez|Suez
+North Sinai|Sinaí del Norte
+South Sinai|Sinaí del Sur
+Faiyum|Fayún
+Beni Suef|Beni Suef
+Minya|Minia
+Asyut|Asiut
+Sohag|Sohag
+Qena|Qena
+Luxor|Luxor
+Aswan|Asuán
+Red Sea|Mar Rojo
+New Valley|Nuevo Valle
+Matrouh|Matruh`;
+const pr=t=>t.split("\n").map(l=>l.split("|")),AEN=pr(D1).concat(pr(GV)).map(([a,b])=>[a.trim(),b.trim()]),ESM=new Map(pr(ESX).map(([a,b])=>[a.trim(),b.trim()])),T={};
+const dict=l=>T[l]||(T[l]=(()=>{const p=l==="en"?AEN:AEN.map(([a,e])=>[a,ESM.get(e)||e]);return{ex:new Map(p),pt:p.filter(([a])=>a.length>=8||GV.includes(a+"|")).sort((x,y)=>y[0].length-x[0].length)}})());
 const AR=/[\u0600-\u06FF]/;
-const trs=s=>{if(LANG!=="en"||!s||!AR.test(s))return s;const t=s.trim();if(EXA.has(t))return s.replace(t,EXA.get(t));for(const [a,b] of PART)if(s.includes(a))s=s.split(a).join(b);return s};
-function trDom(r){if(LANG!=="en")return;
-  const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const v=trs(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
-  if(r.nodeType===1)[r,...r.querySelectorAll("[placeholder],[title],[aria-label]")].forEach(e=>["placeholder","title","aria-label"].forEach(a=>{const v=e.getAttribute&&e.getAttribute(a);if(v&&AR.test(v))e.setAttribute(a,trs(v))}))}
-if(LANG==="en"){const _c=window.confirm;window.confirm=s=>_c(trs(s));
-  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===3){const v=trs(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}else if(n.nodeType===1)trDom(n)}))).observe(document.body,{childList:true,subtree:true})}
-$lg=document.getElementById("lg");$lg.textContent=LANG==="en"?"عربي":"EN";$lg.onclick=toggleLang;
-if(LANG==="en"){document.title="Kortak - Book a football pitch online";document.querySelectorAll("nav,header").forEach(trDom)}
-const CC="EG20 SA966 AE971 KW965 QA974 BH973 OM968 JO962 LB961 SY963 IQ964 PS970 YE967 LY218 TN216 DZ213 MA212 SD249 SS211 SO252 DJ253 MR222 KM269 US1 CA1 GB44 DE49 FR33 IT39 ES34 PT351 NL31 BE32 CH41 AT43 SE46 NO47 DK45 FI358 IE353 GR30 TR90 CY357 RU7 UA380 PL48 CZ420 RO40 BG359 HU36 RS381 IR98 AF93 PK92 IN91 BD880 LK94 NP977 CN86 JP81 KR82 HK852 SG65 MY60 TH66 VN84 ID62 PH63 AU61 NZ64 BR55 AR54 MX52 CL56 CO57 PE51 VE58 ZA27 NG234 GH233 KE254 ET251 TZ255 UG256 SN221 CI225 CM237 AO244 MZ258 ZW263 CD243 ML223 NE227 TD235 AZ994 GE995 AM374 KZ7 UZ998 AL355 BA387 HR385 SI386 SK421 LT370 LV371 EE372 IS354 LU352 MT356 MK389".split(" ").map(x=>{const m=/^([A-Z]{2})(\d+)$/.exec(x);return{i:m[1],d:m[2]}});
+const trs=s=>{if(LANG==="ar"||!s||!AR.test(s))return s;const t=s.trim();
+  if(!BI.has(LANG)){const m=RTC[LANG];if(m&&m[t])return s.replace(t,m[t])}
+  const L=BI.has(LANG)?LANG:"en",d=dict(L);
+  if(d.ex.has(t))s=s.replace(t,d.ex.get(t));else for(const [a,b] of d.pt)if(s.includes(a))s=s.split(a).join(b);
+  if(L==="en"&&US)s=s.replace(/football pitch/gi,"soccer field").replace(/Pitch/g,"Field").replace(/pitch/g,"field");return s};
+const ORT=new WeakMap,ORA=new WeakMap,ATT=["placeholder","title","aria-label"];
+function apply(r){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){let o=ORT.get(n);if(o===undefined){if(!AR.test(n.nodeValue))continue;o=n.nodeValue;ORT.set(n,o)}const v=LANG==="ar"?o:trs(o);if(v!==n.nodeValue)n.nodeValue=v}
+  if(r.nodeType===1)[r,...r.querySelectorAll("[placeholder],[title],[aria-label]")].forEach(e=>ATT.forEach(a=>{const c=e.getAttribute(a);if(c==null)return;const m=ORA.get(e)||{};if(m[a]===undefined){if(!AR.test(c))return;m[a]=c;ORA.set(e,m)}const v=LANG==="ar"?m[a]:trs(m[a]);if(v!==c)e.setAttribute(a,v)}))}
+const rtLoad=l=>{if(BI.has(l)||RTC[l])return;try{RTC[l]=JSON.parse(localStorage.getItem("kt_tr_"+l)||"{}")}catch(e){RTC[l]={}}};
+function collect(r,set){const m=RTC[LANG]||{},add=o=>{if(o&&(o.match(/[\u0600-\u06FF]/g)||[]).length>1&&!m[o.trim()])set.add(o.trim())};
+  const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const o=ORT.get(n);if(o!==undefined)add(o)}
+  r.querySelectorAll("[placeholder],[title],[aria-label]").forEach(e=>{const a=ORA.get(e);if(a)ATT.forEach(k=>add(a[k]))})}
+let RT_BUSY=0,RT_T;
+const remoteSoon=()=>{if(BI.has(LANG)||!GT_KEY)return;clearTimeout(RT_T);RT_T=setTimeout(remoteFill,300)};
+async function remoteFill(){const l=LANG;if(BI.has(l)||!GT_KEY||RT_BUSY)return;rtLoad(l);const set=new Set;collect(document.body,set);const arr=[...set];if(!arr.length)return;RT_BUSY=1;
+  try{for(let i=0;i<arr.length;i+=100){const q=arr.slice(i,i+100),r=await fetch("https://translation.googleapis.com/language/translate/v2?key="+GT_KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({q,source:"ar",target:l==="fil"?"tl":l,format:"text"})});if(!r.ok)break;
+    (await r.json()).data.translations.forEach((x,k)=>RTC[l][q[k]]=x.translatedText);try{localStorage.setItem("kt_tr_"+l,JSON.stringify(RTC[l]))}catch(e){}}}catch(e){}
+  RT_BUSY=0;if(l===LANG)apply(document.body)}
+function setLang(l,us){if(l===LANG&&us===US)return;LANG=l;US=!!us;try{localStorage.setItem("kt_lang",l);localStorage.setItem("kt_us",US?"1":"0")}catch(e){}
+  const r=document.documentElement;r.lang=l;r.dir=RTL.has(l)?"rtl":"ltr";document.title=l==="ar"?"Kortak | كورتك - احجز ملعب كورة أونلاين":"Kortak - "+L3("","Book a football pitch online","Reserva canchas de fútbol en línea");
+  rtLoad(l);apply(document.body);remoteSoon();if(typeof view!=="undefined"&&view!=="welcome"&&view!=="account")render()}
+function countryLang(c){try{localStorage.setItem("kt_cc",c.i)}catch(e){}setLang(LM[c.i]||"en",c.i==="US"||c.i==="CA")}
+function phoneLang(v){v=String(v||"").trim();if(v[0]!=="+")return;const d=v.slice(1);let b=null;for(const c of CC)if(d.startsWith(c.d)&&(!b||c.d.length>b.d.length))b=c;if(b)countryLang(b)}
+{const r=document.documentElement;r.lang=LANG;r.dir=RTL.has(LANG)?"rtl":"ltr"}
+new MutationObserver(ms=>{remoteSoon();ms.forEach(m=>m.addedNodes.forEach(n=>{if(LANG==="ar")return;if(n.nodeType===3){if(AR.test(n.nodeValue)){ORT.set(n,n.nodeValue);const v=trs(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}else if(n.nodeType===1)apply(n)}))}).observe(document.body,{childList:true,subtree:true});
+rtLoad(LANG);if(LANG!=="ar")document.querySelectorAll("nav,header").forEach(apply);remoteSoon();
+const CC="EG20 SA966 AE971 KW965 QA974 BH973 OM968 JO962 LB961 SY963 IQ964 PS970 YE967 LY218 TN216 DZ213 MA212 SD249 SS211 SO252 DJ253 MR222 KM269 US1 CA1 GB44 DE49 FR33 IT39 ES34 PT351 NL31 BE32 CH41 AT43 SE46 NO47 DK45 FI358 IE353 GR30 TR90 CY357 RU7 UA380 PL48 CZ420 RO40 BG359 HU36 RS381 IR98 AF93 PK92 IN91 BD880 LK94 NP977 CN86 JP81 KR82 HK852 SG65 MY60 TH66 VN84 ID62 PH63 AU61 NZ64 BR55 AR54 MX52 CL56 CO57 PE51 VE58 ZA27 NG234 GH233 KE254 ET251 TZ255 UG256 SN221 CI225 CM237 AO244 MZ258 ZW263 CD243 ML223 NE227 TD235 AZ994 GE995 AM374 KZ7 UZ998 AL355 BA387 HR385 SI386 SK421 LT370 LV371 EE372 IS354 LU352 MT356 MK389 AD376 BO591 BT975 BW267 BY375 BZ501 CF236 CG242 CR506 CU53 CV238 DO1809 EC593 FJ679 GA241 GN224 GQ240 GT502 GW245 GY592 HN504 HT509 JM1876 KG996 KH855 KP850 LA856 LI423 LR231 LS266 MC377 MD373 ME382 MG261 MM95 MN976 MO853 MU230 MV960 MW265 NA264 NI505 PA507 PG675 PR1787 PY595 RW250 SL232 SM378 SR597 SV503 SZ268 TG228 TJ992 TL670 TM993 TO676 TT1868 UY598 WS685 XK383 BF226 BI257 BJ229 BS1242 BB1246 BN673 BM1441 KY1345 GM220".split(" ").map(x=>{const m=/^([A-Z]{2})(\d+)$/.exec(x);return{i:m[1],d:m[2]}});
 const flag=i=>String.fromCodePoint(...[...i].map(c=>127397+c.charCodeAt(0)));
-let RN;try{RN=new Intl.DisplayNames([LANG],{type:"region"})}catch(e){}
-const cname=i=>{try{return RN.of(i)}catch(e){return i}};
+const RNC={};const cname=i=>{try{const k=LANG==="en"&&US?"en-US":LANG;return (RNC[k]||(RNC[k]=new Intl.DisplayNames([k],{type:"region"}))).of(i)}catch(e){return i}};
 function phoneBox(ph){
-  let cur=CC[0];
-  const fl=h("span",{cls:"fl"},flag(cur.i)),cd=h("span",{},"+"+cur.d),btn=h("div",{cls:"cb",role:"button",tabindex:"0","aria-label":LANG==="en"?"Choose country":"اختار الدولة"},fl,cd,h("span",{"aria-hidden":"true"},"▾"));
-  const show=c=>{cur=c;fl.textContent=flag(c.i);cd.textContent="+"+c.d};
-  const detect=()=>{const v=ph.value.trim();if(v[0]!=="+")return show(CC[0]);const d=v.slice(1);let b=null;for(const c of CC)if(d.startsWith(c.d)&&(!b||c.d.length>b.d.length))b=c;if(b)show(b)};
+  let cur=CC.find(c=>{try{return c.i===localStorage.getItem("kt_cc")}catch(e){}})||CC[0];
+  const fl=h("span",{cls:"fl"},flag(cur.i)),cd=h("span",{},"+"+cur.d),btn=h("div",{cls:"cb",role:"button",tabindex:"0","aria-label":L3("اختار الدولة","Choose country","Elegir país")},fl,cd,h("span",{"aria-hidden":"true"},"▾"));
+  const show=(c,go)=>{cur=c;fl.textContent=flag(c.i);cd.textContent="+"+c.d;if(go)countryLang(c)};
+  const detect=()=>{const v=ph.value.trim();if(v[0]!=="+")return;const d=v.slice(1);let b=null;for(const c of CC)if(d.startsWith(c.d)&&(!b||c.d.length>b.d.length))b=c;if(b&&b.d!==cur.d)show(b,1)};
   ph.addEventListener("input",detect);
   ph.addEventListener("blur",()=>{const v=ph.value.trim();if(v[0]==="+"&&v.slice(1).startsWith(cur.d+"0"))ph.value="+"+cur.d+v.slice(cur.d.length+2)});
-  const pick=c=>{const v=ph.value.trim();let rest=v[0]==="+"?v.slice(1).replace(new RegExp("^"+cur.d),""):v.replace(/^0+/,"");ph.value="+"+c.d+rest.replace(/\D/g,"");show(c);ph.focus()};
+  const pick=c=>{const v=ph.value.trim();let rest=v[0]==="+"?v.slice(1).replace(new RegExp("^"+cur.d),""):v.replace(/^0+/,"");ph.value="+"+c.d+rest.replace(/\D/g,"");show(c,1);ph.focus()};
   const open=()=>{
-    const q=h("input",{type:"search",placeholder:LANG==="en"?"Search country or code":"ابحث باسم الدولة أو الكود",autocomplete:"off"}),ls=h("div",{cls:"ls"}),
+    const q=h("input",{type:"search",placeholder:L3("ابحث باسم الدولة أو الكود","Search country or code","Buscar país o código"),autocomplete:"off"}),ls=h("div",{cls:"ls"}),
       list=CC.map(c=>({c,n:cname(c.i)})).sort((a,b)=>a.n.localeCompare(b.n,LANG)),
       close=()=>sh.remove(),
       draw=()=>{const t=q.value.trim().replace(/^\+/,"").toLowerCase();ls.replaceChildren(...list.filter(x=>!t||x.n.toLowerCase().includes(t)||x.c.d.startsWith(t)||x.c.i.toLowerCase()===t).map(x=>h("button",{type:"button",cls:"ci","aria-selected":String(x.c===cur),onclick:()=>{pick(x.c);close()}},h("span",{cls:"fl"},flag(x.c.i)),h("span",{},x.n),h("b",{},"+"+x.c.d))))},
-      sh=h("div",{cls:"cs",onclick:e=>{if(e.target===sh)close()}},h("div",{},h("h3",{},LANG==="en"?"Choose your country":"اختار دولتك"),q,ls));
+      sh=h("div",{cls:"cs",onclick:e=>{if(e.target===sh)close()}},h("div",{},h("h3",{},L3("اختار دولتك","Choose your country","Elige tu país")),q,ls));
     q.oninput=draw;draw();document.body.append(sh);q.focus()};
   btn.onclick=open;btn.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}};
   return h("div",{cls:"pb"},btn,ph)}
@@ -319,8 +443,8 @@ const h=(t,p,...c)=>{const e=document.createElement(t),late={};
   e.append(...c.flat(9).filter(x=>x!=null&&x!==false));Object.assign(e,late);return e};
 const F=(l,i)=>h("label",{},l,i);
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const dayN=s=>new Date(s+"T12:00").toLocaleDateString((LANG==="en"?"en-GB":"ar-EG"),{weekday:"long",day:"numeric",month:"long"});
-const fmt=x=>(x%12||12)+(x>=12&&x<24?(LANG==="en"?" PM":" م"):(LANG==="en"?" AM":" ص")),rng=x=>fmt(x)+" – "+fmt(x+1);
+const dayN=s=>new Date(s+"T12:00").toLocaleDateString(LOC(),{weekday:"long",day:"numeric",month:"long"});
+const fmt=x=>(x%12||12)+(x>=12&&x<24?(LANG!=="ar"?" PM":" م"):(LANG!=="ar"?" AM":" ص")),rng=x=>fmt(x)+" – "+fmt(x+1);
 const startOf=(d,x)=>{const t=new Date(d+"T00:00");t.setHours(x);return t};
 const DAYS=[...Array(14)].map((_,i)=>iso(new Date(Date.now()+i*864e5)));
 const msg=t=>{$("msg").textContent=t;$("msg").hidden=!t;if(t)scrollTo(0,0)};
@@ -444,7 +568,6 @@ function menuShow(){mo=true;
     if(P)items.push(it("👤","الملف الشخصي",()=>go("profile")));
     items.push(h("div",{cls:"msp"}));
   }
-  items.push(it("🌐",LANG==="en"?"العربية":"English",toggleLang),h("div",{cls:"msp"}));
   items.push(h("small",{cls:"mute tl2"},"المظهر"),themeBox(),h("div",{cls:"msp"}));
   if(U&&notifSupported())items.push(it("🔔","فعّل إشعارات الجهاز",()=>Notification.requestPermission().then(r=>msg(r==="granted"?"الإشعارات اتفعّلت ✅":"الإشعارات مش مفعّلة."))));
   items.push(it("📞","تواصل معنا",()=>go("contact")),it("📄","الخصوصية والشروط",()=>go("privacy")));
@@ -458,7 +581,7 @@ function go(v,id,replace){const prev=view;if(mo)menuHide();if(v!=="account")rm=n
   const hs=hashOf(v,pid);
   if(location.hash!==hs){try{const rep=replace||((prev==="welcome"||prev==="account")&&U&&(v==="home"||v==="panel"));(rep?history.replaceState:history.pushState).call(history,null,"",hs)}catch(e){}}
   render();scrollTo(0,0)}
-async function render(){const n=++rn;$("view").classList.remove("vin");navUpdate();$("view").replaceChildren(h("p",{cls:"mute"},"ثانية واحدة..."));
+async function render(){const n=++rn;try{if(P&&P.phone)phoneLang(P.phone)}catch(e){}$("view").classList.remove("vin");navUpdate();$("view").replaceChildren(h("p",{cls:"mute"},"ثانية واحدة..."));
   try{const el=await V[view]();if(n===rn){$("view").replaceChildren(el);void $("view").offsetWidth;$("view").classList.add("vin")}}catch(e){if(n===rn)$("view").replaceChildren(h("p",{cls:"card"},"حصلت مشكلة في التحميل. حدّث الصفحة."))}}
 const needLogin=()=>h("div",{cls:"card"},h("p",{},"لازم تسجّل دخول الأول."),h("button",{cls:"main",onclick:()=>go("welcome")},"تسجيل الدخول / حساب جديد"));
 
@@ -726,7 +849,7 @@ async function tabSub(){
 let ast="stats",plList=[],plLast=null,plDone=false;
 const U_=()=>db.collection("users"),allPitches=()=>cached("adm:pitches",async()=>(await db.collection("pitches").get()).docs.map(d=>({id:d.id,...d.data()})));
 const admBox=(n,l)=>h("div",{cls:"card",style:"text-align:center"},h("div",{cls:"num",style:"font-size:1.4rem"},String(n)),h("small",{cls:"mute"},l));
-const admDt=x=>x&&x.toDate?x.toDate().toLocaleDateString((LANG==="en"?"en-GB":"ar-EG")):"";
+const admDt=x=>x&&x.toDate?x.toDate().toLocaleDateString(LOC()):"";
 async function admStats(){
   const D=await cached("adm:stats",async()=>{
     const ps=await allPitches(),sl=db.collection("slots"),pc=await Promise.all(ps.map(async q=>{const [a,c,bk]=await Promise.all([countOf(sl.where("pitch","==",q.id)),countOf(sl.where("pitch","==",q.id).where("status","==","confirmed")),countOf(sl.where("pitch","==",q.id).where("status","==","blocked"))]);return [a-bk,c,bk]}));
@@ -784,7 +907,7 @@ async function admRegs(){
   const dt=h("input",{type:"date",value:rdt,max:iso(new Date()),onchange:e=>{rdt=e.target.value;render()}}),
     rl=h("select",{value:rrl,onchange:e=>{rrl=e.target.value;render()}},[["","الكل"],["player","لاعبين"],["owner","أصحاب ملاعب"]].map(([k,l])=>h("option",{value:k},l)));
   rl.value=rrl;
-  const tm=x=>x&&x.toDate?x.toDate().toLocaleString((LANG==="en"?"en-GB":"ar-EG"),{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}):"";
+  const tm=x=>x&&x.toDate?x.toDate().toLocaleString(LOC(),{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}):"";
   return h("div",{cls:"page"},h("h2",{},"المسجلين"),
     h("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},F("اتسجلوا يوم",dt),F("النوع",rl)),
     rdt?h("button",{onclick:()=>{rdt="";render()}},"عرض كل الأيام"):null,
