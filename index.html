@@ -640,7 +640,7 @@ V.pitch=async()=>{
         const shot=await shrink(sh.files[0]),id=pid+"_"+day+"_"+pick,w=db.batch();
         w.set(db.collection("slots").doc(id),{pitch:pid,ownerId:p.ownerId,date:day,hour:pick,status:"pending",uid:U.uid,created:firebase.firestore.FieldValue.serverTimestamp()});
         w.set(db.collection("bookings").doc(id),{pitch:pid,ownerId:p.ownerId,date:day,hour:pick,uid:U.uid,name:nm.value.trim(),phone:ph.value,payFrom:pf.value,shot,created:firebase.firestore.FieldValue.serverTimestamp()});
-        await w.commit();try{const tq=await db.collection("pitchNotify").doc(pid).get(),nt=tq.exists?tq.data().topic:"";if(nt){const D=new Date(day+"T12:00").toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}),H=x=>(x%12||12)+(x>=12&&x<24?" م":" ص");ntfyPost(nt,"🏟️ حجز جديد - "+p.name,nm.value.trim()+"\n"+D+" · "+H(pick)+" – "+H(pick+1)+"\nعربون "+p.deposit+" جنيه، في انتظار تأكيدك.",location.origin+location.pathname+hashOf("panel"))}}catch(e){}bust("s:"+pid);pick=null;go("mine");msg("طلبك وصل ✅ الساعة متحجزة مؤقتاً لمدة "+fmtLeft(PEND_MIN)+" لحد ما صاحب الملعب يأكد. ابعتله على واتساب من هنا عشان يأكد أسرع.")}
+        await w.commit();notifyOwner(id);bust("s:"+pid);pick=null;go("mine");msg("طلبك وصل ✅ الساعة متحجزة مؤقتاً لمدة "+fmtLeft(PEND_MIN)+" لحد ما صاحب الملعب يأكد. ابعتله على واتساب من هنا عشان يأكد أسرع.")}
       catch(x){b.disabled=false;bust("s:"+pid);msg("الحجز متمش. ممكن حد سبقك على الساعة دي. حدّث وحاول تاني.")}}},
       h("h2",{},p.name+" · "+dayN(day)+" · "+rng(pick)),h("p",{},"حوّل العربون ",h("b",{},p.deposit+" جنيه")," بفودافون كاش على الرقم:"),h("p",{cls:"num"},p.phone),h("p",{},"الباقي "+(p.price-p.deposit)+" جنيه في الملعب."),h("p",{cls:"mute"},"لو صاحب الملعب مردش في ظرف "+fmtLeft(PEND_MIN)+"، الحجز بيتلغى تلقائيًا والساعة بترجع فاضية."),
       h("div",{cls:"terms"},h("b",{},"سياسة الإلغاء:"),h("span",{},pol)),
@@ -757,7 +757,7 @@ V.account=async()=>{
 V.profile=async()=>{
   if(!U)return needLogin();
   if(!P)return h("div",{cls:"card"},h("h2",{},U.email),h("p",{cls:"mute"},roleTxt()||"مفيش بيانات محفوظة للحساب ده."));
-  return h("div",{cls:"page"},h("div",{cls:"card"},h("h2",{},P.name),h("p",{cls:"mute"},roleTxt()+" · "+U.email)),await tabProfile(),P.role==="owner"?ntfyCard():null);
+  return h("div",{cls:"page"},h("div",{cls:"card"},h("h2",{},P.name),h("p",{cls:"mute"},roleTxt()+" · "+U.email)),await tabProfile(),P.role==="owner"?tgCard():null);
 };
 
 // ===== لوحة صاحب الملعب / الأدمن =====
@@ -779,13 +779,13 @@ function pitchForm(p){
       size:sz.value,surface:sf.value,amenities:AM.filter((_,i)=>cbs[i].checked),mapUrl:mu.value.trim(),policy:pol.value.trim()};
     if(!v.gov)return msg("اختار المحافظة.");if(v.deposit>v.price)return msg("العربون لازم يكون أقل من أو يساوي سعر الساعة.");if(pics.join("").length>650000)return msg("الصور كبيرة. شيل صورة.");if(v.closeHour<=v.openHour)return msg("ميعاد القفل لازم يكون بعد الفتح.");
     if(v.mapUrl&&!safeUrl(v.mapUrl))return msg("رابط الخريطة لازم يبدأ بـ https:// ومن غير مسافات.");
-    try{if(p.id)await db.collection("pitches").doc(p.id).update({...v,nt:firebase.firestore.FieldValue.delete()});else{await loadProfile(U);if(!subOk())return msg("لازم تشترك الأول عشان تضيف ملعب.");const nr=await db.collection("pitches").add({...v,paidUntil:P.subUntil,created:firebase.firestore.FieldValue.serverTimestamp()});if(P.ntfyTopic){try{await db.collection("pitchNotify").doc(nr.id).set({topic:P.ntfyTopic,ownerId:U.uid})}catch(e){}}}bust("pitches");bust("p:");bust("op:");render();msg("اتحفظ ✅")}catch(x){msg("متحفظش. راجع البيانات وحاول تاني.")}}},
+    try{if(p.id)await db.collection("pitches").doc(p.id).update({...v,nt:firebase.firestore.FieldValue.delete()});else{await loadProfile(U);if(!subOk())return msg("لازم تشترك الأول عشان تضيف ملعب.");const nr=await db.collection("pitches").add({...v,paidUntil:P.subUntil,created:firebase.firestore.FieldValue.serverTimestamp()});}bust("pitches");bust("p:");bust("op:");render();msg("اتحفظ ✅")}catch(x){msg("متحفظش. راجع البيانات وحاول تاني.")}}},
     h("h3",{},p.id?p.name:"＋ ملعب جديد"),F("اسم الملعب",nm),F("صور الملعب (لحد 4)",fi),th,F("المحافظة",gv),F("المركز / المدينة / الحي",ar),F("عنوان الملعب بالتفصيل",ad),F("سعر الساعة (جنيه)",pr),F("العربون (جنيه)",dp),F("رقم فودافون كاش للتحويل",ph),F("بيفتح الساعة",op),F("بيقفل الساعة",cl),
     F("حجم الملعب",sz),F("الأرضية",sf),
     h("div",{cls:"fm",style:"gap:6px"},h("span",{style:"font-weight:600;color:var(--mute)"},"المميزات"),h("div",{cls:"row",style:"justify-content:flex-start;gap:12px"},AM.map((a,i)=>h("label",{cls:"chk"},cbs[i],h("span",{},a))))),
     F("رابط الملعب على خرائط جوجل (اختياري)",mu),F("سياسة الإلغاء ورجوع العربون (اختياري، بتظهر للاعب قبل الحجز)",pol),
     h("label",{cls:"row"},ac,h("span",{},"الملعب شغال ويظهر للاعبين")),
-    h("div",{cls:"row"},h("button",{cls:"main"},"حفظ"),p.id?h("button",{type:"button",onclick:async()=>{if(!confirm("تمسح الملعب؟ الغي حجوزاته الأول."))return;try{await db.collection("pitches").doc(p.id).delete();try{await db.collection("pitchNotify").doc(p.id).delete()}catch(e){}bust("pitches");bust("p:");bust("op:");render()}catch(x){msg("المسح متمش.")}}},"مسح"):null));
+    h("div",{cls:"row"},h("button",{cls:"main"},"حفظ"),p.id?h("button",{type:"button",onclick:async()=>{if(!confirm("تمسح الملعب؟ الغي حجوزاته الأول."))return;try{await db.collection("pitches").doc(p.id).delete();bust("pitches");bust("p:");bust("op:");render()}catch(x){msg("المسح متمش.")}}},"مسح"):null));
 }
 const ownerPitches=()=>cached("op:"+U.uid,async()=>(await db.collection("pitches").where("ownerId","==",U.uid).get()).docs.map(d=>({id:d.id,...d.data()})),60000);
 let LA=null;
@@ -954,27 +954,32 @@ async function tabProfile(){
       await loadProfile(U);render();msg("اتحفظ ✅")}catch(x){msg("متحفظش. حاول تاني.")}}},
     h("h3",{},"بياناتي"),img,F("صورتك",fi),F("اسمك",nm),F("رقم موبايلك",tl),ow?F("المحافظة",gv):null,ow?F("المركز / المدينة / الحي",cn):null,ow?F("عنوان الملعب بالتفصيل",ad):null,h("button",{cls:"main"},"حفظ"));
 }
-// ===== إشعارات ntfy لصاحب الملعب =====
-const ntfyPost=(t,title,body,click)=>fetch("https://ntfy.sh/"+encodeURIComponent(t)+"?title="+encodeURIComponent(title)+"&tags=soccer&priority=4"+(click?"&click="+encodeURIComponent(click):""),{method:"POST",body}).then(r=>r.ok?"":"HTTP "+r.status).catch(e=>String(e&&e.message||e));
-function ntfyCard(){
-  const t=P.ntfyTopic,
-    set=async v=>{try{await db.collection("users").doc(U.uid).update({ntfyTopic:v});const ps=await db.collection("pitches").where("ownerId","==",U.uid).get(),w=db.batch();ps.docs.forEach(x=>{const r=db.collection("pitchNotify").doc(x.id);v?w.set(r,{topic:v,ownerId:U.uid}):w.delete(r)});await w.commit();bust("pitches");bust("p:");bust("op:");await loadProfile(U);render();msg(v?"الإشعارات اتفعّلت ✅":"الإشعارات اتوقفت.")}catch(e){msg("متحفظش ("+(e.code||e.message)+"). راجع الرولز.")}},
-    mk=()=>"kortak-"+[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("");
-  if(!t)return h("div",{cls:"card"},h("h3",{},"🔔 إشعارات الحجز على ntfy"),h("p",{cls:"mute"},"لما حد يحجز عندك، يجيلك إشعار على موبايلك فورًا من تطبيق ntfy المجاني."),h("button",{type:"button",cls:"main",onclick:()=>set(mk())},"فعّل الإشعارات"));
-  const st=h("p",{cls:"mute"},"بنراجع ربط ملاعبك...");
-  (async()=>{try{const [ps,hv]=await Promise.all([db.collection("pitches").where("ownerId","==",U.uid).get(),db.collection("pitchNotify").where("ownerId","==",U.uid).get()]),have=new Map(hv.docs.map(d=>[d.id,d.data().topic])),bad=ps.docs.filter(x=>have.get(x.id)!==t);
-    if(bad.length){const w=db.batch();bad.forEach(x=>w.set(db.collection("pitchNotify").doc(x.id),{topic:t,ownerId:U.uid}));await w.commit()}
-    st.textContent=ps.size?"✅ الإشعارات مربوطة بـ "+ps.size+" ملعب.":"⚠️ لسه مفيش ملاعب مضافة. أضف ملعب وارجع هنا."}catch(e){st.textContent="⚠️ مقدرتش أربط ملاعبك: "+(e.code||e.message)}})();
-  return h("div",{cls:"card"},h("h3",{},"🔔 إشعارات الحجز على ntfy"),
-    h("p",{},"1) نزّل تطبيق ntfy (Android / iPhone). 2) اضغط + واشترك في الموضوع ده بالظبط (سيب السيرفر ntfy.sh زي ما هو). 3) على أندرويد فعّل Instant delivery واستثني ntfy من توفير البطارية:"),
-    h("p",{cls:"num"},t),st,
-    h("div",{cls:"row",style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},
-      h("a",{cls:"btn main",href:"ntfy://ntfy.sh/"+t},"افتح في ntfy"),
-      h("a",{cls:"btn",href:"https://ntfy.sh/"+t,target:"_blank",rel:"noopener"},"افتح في المتصفح"),
-      h("button",{type:"button",onclick:()=>navigator.clipboard.writeText(t).then(()=>msg("اتنسخ ✅"),()=>msg(t))},"نسخ الموضوع"),
-      h("button",{type:"button",onclick:async()=>{msg("بنبعت...");const e=await ntfyPost(t,"🏟️ Kortak","إشعار تجريبي: الإشعارات شغالة ✅","");msg(e?"الإرسال فشل: "+e+" (راجع النت أو مانع الإعلانات).":"السيرفر استلم الإشعار ✅ لو ماوصلش: اتأكد إنك مشترك في نفس الموضوع، وافتحه من «افتح في المتصفح» تشوفه.")}},"إشعار تجريبي"),
-      h("button",{type:"button",onclick:()=>confirm("توقف الإشعارات؟")&&set("")},"إيقاف")),
-    h("p",{cls:"mute"},"متشاركش اسم الموضوع مع حد."))}
+// ===== إشعارات تليجرام لصاحب الملعب (Cloudflare Worker + بوت تليجرام) =====
+// غيّر العنوان ده لعنوان الـ Worker بتاعك بعد ما تنشره (شوف SETUP.md)
+const TG_API="https://kortak-notify.omrshenawy12.workers.dev";
+const tgCall=async(path,body)=>{const t=await U.getIdToken(),r=await fetch(TG_API+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(body||{}),keepalive:true}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"HTTP "+r.status);return j};
+const notifyOwner=async id=>{try{await tgCall("/notify",{bookingId:id,panel:location.origin+location.pathname+hashOf("panel")})}catch(e){}};
+function tgCard(){
+  const box=h("div",{cls:"card"}),ttl=()=>h("h3",{},"🔔 إشعارات الحجز على تليجرام"),
+    draw=async()=>{
+      box.replaceChildren(ttl(),h("p",{cls:"mute"},"بنراجع الربط..."));
+      let linked=false,err="";
+      try{linked=!!(await tgCall("/status")).linked}catch(e){err=e.message}
+      if(err)return box.replaceChildren(ttl(),h("p",{cls:"mute"},"⚠️ مقدرتش أتصل بخدمة الإشعارات: "+err),h("button",{type:"button",onclick:()=>draw()},"حاول تاني"));
+      if(!linked){
+        const st=h("p",{cls:"mute"},"");
+        return box.replaceChildren(ttl(),
+          h("p",{},"لما حد يحجز عندك، بوت تليجرام يبعتلك إشعار على موبايلك فورًا حتى لو الموقع مقفول. اضغط «ربط تليجرام»، افتح البوت واضغط Start، وارجع هنا واضغط «تحديث الحالة»."),st,
+          h("div",{cls:"row"},
+            h("button",{type:"button",cls:"main",onclick:async()=>{try{const r=await tgCall("/link");st.replaceChildren(h("a",{cls:"btn main",href:r.url,target:"_blank",rel:"noopener"},"افتح تليجرام واضغط Start"))}catch(e){msg("الربط فشل: "+e.message)}}},"ربط تليجرام"),
+            h("button",{type:"button",onclick:()=>draw()},"تحديث الحالة")));
+      }
+      box.replaceChildren(ttl(),h("p",{},"✅ تليجرام مربوط. أي حجز جديد على ملاعبك هيوصلك إشعار."),
+        h("div",{cls:"row",style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},
+          h("button",{type:"button",onclick:async()=>{msg("بنبعت...");try{await tgCall("/test");msg("اتبعت إشعار تجريبي على تليجرام ✅")}catch(e){msg("الإرسال فشل: "+e.message)}}},"إشعار تجريبي"),
+          h("button",{type:"button",onclick:async()=>{if(!confirm("توقف الإشعارات؟"))return;try{await tgCall("/unlink");msg("الإشعارات اتوقفت.");draw()}catch(e){msg("فشل: "+e.message)}}},"إيقاف")),
+        h("p",{cls:"mute"},"تقدر تبعت /stop للبوت في تليجرام برضه عشان توقف الإشعارات."))};
+  draw();return box}
 // ===== صفحات التواصل والخصوصية =====
 const getContact=()=>cached("contact",async()=>{try{const d=await db.collection("site").doc("contact").get();return d.exists?d.data():{}}catch(e){return {}}},300000);
 V.contact=async()=>{
@@ -1009,7 +1014,7 @@ V.panel=async()=>{
   const note=P&&P.role==="owner"&&!ownerOk()?h("p",{cls:"card"},P.status==="rejected"?"للأسف طلبك اترفض.":"طلبك قيد مراجعة الأدمن. لحد ما يوافق كمّل بياناتك."):(ownerOk()&&!subOk()&&pt!=="s"?h("p",{cls:"card"},"⚠️ اشتراكك مش مفعّل، فملاعبك مش ظاهرة للاعبين. افتح تبويب «الاشتراك»."):null);
   if(!tabs.length)return h("div",{cls:"card"},h("h2",{},"طلبك قيد المراجعة"),h("p",{},P&&P.status==="rejected"?"للأسف طلبك اترفض.":"لما الأدمن يوافق على حسابك هتقدر تضيف ملاعبك وتستلم الحجوزات."));
   if(!tabs.some(t=>t[0]===pt))pt=ownerOk()&&!subOk()?"s":tabs[0][0];
-  const body=await({b:tabBookings,t:tabSchedule,p:tabPitches,s:tabSub,m:async()=>h("div",{cls:"page"},await tabProfile(),P.role==="owner"?ntfyCard():null),a:tabAdmin,h:tabHome}[pt])();
+  const body=await({b:tabBookings,t:tabSchedule,p:tabPitches,s:tabSub,m:async()=>h("div",{cls:"page"},await tabProfile(),P.role==="owner"?tgCard():null),a:tabAdmin,h:tabHome}[pt])();
   return h("div",{cls:"page"},renew,note,h("div",{cls:"tabs"},tabs.map(([k,l])=>h("button",{"aria-selected":String(k===pt),onclick:()=>{pt=k;render()}},l))),body);
 };
 
