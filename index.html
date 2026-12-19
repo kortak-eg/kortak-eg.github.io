@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a1226">
-<script>try{var __m=localStorage.getItem("kt_theme");if(__m==="light"||__m==="dusk")document.documentElement.setAttribute("data-theme",__m)}catch(e){}</script>
+<script>try{var __m=localStorage.getItem("kt_theme");if(["light","dusk","slate"].indexOf(__m)>-1)document.documentElement.setAttribute("data-theme",__m)}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="48x48" href="icon-48.png">
@@ -13,7 +13,8 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="كورتك">
+<meta name="apple-mobile-web-app-title" content="Kortak">
+<meta name="application-name" content="Kortak">
 <title>Kortak | كورتك - احجز ملعب كورة أونلاين</title>
 <meta name="description" content="كورتك: منصة حجز ملاعب الكورة في مصر. اختار الملعب والمنطقة والساعة، حوّل العربون بفودافون كاش، وصاحب الملعب يأكد حجزك. تطوير Omar Elshanawy.">
 <meta name="author" content="Omar Elshanawy">
@@ -29,6 +30,8 @@
 :root{--bg:#0a1226;--card:#121d3a;--ink:#eef2ff;--mute:#9aa8cc;--line:#24335c;--accent:#ffc233;--accent-ink:#ffc233;--on:#1a1300;--wait:#ffd166;--waitbg:#3a2f0c;--nav:rgba(10,18,38,.92);--danger:#ff8a8a;color-scheme:dark}
 :root[data-theme="light"]{--bg:#f3f5fa;--card:#fff;--ink:#0a1226;--mute:#5a667f;--line:#d8dfec;--accent-ink:#8a5a00;--wait:#7a4e00;--waitbg:#fff1cc;--nav:rgba(255,255,255,.94);--danger:#b3261e;color-scheme:light}
 :root[data-theme="dusk"]{--bg:#2a2147;--card:#372c5e;--ink:#fff1e6;--mute:#c9b9e8;--line:#51427f;--accent-ink:#ffc233;--wait:#ffd9a0;--waitbg:#5a3d4f;--nav:rgba(42,33,71,.94);--danger:#ff9aa0;color-scheme:dark}
+:root[data-theme="slate"]{--bg:#06141B;--card:#11212D;--ink:#CCD0CF;--mute:#9BA8AB;--line:#253745;--accent:#9BA8AB;--accent-ink:#CCD0CF;--on:#06141B;--wait:#CCD0CF;--waitbg:#253745;--nav:rgba(6,20,27,.94);--danger:#ff8a8a;color-scheme:dark}
+:root[data-theme="slate"] .hero{background:linear-gradient(160deg,#4A5C6A,#253745 60%,#11212D)}
 :root[data-theme="dusk"] .hero{background:linear-gradient(160deg,#c2559a,#4a2c7a 60%,#2a2147)}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Cairo,Tahoma,sans-serif}
@@ -83,20 +86,22 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 .bdg{position:absolute;top:-2px;inset-inline-end:calc(50% - 26px);min-width:18px;height:18px;border-radius:99px;background:#ff5a5a;color:#fff;font-size:.7rem;font-weight:800;line-height:18px;text-align:center;padding:0 4px;box-sizing:border-box}
 /* زرار المظهر: شمس / غروب / قمر */
 body,.card,nav,.mp,.pc,.mi{transition:background-color .45s,color .45s,border-color .45s}
-.mood{position:relative;direction:ltr;height:64px;margin:4px;border-radius:99px;display:grid;grid-template-columns:repeat(3,1fr);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background .5s,color .5s;--i:0}
+.mood{position:relative;direction:ltr;height:64px;margin:4px;border-radius:99px;display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background .5s,color .5s;--i:0}
 .mood[data-mood="light"]{--i:0;background:linear-gradient(135deg,#f1ecff,#c8b7ff);color:#7a63c8}
 .mood[data-mood="dusk"]{--i:1;background:linear-gradient(90deg,#8a63c9,#e1699b 55%,#ffa66b);color:rgba(255,255,255,.85)}
+.mood[data-mood="slate"]{--i:3;background:linear-gradient(135deg,#253745,#4A5C6A);color:#9BA8AB}
 .mood[data-mood="dark"]{--i:2;background:linear-gradient(135deg,#2a2150,#6a58b0);color:#cbbcf5}
 .mood button{position:relative;z-index:1;border:0;background:none;padding:0;min-height:0;display:grid;place-items:center;color:inherit;border-radius:99px;cursor:pointer}
 .mood button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mood button:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
-.mood .knob{position:absolute;z-index:2;top:4px;left:calc(4px + var(--i)*((100% - 8px - 56px)/2));width:56px;height:56px;border-radius:50%;pointer-events:none;display:grid;place-items:center;transition:left .5s cubic-bezier(.5,1.6,.45,1),background .4s,box-shadow .4s}
+.mood .knob{position:absolute;z-index:2;top:4px;left:calc(4px + var(--i)*((100% - 8px - 56px)/3));width:56px;height:56px;border-radius:50%;pointer-events:none;display:grid;place-items:center;transition:left .5s cubic-bezier(.5,1.6,.45,1),background .4s,box-shadow .4s}
 .mood[data-mood="light"] .knob{background:#fff;box-shadow:0 4px 14px rgba(90,60,200,.28)}
 .mood[data-mood="dusk"] .knob{background:#1b1030;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.mood[data-mood="slate"] .knob{background:#06141B;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .mood[data-mood="dark"] .knob{background:#0c0a1b;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .knob svg{position:absolute;width:30px;height:30px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6) rotate(-40deg);transition:opacity .3s,transform .5s}
-.mood[data-mood="light"] .k-light,.mood[data-mood="dusk"] .k-dusk,.mood[data-mood="dark"] .k-dark{opacity:1;transform:none}
-.k-light{stroke:#f2a33a;fill:#ffd27a}.k-dusk{stroke:#ffb067;fill:#ff9a55}.k-dark{stroke:#e9e1ff;fill:#e9e1ff}
+.mood[data-mood="light"] .k-light,.mood[data-mood="dusk"] .k-dusk,.mood[data-mood="dark"] .k-dark,.mood[data-mood="slate"] .k-slate{opacity:1;transform:none}
+.k-slate{stroke:#CCD0CF;fill:none}.k-light{stroke:#f2a33a;fill:#ffd27a}.k-dusk{stroke:#ffb067;fill:#ff9a55}.k-dark{stroke:#e9e1ff;fill:#e9e1ff}
 .tl2{padding:6px 12px 2px}
 @media (prefers-reduced-motion:reduce){.mood,.mood .knob,.knob svg,body,.card,nav,.mp,.pc,.mi{transition:none}}
 @media (prefers-reduced-motion:reduce){.balls i{animation:none}.sl img{transition:opacity 1s}}
@@ -146,7 +151,7 @@ html[dir=ltr] .eye{left:auto;right:4px}html[dir=ltr] .pw input{padding-left:14px
 </head>
 <body>
 <main>
-<header><h1>🏟️ كورتك</h1><p>احجز ساعتك في أقرب ملعب ليك</p></header>
+<header><h1>🏟️ Kortak</h1><p>احجز ساعتك في أقرب ملعب ليك</p></header>
 <p id="msg" class="card" role="alert" hidden></p>
 <div id="view"></div>
 <noscript><p>Kortak (كورتك) - Developed by Omar Elshanawy</p></noscript>
@@ -254,7 +259,8 @@ const D1=`كورتك|Kortak
 جنيه|EGP
 عربون |Deposit 
 ساعة|hour
-دقيقة|min`,GV=`القاهرة|Cairo
+دقيقة|min
+أردوازي|Slate`,GV=`القاهرة|Cairo
 الجيزة|Giza
 الإسكندرية|Alexandria
 القليوبية|Qalyubia
@@ -359,6 +365,7 @@ EGP|EGP
 Deposit|Depósito
 hour|hora
 min|min
+Slate|Pizarra
 Cairo|El Cairo
 Giza|Guiza
 Alexandria|Alejandría
@@ -530,8 +537,8 @@ function navUpdate(){$("navPanel").hidden=!(adm||(P&&P.role==="owner"));
   $("navMenu").setAttribute("aria-expanded",String(mo))}
 const roleTxt=()=>adm?"أدمن المنصة":P?(P.role==="owner"?"صاحب ملعب · "+({approved:"موافَق عليه",pending:"في انتظار موافقة الأدمن",rejected:"مرفوض"}[P.status]||""):"لاعب"):"";
 // ===== المظهر: فاتح / غروب / داكن =====
-const THEMES=["light","dusk","dark"],THEME_TXT={light:"فاتح",dusk:"غروب",dark:"داكن"},THEME_BG={light:"#f3f5fa",dusk:"#2a2147",dark:"#0a1226"};
-const themeNow=()=>{try{const m=localStorage.getItem("kt_theme");return m==="light"||m==="dusk"?m:"dark"}catch(e){return "dark"}};
+const THEMES=["light","dusk","dark","slate"],THEME_TXT={light:"فاتح",dusk:"غروب",dark:"داكن",slate:"أردوازي"},THEME_BG={light:"#f3f5fa",dusk:"#2a2147",dark:"#0a1226",slate:"#06141B"};
+const themeNow=()=>{try{const m=localStorage.getItem("kt_theme");return ["light","dusk","slate"].includes(m)?m:"dark"}catch(e){return "dark"}};
 function setTheme(m){
   const r=document.documentElement;
   if(m==="dark")r.removeAttribute("data-theme");else r.setAttribute("data-theme",m);
@@ -543,11 +550,12 @@ const svgEl=(cls,paths)=>{const s=document.createElementNS(SVG_NS,"svg");s.setAt
 const ICO_SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>';
 const ICO_DUSK='<path d="M6.5 16a5.5 5.5 0 0 1 11 0"/><path d="M3 16h18M6 20h12M12 6.5v2M4.6 9.6l1.4 1.2M19.4 9.6 18 10.8"/>';
 const ICO_MOON='<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>';
+const ICO_WAVE='<path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>';
 function themeBox(){
   const box=h("div",{cls:"mood",role:"radiogroup","aria-label":"مظهر الموقع"}),
-    btns=THEMES.map((m,i)=>{const b=h("button",{type:"button",role:"radio","aria-label":THEME_TXT[m],onclick:()=>pickTheme(m)});b.append(svgEl("",[ICO_SUN,ICO_DUSK,ICO_MOON][i]));return b}),
+    btns=THEMES.map((m,i)=>{const b=h("button",{type:"button",role:"radio","aria-label":THEME_TXT[m],onclick:()=>pickTheme(m)});b.append(svgEl("",[ICO_SUN,ICO_DUSK,ICO_MOON,ICO_WAVE][i]));return b}),
     knob=h("span",{cls:"knob","aria-hidden":"true"});
-  knob.append(svgEl("k-light",ICO_SUN),svgEl("k-dusk",ICO_DUSK),svgEl("k-dark",ICO_MOON));
+  knob.append(svgEl("k-light",ICO_SUN),svgEl("k-dusk",ICO_DUSK),svgEl("k-dark",ICO_MOON),svgEl("k-slate",ICO_WAVE));
   const paint=()=>{box.dataset.mood=themeNow();btns.forEach((b,i)=>{const on=THEMES[i]===themeNow();b.setAttribute("aria-checked",String(on));b.tabIndex=on?0:-1})};
   const pickTheme=(m,focus)=>{setTheme(m);paint();if(focus)btns[THEMES.indexOf(m)].focus()};
   box.addEventListener("keydown",e=>{
@@ -740,7 +748,7 @@ function authPage(tab,role){
   const setTab=t=>{tab=t;bL.setAttribute("aria-selected",String(t==="login"));bR.setAttribute("aria-selected",String(t==="reg"));loginF.hidden=t!=="login";regF.hidden=t!=="reg"};
   setTab(tab);setRole(role);
   const balls=h("div",{cls:"balls"},[8,38,66,12,52,80,26,92].map((l,i)=>h("i",{style:`left:${l}%;font-size:${22+(i%4)*10}px;--dx:${(i%2?-1:1)*(40+i*12)}px;animation-duration:${9+i*2}s;animation-delay:-${i*2.3}s`},"⚽")));
-  return h("div",{cls:"page"},balls,h("div",{cls:"ah"},h("span",{cls:"ball","aria-hidden":"true"},"⚽"),h("span",{cls:"ash","aria-hidden":"true"}),h("h2",{},"كورتك"),h("p",{cls:"mute"},"احجز ملعبك من أي مكان")),h("div",{cls:"card auth"},h("div",{cls:"seg",role:"tablist"},bR,bL),loginF,regF));
+  return h("div",{cls:"page"},balls,h("div",{cls:"ah"},h("span",{cls:"ball","aria-hidden":"true"},"⚽"),h("span",{cls:"ash","aria-hidden":"true"}),h("h2",{},"Kortak"),h("p",{cls:"mute"},"احجز ملعبك من أي مكان")),h("div",{cls:"card auth"},h("div",{cls:"seg",role:"tablist"},bR,bL),loginF,regF));
 }
 V.account=async()=>{
   if(!U)return authPage(rm?"reg":"login",rm||"player");
@@ -950,12 +958,16 @@ async function tabProfile(){
 const ntfyPost=(t,title,body,click)=>fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:t,title,message:body,tags:["soccer"],priority:4,click})}).catch(()=>{});
 function ntfyCard(){
   const t=P.ntfyTopic,
-    set=async v=>{try{await db.collection("users").doc(U.uid).update({ntfyTopic:v});const ps=await db.collection("pitches").where("ownerId","==",U.uid).get(),w=db.batch();ps.docs.forEach(x=>w.update(x.ref,{nt:v}));await w.commit();bust("pitches");bust("p:");bust("op:");await loadProfile(U);render();msg(v?"الإشعارات اتفعّلت ✅":"الإشعارات اتوقفت.")}catch(e){msg("متحفظش. حاول تاني.")}},
+    set=async v=>{try{await db.collection("users").doc(U.uid).update({ntfyTopic:v});const ps=await db.collection("pitches").where("ownerId","==",U.uid).get(),w=db.batch();ps.docs.forEach(x=>w.update(x.ref,{nt:v}));await w.commit();bust("pitches");bust("p:");bust("op:");await loadProfile(U);render();msg(v?"الإشعارات اتفعّلت ✅":"الإشعارات اتوقفت.")}catch(e){msg("متحفظش ("+(e.code||e.message)+"). راجع الرولز.")}},
     mk=()=>"kortak-"+[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("");
   if(!t)return h("div",{cls:"card"},h("h3",{},"🔔 إشعارات الحجز على ntfy"),h("p",{cls:"mute"},"لما حد يحجز عندك، يجيلك إشعار على موبايلك فورًا من تطبيق ntfy المجاني."),h("button",{type:"button",cls:"main",onclick:()=>set(mk())},"فعّل الإشعارات"));
+  const st=h("p",{cls:"mute"},"بنراجع ربط ملاعبك...");
+  (async()=>{try{const ps=await db.collection("pitches").where("ownerId","==",U.uid).get(),bad=ps.docs.filter(x=>x.data().nt!==t);
+    if(bad.length){const w=db.batch();bad.forEach(x=>w.update(x.ref,{nt:t}));await w.commit();bust("pitches");bust("p:");bust("op:")}
+    st.textContent=ps.size?"✅ الإشعارات مربوطة بـ "+ps.size+" ملعب.":"⚠️ لسه مفيش ملاعب مضافة. أضف ملعب وارجع هنا."}catch(e){st.textContent="⚠️ مقدرتش أربط ملاعبك: "+(e.code||e.message)}})();
   return h("div",{cls:"card"},h("h3",{},"🔔 إشعارات الحجز على ntfy"),
     h("p",{},"1) نزّل تطبيق ntfy (Android / iPhone). 2) اضغط + واشترك في الموضوع ده، والسيرفر ntfy.sh:"),
-    h("p",{cls:"num"},t),
+    h("p",{cls:"num"},t),st,
     h("div",{cls:"row",style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},
       h("a",{cls:"btn main",href:"ntfy://ntfy.sh/"+t},"افتح في ntfy"),
       h("button",{type:"button",onclick:()=>navigator.clipboard.writeText(t).then(()=>msg("اتنسخ ✅"),()=>msg(t))},"نسخ الموضوع"),
@@ -996,7 +1008,7 @@ V.panel=async()=>{
   const note=P&&P.role==="owner"&&!ownerOk()?h("p",{cls:"card"},P.status==="rejected"?"للأسف طلبك اترفض.":"طلبك قيد مراجعة الأدمن. لحد ما يوافق كمّل بياناتك."):(ownerOk()&&!subOk()&&pt!=="s"?h("p",{cls:"card"},"⚠️ اشتراكك مش مفعّل، فملاعبك مش ظاهرة للاعبين. افتح تبويب «الاشتراك»."):null);
   if(!tabs.length)return h("div",{cls:"card"},h("h2",{},"طلبك قيد المراجعة"),h("p",{},P&&P.status==="rejected"?"للأسف طلبك اترفض.":"لما الأدمن يوافق على حسابك هتقدر تضيف ملاعبك وتستلم الحجوزات."));
   if(!tabs.some(t=>t[0]===pt))pt=ownerOk()&&!subOk()?"s":tabs[0][0];
-  const body=await({b:tabBookings,t:tabSchedule,p:tabPitches,s:tabSub,m:tabProfile,a:tabAdmin,h:tabHome}[pt])();
+  const body=await({b:tabBookings,t:tabSchedule,p:tabPitches,s:tabSub,m:async()=>h("div",{cls:"page"},await tabProfile(),P.role==="owner"?ntfyCard():null),a:tabAdmin,h:tabHome}[pt])();
   return h("div",{cls:"page"},renew,note,h("div",{cls:"tabs"},tabs.map(([k,l])=>h("button",{"aria-selected":String(k===pt),onclick:()=>{pt=k;render()}},l))),body);
 };
 
