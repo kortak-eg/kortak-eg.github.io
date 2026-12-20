@@ -232,6 +232,7 @@ nav [aria-current] b{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 
 /* ثبات الشريط السفلي */
 nav{padding-bottom:calc(8px + var(--sab,env(safe-area-inset-bottom,0px)));transform:translateZ(0);will-change:transform}
 main{padding-bottom:calc(110px + var(--sab,env(safe-area-inset-bottom,0px)))}
+@media (display-mode:standalone),(display-mode:fullscreen){:root{--sabx:max(var(--sab,env(safe-area-inset-bottom,0px)),20px)}nav{padding-bottom:calc(8px + var(--sabx))}main{padding-bottom:calc(110px + var(--sabx))}}
 #view{min-height:calc(100vh - 150px)}
 .tabs{scroll-behavior:auto}
 </style>
