@@ -45,10 +45,10 @@
 .ah h2{font:400 2.8rem/1.1 "Bebas Neue",Cairo,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-top:0}
 [data-theme="neon"] .ah h2{color:#fff;text-shadow:0 0 2px #fff,0 0 8px #fff,0 0 16px #00ddff,0 0 32px #00ddff,0 0 48px rgba(0,212,255,.75),0 0 72px rgba(123,47,255,.45);animation:kflick 2.8s 1}
 @keyframes kflick{0%,18%,22%,55%,58%,100%{opacity:1}20%,57%{opacity:.12}}
-.kscene{position:relative;padding-top:150px}
-.ksock{position:absolute;left:16px;top:44px;width:46px;height:70px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);display:flex;flex-direction:column;justify-content:center;gap:11px;align-items:flex-end;padding-right:9px;transition:.4s}
-.ksock i{display:block;width:16px;height:5px;border-radius:3px;background:var(--line);transition:.4s}
-.ksock small{position:absolute;top:-19px;left:0;right:0;text-align:center;font-size:.62rem;letter-spacing:.06em;color:var(--mute);line-height:1.2}
+.kscene{--s:1.15;position:relative;padding-top:250px}
+.ksock{position:absolute;left:50%;top:215px;width:calc(var(--s)*70px);height:calc(var(--s)*56px);transform:translate(-50%,-50%);border-radius:14px;border:1.5px solid var(--line);background:var(--card);transition:.4s;z-index:1}
+.ksock i{position:absolute;top:22%;width:calc(var(--s)*5px);height:calc(var(--s)*20px);border-radius:3px;background:var(--line);transition:.4s}
+.ksock i:nth-of-type(1){left:calc(50% - var(--s)*12.5px)}.ksock i:nth-of-type(2){left:calc(50% + var(--s)*7.5px)}
 .kscene.live .ksock{border-color:var(--accent);box-shadow:var(--glow),inset 0 0 14px color-mix(in srgb,var(--accent) 25%,transparent)}
 .kscene.live .ksock i{background:var(--accent)}
 .kcab{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -58,17 +58,28 @@
 .kscene.live .kcab .b{stroke:color-mix(in srgb,var(--accent) 55%,var(--line));filter:drop-shadow(0 0 4px var(--accent))}
 .kscene.live .kcab .p{opacity:1;animation:krun 1.6s linear infinite}
 @keyframes krun{from{stroke-dashoffset:60}to{stroke-dashoffset:-420}}
-.kplug{position:absolute;left:190px;top:60px;width:86px;height:48px;min-height:0;padding:0;border:0;background:none;border-radius:0;touch-action:none;cursor:grab;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent) 60%,transparent));z-index:3;outline-offset:6px}
+.kplug{position:absolute;left:0;top:0;width:calc(var(--s)*48px);height:calc(var(--s)*86px);min-height:0;padding:0;border:0;background:none;border-radius:0;touch-action:none;cursor:grab;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent) 60%,transparent));z-index:3;outline-offset:6px;will-change:transform}
 .kplug.drag{cursor:grabbing;filter:drop-shadow(0 0 12px var(--accent))}
-.kplug.snap{transition:left .18s cubic-bezier(.3,1.6,.5,1),top .18s cubic-bezier(.3,1.6,.5,1)}
-.kplug.idle{animation:knudge 2.4s ease-in-out infinite}
-@keyframes knudge{0%,70%,100%{transform:none}78%{transform:translateX(-10px) rotate(-3deg)}88%{transform:translateX(4px)}}
 .kplug svg{display:block;width:100%;height:100%;overflow:visible}
 .kplug .pa{fill:var(--accent)}.kplug .pb2{fill:color-mix(in srgb,var(--accent) 65%,#fff)}.kplug .bd{fill:var(--card);stroke:var(--accent);stroke-width:2}.kplug .dt{fill:var(--accent)}.kplug .cp{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
-.khint{position:absolute;left:0;right:0;top:122px;text-align:center;font-size:.8rem;color:var(--mute);pointer-events:none;transition:opacity .4s}
+.khint{position:absolute;left:0;right:0;top:132px;text-align:center;font-size:.8rem;color:var(--mute);pointer-events:none;transition:opacity .4s}
 .kscene.live .khint{opacity:0}
 .kspark{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px var(--accent);pointer-events:none;z-index:4;animation:ksp .5s ease-out forwards}
 @keyframes ksp{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+/* ===== شاشة الفيشة الافتتاحية ===== */
+.ksplash{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:hidden;transition:opacity .5s}
+[data-theme="neon"] .ksplash{background:radial-gradient(90% 45% at 50% 0,rgba(0,212,255,.2),transparent),radial-gradient(70% 40% at 50% 100%,rgba(123,47,255,.16),transparent),var(--bg)}
+.ksplash.out{opacity:0;pointer-events:none}
+.kbrand{position:absolute;z-index:6;top:calc(10px + env(safe-area-inset-top));right:18px;direction:ltr;font:400 2rem/1 "Bebas Neue",Cairo,sans-serif;letter-spacing:.1em;color:var(--accent-ink)}
+[data-theme="neon"] .kbrand{color:#fff;text-shadow:0 0 2px #fff,0 0 8px #fff,0 0 16px #00ddff,0 0 32px #00ddff,0 0 48px rgba(0,212,255,.75);animation:kflick 2.8s 1}
+.kscene.full{position:absolute;inset:0;padding:0}
+.kpitch{position:absolute;left:50%;top:64%;width:min(88vw,430px);aspect-ratio:3/2;transform:translate(-50%,-50%);border:2px solid var(--line);border-radius:12px;transition:.6s}
+.kpitch:before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid var(--line);transition:.6s}
+.kpitch:after{content:"";position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid var(--line);border-radius:50%;transition:.6s}
+.kscene.live .kpitch,.kscene.live .kpitch:before,.kscene.live .kpitch:after{border-color:color-mix(in srgb,var(--accent) 70%,var(--line));box-shadow:var(--glow)}
+.kmsg{position:absolute;z-index:4;top:31%;left:0;right:0;text-align:center;padding:0 24px}
+.kmsg h1{margin:0 0 6px;font-size:1.5rem;line-height:1.4}.kmsg p{margin:0;color:var(--mute)}
+.ksplash .kov{z-index:9;border-radius:0}
 .auth{position:relative}
 .auth.kg{animation:none;transition:opacity .6s,filter .6s,border-color .5s,box-shadow .5s}
 .auth.koff{opacity:.3;filter:saturate(.4);pointer-events:none}
@@ -636,6 +647,7 @@ const S={
   grab:()=>tone(320,0,.07,"triangle",.1,210),
   theme:i=>{const n=[784,523,587,659,440][i]||600;tone(n,0,.13,"sine",.15);tone(n*1.5,.06,.16,"triangle",.06)},
   plug:()=>{noise(0,.06,.6,1500);tone(150,0,.14,"sine",.4,55);tone(240,.05,.26,"sawtooth",.06,1500);noise(.07,.2,.25,5200)},
+  zap:()=>{noise(0,.04,.9,3200);tone(2200,0,.22,"sawtooth",.06,70);[.05,.11,.19,.3].forEach((t,i)=>noise(t,.025+i*.012,.55,2600+i*1400));tone(100,.04,.6,"square",.05,50)},
   hum:()=>{tone(55,.12,1,"sine",.14,110);tone(82,.12,1,"triangle",.05,220)},
   on:()=>[392,523,659,784].forEach((f,i)=>tone(f,.09*i+.15,.3,"sine",.1)),
   ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.09*i,.45,"sine",.13)),
@@ -864,33 +876,52 @@ function authPage(tab,role){
 // ===== الفيشة: اسحبها للبريزة والكارت يشتغل =====
 function kov(card){const o=h("div",{cls:"kov"},h("div",{cls:"kspin"}),h("p",{cls:"mute"},"بنوصّلك..."));card.append(o);
   return{ok:()=>new Promise(r=>{o.replaceChildren(svgEl("kchk",'<circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/>'),h("h2",{},"CONNECTED"),h("p",{cls:"mute"},"أهلاً بيك في كورتك"));S.ok();buzz(20);setTimeout(r,1150)}),fail:()=>o.remove()}}
-function kScene(card){
-  const PW=86,PH=48,scene=h("div",{cls:"kscene"}),sock=h("div",{cls:"ksock","aria-hidden":"true"},h("small",{},"POWER"),h("i"),h("i")),
-    cab=document.createElementNS(SVG_NS,"svg"),
-    plug=h("button",{type:"button",cls:"kplug idle","aria-label":"وصّل الفيشة بالكهربا"}),
-    hint=h("div",{cls:"khint"},"اسحب الفيشة لحد البريزة ⚡");
-  cab.setAttribute("class","kcab");cab.setAttribute("aria-hidden","true");cab.innerHTML='<path class="b" d=""/><path class="p" d=""/>';
-  plug.innerHTML='<svg viewBox="0 0 86 48" aria-hidden="true"><rect class="pa" x="0" y="12" width="26" height="6" rx="3"/><rect class="pb2" x="0" y="30" width="26" height="6" rx="3"/><rect class="bd" x="22" y="2" width="40" height="44" rx="12"/><circle class="dt" cx="48" cy="24" r="3.4"/><rect class="cp" x="62" y="16" width="22" height="16" rx="6"/></svg>';
-  scene.append(sock,cab,plug,hint,card);
-  let connected=false,drag=null,pos={x:190,y:60};
-  const home=()=>({x:sock.offsetLeft+sock.offsetWidth-14,y:sock.offsetTop+sock.offsetHeight/2-PH/2});
-  const cable=()=>{if(!scene.isConnected){removeEventListener("resize",onResize);return}const ex=pos.x+PW-4,ey=pos.y+PH/2,ax=scene.clientWidth/2,ay=card.offsetTop,d=`M${ex},${ey} C${ex+70},${ey+30} ${ax+40},${ay-70} ${ax},${ay+2}`;cab.querySelectorAll("path").forEach(q=>q.setAttribute("d",d))};
-  const onResize=()=>cable();
-  const put=(x,y)=>{pos={x,y};plug.style.left=x+"px";plug.style.top=y+"px";cable()};
-  const spark=(x,y)=>{for(let i=0;i<9;i++){const sp=h("i",{cls:"kspark"}),a=Math.random()*6.28,r=16+Math.random()*26;sp.style.left=x+"px";sp.style.top=y+"px";sp.style.setProperty("--x",Math.cos(a)*r+"px");sp.style.setProperty("--y",Math.sin(a)*r+"px");scene.append(sp);setTimeout(()=>sp.remove(),520)}};
-  const connect=()=>{if(connected)return;connected=true;drag=null;plug.classList.remove("idle","drag");plug.classList.add("snap");const t=home();put(t.x,t.y);
-    S.plug();buzz([30,40,20]);spark(t.x+4,t.y+PH/2);
-    setTimeout(()=>{scene.classList.add("live");S.hum()},120);
-    setTimeout(()=>{card.removeAttribute("inert");card.classList.remove("koff");card.classList.add("kboot");S.on();cable()},700);
-    plug.disabled=true;plug.style.cursor="default"};
-  plug.addEventListener("pointerdown",e=>{if(connected)return;ac();try{plug.setPointerCapture(e.pointerId)}catch(x){}const r=plug.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};plug.classList.remove("idle","snap");plug.classList.add("drag");S.grab()});
-  plug.addEventListener("pointermove",e=>{if(!drag)return;const r=scene.getBoundingClientRect();let x=e.clientX-r.left-drag.dx,y=e.clientY-r.top-drag.dy;x=Math.max(0,Math.min(scene.clientWidth-PW,x));y=Math.max(0,Math.min(120,y));put(x,y);const t=home();if(Math.hypot(x-t.x,y-t.y)<34)connect()});
-  const end=()=>{if(!drag)return;drag=null;plug.classList.remove("drag");plug.classList.add("snap");put(Math.min(190,scene.clientWidth-PW-8),60);setTimeout(()=>plug.classList.add("idle"),400);S.tick()};
+const KPLUG='<svg viewBox="0 0 48 86" aria-hidden="true"><rect class="pa" x="11" y="60" width="6" height="26" rx="3"/><rect class="pb2" x="31" y="60" width="6" height="26" rx="3"/><rect class="bd" x="2" y="22" width="44" height="40" rx="13"/><circle class="dt" cx="24" cy="42" r="3.6"/><rect class="cp" x="14" y="0" width="20" height="26" rx="7"/></svg>';
+function kCab(){const c=document.createElementNS(SVG_NS,"svg");c.setAttribute("class","kcab");c.setAttribute("aria-hidden","true");c.innerHTML='<path class="b" d=""/><path class="p" d=""/>';return c}
+// الفيشة المتعلّقة من فوق: بتتأرجح، تسحبها للبريزة، وتشتغل
+function kPlug(host,o){
+  const s=o.s||1.15,PW=48*s,PH=86*s,sock=host.querySelector(".ksock"),plug=host.querySelector(".kplug"),ps=host.querySelectorAll(".kcab path"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  plug.innerHTML=KPLUG;
+  let W=0,sx=0,sy=0,px=0,py=0,drag=null,live=false,tw=null,miss=0;
+  const rest=()=>({x:W/2-PW/2,y:o.rest}),
+    measure=()=>{const a=host.getBoundingClientRect(),r=sock.getBoundingClientRect();sx=r.left-a.left+r.width/2;sy=r.top-a.top+r.height/2},
+    tip=()=>Math.hypot(px+PW/2-sx,py+PH-(sy+6*s)),
+    draw=()=>{plug.style.transform="translate("+px+"px,"+py+"px)";const bx=px+PW/2,by=py+3*s,ay=-30,d=Math.max(70,(by-ay)*.5),p="M"+W/2+" "+ay+" C"+W/2+" "+(ay+d)+","+bx+" "+(by-d)+","+bx+" "+by;ps.forEach(q=>q.setAttribute("d",p))},
+    go=(x,y,ms,done)=>{tw={x0:px,y0:py,x,y,t:performance.now(),ms,done}},
+    spark=(x,y)=>{for(let i=0;i<9;i++){const sp=h("i",{cls:"kspark"}),a=Math.random()*6.28,r=16+Math.random()*26;sp.style.left=x+"px";sp.style.top=y+"px";sp.style.setProperty("--x",Math.cos(a)*r+"px");sp.style.setProperty("--y",Math.sin(a)*r+"px");host.append(sp);setTimeout(()=>sp.remove(),520)}},
+    connect=()=>{if(live)return;live=true;drag=null;plug.classList.remove("drag");S.plug();S.zap();buzz([30,40,20]);
+      go(sx-PW/2,sy+6*s-PH,170,()=>{host.classList.add("live");S.hum();spark(sx,sy);o.live&&o.live()})},
+    loop=t=>{
+      if(!host.isConnected){if(++miss<300)requestAnimationFrame(loop);return}
+      if(host.clientWidth&&host.clientWidth!==W){W=host.clientWidth;measure();if(live){px=sx-PW/2;py=sy+6*s-PH}else if(!drag){const r=rest();px=r.x;py=r.y}}
+      if(W){
+        if(tw){const k=Math.min(1,(t-tw.t)/tw.ms),e=1-Math.pow(1-k,3);px=tw.x0+(tw.x-tw.x0)*e;py=tw.y0+(tw.y-tw.y0)*e;if(k>=1){const d=tw.done;tw=null;d&&d()}}
+        else if(!drag&&!live){const r=rest(),a=calm?0:1;px=r.x+Math.sin(t/650)*9*s*a;py=r.y+Math.cos(t/650)*2*s*a}
+        draw()}
+      requestAnimationFrame(loop)};
+  plug.addEventListener("pointerdown",e=>{if(live)return;ac();S.grab();const a=host.getBoundingClientRect();tw=null;drag={dx:e.clientX-a.left-px,dy:e.clientY-a.top-py};plug.classList.add("drag");try{plug.setPointerCapture(e.pointerId)}catch(x){}});
+  plug.addEventListener("pointermove",e=>{if(!drag)return;const a=host.getBoundingClientRect();px=Math.max(0,Math.min(W-PW,e.clientX-a.left-drag.dx));py=Math.max(-10,Math.min(sy+40*s-PH,e.clientY-a.top-drag.dy));draw();if(tip()<26*s)connect()});
+  const end=()=>{if(!drag)return;drag=null;plug.classList.remove("drag");if(tip()<70*s)connect();else{const r=rest();go(r.x,r.y,380);S.tick()}};
   plug.addEventListener("pointerup",end);plug.addEventListener("pointercancel",end);
   plug.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();ac();connect()}});
-  addEventListener("resize",onResize);
-  setTimeout(()=>{if(scene.isConnected&&!connected)put(Math.min(190,scene.clientWidth-PW-8),60)},30);
+  requestAnimationFrame(loop)}
+function kScene(card){
+  const scene=h("div",{cls:"kscene"}),sock=h("div",{cls:"ksock","aria-hidden":"true"},h("i"),h("i")),
+    plug=h("button",{type:"button",cls:"kplug","aria-label":"وصّل الفيشة بالكهربا"}),hint=h("div",{cls:"khint"},"اسحب الفيشة لحد البريزة ⚡");
+  scene.append(sock,kCab(),plug,hint,card);
+  kPlug(scene,{s:1.15,rest:14,live(){card.removeAttribute("inert");card.classList.remove("koff");card.classList.add("kboot");S.on()}});
   return scene}
+// شاشة أول دخول: وصّل الفيشة عشان تدخل (مرة في كل جلسة)
+function kSplash(){
+  try{if(sessionStorage.getItem("kt_splash")==="1")return}catch(e){}
+  const kids=[...document.body.children],ov=h("div",{cls:"ksplash"}),sc=h("div",{cls:"kscene full"}),
+    sock=h("div",{cls:"ksock","aria-hidden":"true"},h("i"),h("i")),plug=h("button",{type:"button",cls:"kplug","aria-label":"وصّل الفيشة عشان تدخل الملعب"});
+  sc.style.setProperty("--s","1.5");sock.style.top="64%";
+  sc.append(h("div",{cls:"kpitch"}),h("div",{cls:"kmsg"},h("h1",{},"وصّل الفيشة عشان تدخل الملعب"),h("p",{},"اسحب الفيشة لتحت لحد البريزة ⚡")),sock,kCab(),plug);
+  ov.append(h("div",{cls:"kbrand"},"Kortak"),sc);kids.forEach(e=>e.inert=true);document.body.append(ov);
+  const done=()=>{try{sessionStorage.setItem("kt_splash","1")}catch(e){}kids.forEach(e=>e.inert=false);ov.classList.add("out");setTimeout(()=>ov.remove(),600)};
+  kPlug(sc,{s:1.5,rest:58,live(){setTimeout(()=>{sc.append(h("div",{cls:"kov"},svgEl("kchk",'<circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/>'),h("h2",{},"CONNECTED"),h("p",{cls:"mute"},"أهلًا بيك في الملعب ⚽")));S.ok();buzz(20);setTimeout(done,1500)},500)}});
+  try{plug.focus()}catch(e){}}
 V.account=async()=>{
   if(!U)return authPage(rm?"reg":"login",rm||"player");
   return h("div",{cls:"card"},h("h2",{},P?P.name:U.email),h("p",{cls:"mute"},roleTxt()+" · "+U.email),h("button",{onclick:()=>auth.signOut()},"خروج"));
@@ -1200,6 +1231,8 @@ readHash();
 if(C.apiKey.startsWith("PASTE")||!window.firebase){$("view").replaceChildren(h("p",{cls:"card"},"المنصة لسه متوصلتش بقاعدة بيانات Firebase. حط بيانات المشروع في أول السكريبت."))}
 else{firebase.initializeApp(C);auth=firebase.auth();db=firebase.firestore();
   auth.onAuthStateChanged(async u=>{bust();U=u;await loadProfile(u);if(!u&&["mine","panel","account","profile"].includes(view))view="welcome";if(u&&view==="welcome")view=P&&P.role==="owner"?"panel":"home";sync();NT.first=true;if(!KH)render();checkNotes()})}
+
+try{kSplash()}catch(e){document.querySelectorAll(".ksplash").forEach(x=>x.remove());[...document.body.children].forEach(x=>x.inert=false)}
 </script>
 </body>
 </html>
