@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#050914">
-<script>try{var __m=localStorage.getItem("kt_theme");document.documentElement.setAttribute("data-theme",["neon","light","dusk","dark","slate"].indexOf(__m)>-1?__m:"neon")}catch(e){document.documentElement.setAttribute("data-theme","neon")}</script>
+<script>try{if(localStorage.getItem("kt_tv")!=="1"){localStorage.setItem("kt_tv","1");localStorage.setItem("kt_theme","neon")}var __m=localStorage.getItem("kt_theme");document.documentElement.setAttribute("data-theme",["neon","light","dusk","dark","slate"].indexOf(__m)>-1?__m:"neon")}catch(e){document.documentElement.setAttribute("data-theme","neon")}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="48x48" href="icon-48.png">
@@ -235,11 +235,46 @@ main{padding-bottom:calc(110px + var(--sab,env(safe-area-inset-bottom,0px)))}
 @media (display-mode:standalone),(display-mode:fullscreen){:root{--sabx:max(var(--sab,env(safe-area-inset-bottom,0px)),20px)}nav{padding-bottom:calc(8px + var(--sabx))}main{padding-bottom:calc(110px + var(--sabx))}}
 #view{min-height:calc(100vh - 150px)}
 .tabs{scroll-behavior:auto}
+
+/* ===== القائمة: لوحة عايمة (تصميم 8) ===== */
+.hbg{width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:none}
+.hbg svg{display:block}
+.hbg[aria-expanded="true"],.hbg[aria-current]{border-color:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.mbg{background:rgba(0,0,0,.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.mp{bottom:auto;left:12px;transform-origin:top left;background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line));border-radius:24px;padding:10px;box-shadow:0 18px 48px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.04);animation:mpin .28s cubic-bezier(.2,.9,.3,1.1) both}
+html[dir="ltr"] .mp{transform-origin:top right}
+@keyframes mpin{from{opacity:0;transform:translateY(-10px) scale(.94)}to{opacity:1;transform:none}}
+.mp>*{animation:mpi .32s ease both;animation-delay:calc(var(--k,0)*28ms + 60ms)}
+@keyframes mpi{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.mi{border-radius:14px;padding:11px 12px}
+.mi:hover,.mi:active{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.mi>span:first-child{width:26px;text-align:center;font-size:1.15rem}
+@media (prefers-reduced-motion:reduce){.mp,.mp>*{animation:none}}
+
+/* ===== النيون: القائمة العايمة ===== */
+[data-theme="neon"] .hbg{border-color:rgba(0,212,255,.6);color:#bff4ff;background:rgba(0,212,255,.06);box-shadow:0 0 12px rgba(0,212,255,.35),inset 0 0 10px rgba(0,212,255,.12)}
+[data-theme="neon"] .hbg[aria-expanded="true"]{border-color:#e8fbff;box-shadow:0 0 18px rgba(0,212,255,.7),inset 0 0 12px rgba(0,212,255,.25)}
+[data-theme="neon"] .mbg{background:rgba(2,6,18,.62)}
+[data-theme="neon"] .mp{background:linear-gradient(180deg,rgba(10,20,54,.88),rgba(5,9,20,.92));border:1.5px solid rgba(0,212,255,.7);border-top-color:#e8fbff;border-bottom-color:#ff8ee0;box-shadow:0 0 26px rgba(0,212,255,.35),inset 0 0 26px rgba(0,212,255,.1)}
+[data-theme="neon"] .mp .mh b{text-shadow:0 0 8px rgba(0,221,255,.7)}
+[data-theme="neon"] .mi:hover,[data-theme="neon"] .mi:active{background:rgba(0,212,255,.14);box-shadow:inset 0 0 0 1px rgba(0,212,255,.5),0 0 14px rgba(0,212,255,.25)}
+[data-theme="neon"] .mp .msp{background:rgba(0,212,255,.25)}
+
+/* ===== تثبيت الموقع ===== */
+.inst{display:flex;align-items:center;gap:12px;padding:12px 14px;position:relative}
+.inst .ii{font-size:1.8rem;flex:none}.inst .itx{flex:1;display:grid;line-height:1.4;min-width:0}.inst .itx small{font-size:.8rem}
+.inst .main{flex:none;min-height:42px;padding:0 16px;white-space:nowrap}
+.inst .ix{flex:none;min-height:0;width:30px;height:30px;padding:0;border:0;background:none;color:var(--mute)}
+@media (max-width:420px){.inst{flex-wrap:wrap}.inst .itx{flex:1 1 60%}.inst .main{flex:1 1 100%}.inst .ix{position:absolute;top:6px;inset-inline-start:6px}}
+.ihb{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px}
+.ihc{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;display:grid;gap:12px;box-shadow:0 18px 48px rgba(0,0,0,.5)}
+.ihc h3{margin:0}.ihc ol{margin:0;padding-inline-start:22px;display:grid;gap:8px;line-height:1.6}
+[data-theme="neon"] .inst,[data-theme="neon"] .ihc{border:1.5px solid rgba(0,212,255,.7);border-top-color:#e8fbff;border-bottom-color:#ff8ee0;box-shadow:0 0 22px rgba(0,212,255,.3),inset 0 0 22px rgba(0,212,255,.08);background:linear-gradient(180deg,#0a1436,#07102a)}
 </style>
 </head>
 <body>
 <main>
-<header><h1>🏟️ Kortak</h1><p>احجز ساعتك في أقرب ملعب ليك</p></header>
+<header><h1>🏟️ Kortak</h1><button type="button" class="hbg" id="navMenu" aria-label="القائمة" aria-haspopup="true" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></button><p>احجز ساعتك في أقرب ملعب ليك</p></header>
 <p id="msg" class="card" role="alert" hidden></p>
 <div id="view"></div>
 <noscript><p>Kortak (كورتك) - Developed by Omar Elshanawy</p></noscript>
@@ -249,7 +284,6 @@ main{padding-bottom:calc(110px + var(--sab,env(safe-area-inset-bottom,0px)))}
 <button type="button" data-v="book"><b>🗓️</b><span>احجز</span></button>
 <button type="button" data-v="mine"><b>🎟️</b><span>حجوزاتي</span></button>
 <button type="button" data-v="panel" id="navPanel" hidden><b>🔑</b><span>لوحتي</span></button>
-<button type="button" data-v="menu" id="navMenu" aria-label="القائمة" aria-haspopup="true" aria-expanded="false"><b><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg></b><span>القائمة</span></button>
 </nav>
 <div id="menu" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -634,7 +668,7 @@ function sab(){let e=window._sp;if(!e){e=window._sp=document.createElement("div"
 function navUpdate(){sab();$("navPanel").hidden=!(adm||(P&&P.role==="owner"));
   document.querySelectorAll("nav button").forEach(b=>{const v=b.dataset.v,on=v==="menu"?(mo||view==="profile"||view==="account"):(v===view||(view==="pitch"&&v==="book"));b.toggleAttribute("aria-current",on)});
   {const a=document.querySelector("nav [aria-current]"),n=document.querySelector("nav");if(a){const r=a.getBoundingClientRect(),q=n.getBoundingClientRect();n.style.setProperty("--sx",(r.left-q.left+r.width/2)+"px");n.style.setProperty("--sw",r.width+"px");n.classList.add("lit")}else n.classList.remove("lit")}
-  $("navMenu").setAttribute("aria-expanded",String(mo))}
+  $("navMenu").setAttribute("aria-expanded",String(mo));$("navMenu").toggleAttribute("aria-current",mo||view==="profile"||view==="account")}
 const roleTxt=()=>adm?"أدمن المنصة":P?(P.role==="owner"?"صاحب ملعب · "+({approved:"موافَق عليه",pending:"في انتظار موافقة الأدمن",rejected:"مرفوض"}[P.status]||""):"لاعب"):"";
 // ===== المظهر: فاتح / غروب / داكن =====
 // ===== الصوت (بيتولّد بالكود، مفيش ملفات) =====
@@ -689,6 +723,25 @@ function themeBox(){
   box.append(...btns,knob);paint();return box}
 setTheme(themeNow(),false);
 function sndItem(){const ic=h("span",{},SND?"🔊":"🔇"),t=h("span",{},SND?"شغّال":"مقفول"),b=h("button",{type:"button",cls:"mi",role:"menuitemcheckbox","aria-checked":String(SND),onclick:()=>{SND=!SND;try{localStorage.setItem("kt_snd",SND?"1":"0")}catch(e){}ic.textContent=SND?"🔊":"🔇";t.textContent=SND?"شغّال":"مقفول";b.setAttribute("aria-checked",String(SND));if(SND)S.tap()}},ic,h("span",{},"صوت الموقع: "),t);return b}
+// ===== تثبيت الموقع كتطبيق =====
+let IP=null;
+const isApp=()=>matchMedia("(display-mode:standalone)").matches||matchMedia("(display-mode:fullscreen)").matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();IP=e});
+addEventListener("appinstalled",()=>{IP=null;try{localStorage.setItem("kt_inst_x",String(Date.now()))}catch(x){}document.querySelectorAll(".inst").forEach(e=>e.remove());msg("اتثبّت الموقع على موبايلك ✅")});
+async function doInstall(){
+  if(IP){const p=IP;IP=null;p.prompt();try{await p.userChoice}catch(e){}return}
+  installHelp()}
+function installHelp(){
+  const steps=isIOS()?["افتح الموقع من متصفح Safari.","اضغط زرار المشاركة ⬆️ اللي تحت.","اختار «إضافة إلى الشاشة الرئيسية» ثم اضغط «إضافة»."]:["اضغط قائمة المتصفح ⋮ فوق.","اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».","أكّد، وهتلاقي كورتك على شاشتك الرئيسية."],
+    close=()=>m.remove(),
+    m=h("div",{cls:"ihb",onclick:e=>{if(e.target===m)close()}},h("div",{cls:"ihc",role:"dialog","aria-label":"تثبيت الموقع"},h("h3",{},"📲 ثبّت كورتك على موبايلك"),h("ol",{},steps.map(s=>h("li",{},s))),h("button",{type:"button",cls:"main",onclick:close},"تمام")));
+  document.body.append(m)}
+function instBanner(){
+  let x=0;try{x=+localStorage.getItem("kt_inst_x")||0}catch(e){}
+  if(isApp()||Date.now()-x<12096e5)return null;
+  const b=h("div",{cls:"card inst"},h("div",{cls:"ii"},"📲"),h("div",{cls:"itx"},h("b",{},"ثبّت كورتك على موبايلك"),h("small",{cls:"mute"},"افتحه من الشاشة الرئيسية زي أي تطبيق، وبدون شريط المتصفح.")),h("button",{type:"button",cls:"main",onclick:doInstall},"ثبّت دلوقتي"),h("button",{type:"button",cls:"ix","aria-label":"إخفاء",onclick:()=>{try{localStorage.setItem("kt_inst_x",String(Date.now()))}catch(e){}b.remove()}},"✕"));
+  return b}
 function menuHide(){mo=false;$("menu").hidden=true;$("menu").replaceChildren();navUpdate()}
 function menuShow(){mo=true;
   const it=(ic,t,fn,c)=>h("button",{type:"button",cls:"mi"+(c?" "+c:""),role:"menuitem",onclick:()=>{menuHide();fn()}},h("span",{},ic),t),items=[];
@@ -699,11 +752,12 @@ function menuShow(){mo=true;
   }
   items.push(h("small",{cls:"mute tl2"},"المظهر"),themeBox(),sndItem(),h("div",{cls:"msp"}));
   if(U&&notifSupported())items.push(it("🔔","فعّل إشعارات الجهاز",()=>Notification.requestPermission().then(r=>msg(r==="granted"?"الإشعارات اتفعّلت ✅":"الإشعارات مش مفعّلة."))));
+  if(!isApp())items.push(it("📲","ثبّت الموقع على موبايلك",doInstall));
   items.push(it("📞","تواصل معنا",()=>go("contact")),it("📄","الخصوصية والشروط",()=>go("privacy")));
   if(U){
     items.push(it("🚪","تسجيل الخروج",()=>auth.signOut(),"out"));
   }else items.push(it("🔐","تسجيل الدخول / حساب جديد",()=>go("welcome")));
-  const p=h("div",{cls:"mp",role:"menu"},items),r=document.querySelector("nav").getBoundingClientRect();p.style.bottom=(innerHeight-r.top+8)+"px";p.style.maxHeight=(r.top-16)+"px";p.style.overflowY="auto";p.style.overscrollBehavior="contain";
+  const p=h("div",{cls:"mp",role:"menu"},items),r=document.querySelector("nav").getBoundingClientRect();const hb=document.querySelector("header").getBoundingClientRect();p.style.top=(hb.bottom+8)+"px";p.style.maxHeight=(innerHeight-hb.bottom-24)+"px";[...p.children].forEach((c,k)=>c.style.setProperty("--k",k));p.style.overflowY="auto";p.style.overscrollBehavior="contain";
   $("menu").replaceChildren(h("div",{cls:"mbg",onclick:()=>{S.close();menuHide()}}),p);$("menu").hidden=false;navUpdate()}
 const menuToggle=()=>{if(mo){S.close();menuHide()}else{S.open();menuShow()}};
 function go(v,id,replace){const prev=view;if(mo)menuHide();if(v!=="account")rm=null;view=v;pid=id||null;pick=null;msg("");
@@ -722,7 +776,7 @@ V.home=async()=>{
   const bn=(c.banners||[]).filter(okImg),hero=h("div",{cls:"hero"},bn.length?h("div",{cls:"sl"},bn.map((x,i)=>h("img",{src:x,alt:"",cls:i?"":"on"}))):null,h("h2",{},c.title||(nm?"أهلاً يا "+nm+" 👋":"احجز ملعبك في دقيقة")),h("p",{cls:"mute"},c.subtitle||"اختار الملعب والساعة، ادفع العربون، وخلاص."),h("div",{cls:"row",style:"justify-content:flex-start"},h("button",{cls:"main",onclick:()=>go("book")},"احجز دلوقتي"),U?null:h("button",{onclick:()=>go("welcome")},"إنشاء حساب")));
   const card=p=>{const im=(p.photos||[]).filter(okImg);return h("div",{cls:"pc",onclick:()=>go("pitch",p.id)},h("div",{cls:"sl"},im.length?im.map((x,i)=>h("img",{src:x,alt:"",cls:i?"":"on"})):h("span",{cls:"ph"},"⚽")),h("div",{cls:"bd"},h("h3",{},p.name),h("p",{cls:"mute"},"📍 "+loc(p)),meta(p,rt),h("div",{cls:"row"},h("b",{},p.price+" جنيه / ساعة"),h("span",{cls:"tag"},"عربون "+p.deposit)),h("p",{cls:"mute"},"🕒 من "+fmt(p.openHour)+" إلى "+fmt(p.closeHour))))};
   clearInterval(window._t);window._t=setInterval(()=>{if(view!=="home"){clearInterval(window._t);return}document.querySelectorAll(".sl").forEach(e=>{const m=e.querySelectorAll("img");if(m.length<2)return;let i=+e.dataset.i||0;m[i].classList.remove("on");i=(i+1)%m.length;m[i].classList.add("on");e.dataset.i=i})},3000);
-  return h("div",{cls:"page"},balls,hero,h("div",{cls:"sec"},h("h2",{},"ملاعب مميزة"),h("button",{onclick:()=>go("book")},"شوف الكل")),
+  return h("div",{cls:"page"},balls,hero,instBanner(),h("div",{cls:"sec"},h("h2",{},"ملاعب مميزة"),h("button",{onclick:()=>go("book")},"شوف الكل")),
     ps.length?h("div",{cls:"rail"},ps.slice(0,8).map(card)):h("p",{cls:"card mute"},"لسه مفيش ملاعب متاحة. ارجع قريب."),
     h("h2",{},"بتحجز إزاي؟"),h("div",{cls:"steps"},h("div",{},h("b",{},"🏟️"),"اختار ملعب"),h("div",{},h("b",{},"💸"),"ادفع العربون"),h("div",{},h("b",{},"✅"),"استنى التأكيد")),
     h("p",{cls:"dev"},"Developed by Omar Elshanawy"));
@@ -1223,7 +1277,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkNotes
 const notifSupported=()=>"Notification"in window&&Notification.permission==="default";
 
 // ===== تشغيل =====
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>b.dataset.v==="menu"?menuToggle():go(b.dataset.v));addEventListener("resize",navUpdate);
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));$("navMenu").onclick=menuToggle;addEventListener("resize",navUpdate);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&mo)menuHide()});
 addEventListener("popstate",()=>{if(!readHash())return;if(mo)menuHide();if(view!=="account")rm=null;
   if(U&&view==="welcome")view=P&&P.role==="owner"?"panel":"home";
