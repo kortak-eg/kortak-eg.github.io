@@ -211,6 +211,13 @@ nav button:active b{transform:scale(.85)}
 .cs .ls{overflow:auto;display:grid;align-content:start}
 .cs .ci{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;border-radius:12px;padding:8px 10px;text-align:start}.cs .ci:active,.cs .ci[aria-selected=true]{background:var(--bg)}.cs .ci .fl{font-size:1.5rem}.cs .ci b{margin-inline-start:auto;direction:ltr;color:var(--mute);font-weight:600}
 html[dir=ltr] .eye{left:auto;right:4px}html[dir=ltr] .pw input{padding-left:14px;padding-right:52px}html[dir=ltr] .mp{left:auto;right:12px}
+/* Spotlight nav */
+nav [aria-current]::before{content:none}
+nav::before,nav::after{content:"";position:absolute;pointer-events:none;opacity:0;transition:left .38s cubic-bezier(.3,1.15,.4,1),width .38s,opacity .25s}
+nav::before{top:0;height:100%;left:calc(var(--sx,50%) - var(--sw,0px)/2);width:var(--sw,0px);background:linear-gradient(to bottom,rgba(255,194,51,.4),transparent 85%);background:linear-gradient(to bottom,color-mix(in srgb,var(--accent) 40%,transparent),transparent 85%);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%)}
+nav::after{top:-1px;height:3px;left:calc(var(--sx,50%) - var(--sw,0px)*.2);width:calc(var(--sw,0px)*.4);border-radius:0 0 4px 4px;background:var(--accent);box-shadow:0 0 14px 2px color-mix(in srgb,var(--accent) 70%,transparent)}
+nav.lit::before,nav.lit::after{opacity:1}
+nav [aria-current] b{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 60%,transparent))}
 </style>
 </head>
 <body>
@@ -544,7 +551,7 @@ async function shrink(file,st,lim){st=st||[[1000,.7],[700,.55],[500,.45]];lim=li
     const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);const o=c.toDataURL("image/jpeg",q);if(o.length<lim)return o}
   throw new Error("big")}finally{URL.revokeObjectURL(u)}}
 
-let auth,db,U=null,P=null,adm=false,view="welcome",rm=null,aerrM="",pid=null,fa="",fg="",day=DAYS[0],pick=null,pt=null,lp=0,rn=0,mo=false,fz="",fp="",fd=DAYS[0],fh="",fs="",td=DAYS[0],tp=null;
+let auth,db,U=null,P=null,adm=false,view="welcome",rm=null,aerrM="",pid=null,fa="",fg="",day=DAYS[0],pick=null,pt=null,lp=0,rn=0,mo=false,fz="",fp="",fd=DAYS[0],fh="",fs="",td=DAYS[0],tp=null,rk="";
 const V={};if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 const ownerOk=()=>P&&P.role==="owner"&&P.status==="approved";
 // ===== الاشتراكات =====
@@ -608,6 +615,7 @@ async function grantSub(ownerId,months,reqId){
   await w.commit();bust("adm");bust("pitches");bust("p:");bust("op:")}
 function navUpdate(){$("navPanel").hidden=!(adm||(P&&P.role==="owner"));
   document.querySelectorAll("nav button").forEach(b=>{const v=b.dataset.v,on=v==="menu"?(mo||view==="profile"||view==="account"):(v===view||(view==="pitch"&&v==="book"));b.toggleAttribute("aria-current",on)});
+  {const a=document.querySelector("nav [aria-current]"),n=document.querySelector("nav");if(a){const r=a.getBoundingClientRect(),q=n.getBoundingClientRect();n.style.setProperty("--sx",(r.left-q.left+r.width/2)+"px");n.style.setProperty("--sw",r.width+"px");n.classList.add("lit")}else n.classList.remove("lit")}
   $("navMenu").setAttribute("aria-expanded",String(mo))}
 const roleTxt=()=>adm?"أدمن المنصة":P?(P.role==="owner"?"صاحب ملعب · "+({approved:"موافَق عليه",pending:"في انتظار موافقة الأدمن",rejected:"مرفوض"}[P.status]||""):"لاعب"):"";
 // ===== المظهر: فاتح / غروب / داكن =====
@@ -676,15 +684,15 @@ function menuShow(){mo=true;
   if(U){
     items.push(it("🚪","تسجيل الخروج",()=>auth.signOut(),"out"));
   }else items.push(it("🔐","تسجيل الدخول / حساب جديد",()=>go("welcome")));
-  const p=h("div",{cls:"mp",role:"menu"},items),r=document.querySelector("nav").getBoundingClientRect();p.style.bottom=(innerHeight-r.top+8)+"px";
+  const p=h("div",{cls:"mp",role:"menu"},items),r=document.querySelector("nav").getBoundingClientRect();p.style.bottom=(innerHeight-r.top+8)+"px";p.style.maxHeight=(r.top-16)+"px";p.style.overflowY="auto";p.style.overscrollBehavior="contain";
   $("menu").replaceChildren(h("div",{cls:"mbg",onclick:()=>{S.close();menuHide()}}),p);$("menu").hidden=false;navUpdate()}
 const menuToggle=()=>{if(mo){S.close();menuHide()}else{S.open();menuShow()}};
 function go(v,id,replace){const prev=view;if(mo)menuHide();if(v!=="account")rm=null;view=v;pid=id||null;pick=null;msg("");
   const hs=hashOf(v,pid);
   if(location.hash!==hs){try{const rep=replace||((prev==="welcome"||prev==="account")&&U&&(v==="home"||v==="panel"));(rep?history.replaceState:history.pushState).call(history,null,"",hs)}catch(e){}}
-  render();scrollTo(0,0)}
-async function render(){const n=++rn;try{if(P&&P.phone)phoneLang(P.phone)}catch(e){}$("view").classList.remove("vin");navUpdate();$("view").replaceChildren(h("p",{cls:"mute"},"ثانية واحدة..."));
-  try{const el=await V[view]();if(n===rn){$("view").replaceChildren(el);void $("view").offsetWidth;$("view").classList.add("vin")}}catch(e){if(n===rn)$("view").replaceChildren(h("p",{cls:"card"},"حصلت مشكلة في التحميل. حدّث الصفحة."))}}
+  rk="";render();scrollTo(0,0)}
+async function render(){const n=++rn,rkn=view+"|"+(pid||"")+"|"+(pt||""),keep=rkn===rk,y=scrollY;rk=rkn;try{if(P&&P.phone)phoneLang(P.phone)}catch(e){}$("view").classList.remove("vin");navUpdate();if(!keep)$("view").replaceChildren(h("p",{cls:"mute"},"ثانية واحدة..."));
+  try{const el=await V[view]();if(n===rn){$("view").replaceChildren(el);void $("view").offsetWidth;if(keep)scrollTo(0,y);else $("view").classList.add("vin")}}catch(e){if(n===rn)$("view").replaceChildren(h("p",{cls:"card"},"حصلت مشكلة في التحميل. حدّث الصفحة."))}}
 const needLogin=()=>h("div",{cls:"card"},h("p",{},"لازم تسجّل دخول الأول."),h("button",{cls:"main",onclick:()=>go("welcome")},"تسجيل الدخول / حساب جديد"));
 
 V.welcome=async()=>authPage("reg","player");
@@ -1177,11 +1185,11 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkNotes
 const notifSupported=()=>"Notification"in window&&Notification.permission==="default";
 
 // ===== تشغيل =====
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>b.dataset.v==="menu"?menuToggle():go(b.dataset.v));
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>b.dataset.v==="menu"?menuToggle():go(b.dataset.v));addEventListener("resize",navUpdate);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&mo)menuHide()});
 addEventListener("popstate",()=>{if(!readHash())return;if(mo)menuHide();if(view!=="account")rm=null;
   if(U&&view==="welcome")view=P&&P.role==="owner"?"panel":"home";
-  pick=null;msg("");sync();render();scrollTo(0,0)});
+  pick=null;msg("");sync();rk="";render();scrollTo(0,0)});
 readHash();
 if(C.apiKey.startsWith("PASTE")||!window.firebase){$("view").replaceChildren(h("p",{cls:"card"},"المنصة لسه متوصلتش بقاعدة بيانات Firebase. حط بيانات المشروع في أول السكريبت."))}
 else{firebase.initializeApp(C);auth=firebase.auth();db=firebase.firestore();
