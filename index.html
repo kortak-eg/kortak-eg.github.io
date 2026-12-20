@@ -911,15 +911,15 @@ function kScene(card){
   scene.append(sock,kCab(),plug,hint,card);
   kPlug(scene,{s:1.15,rest:14,live(){card.removeAttribute("inert");card.classList.remove("koff");card.classList.add("kboot");S.on()}});
   return scene}
-// شاشة أول دخول: وصّل الفيشة عشان تدخل (مرة في كل جلسة)
+// شاشة الفيشة: بتظهر في كل مرة اللاعب يفتح الموقع، وكمان لما يرجعله بعد ما يسيبه دقيقتين أو أكتر
 function kSplash(){
-  try{if(sessionStorage.getItem("kt_splash")==="1")return}catch(e){}
+  if(document.querySelector(".ksplash"))return;
   const kids=[...document.body.children],ov=h("div",{cls:"ksplash"}),sc=h("div",{cls:"kscene full"}),
     sock=h("div",{cls:"ksock","aria-hidden":"true"},h("i"),h("i")),plug=h("button",{type:"button",cls:"kplug","aria-label":"وصّل الفيشة عشان تدخل الملعب"});
   sc.style.setProperty("--s","1.5");sock.style.top="64%";
   sc.append(h("div",{cls:"kpitch"}),h("div",{cls:"kmsg"},h("h1",{},"وصّل الفيشة عشان تدخل الملعب"),h("p",{},"اسحب الفيشة لتحت لحد البريزة ⚡")),sock,kCab(),plug);
   ov.append(h("div",{cls:"kbrand"},"Kortak"),sc);kids.forEach(e=>e.inert=true);document.body.append(ov);
-  const done=()=>{try{sessionStorage.setItem("kt_splash","1")}catch(e){}kids.forEach(e=>e.inert=false);ov.classList.add("out");setTimeout(()=>ov.remove(),600)};
+  const done=()=>{kids.forEach(e=>e.inert=false);ov.classList.add("out");setTimeout(()=>ov.remove(),600)};
   kPlug(sc,{s:1.5,rest:58,live(){setTimeout(()=>{sc.append(h("div",{cls:"kov"},svgEl("kchk",'<circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/>'),h("h2",{},"CONNECTED"),h("p",{cls:"mute"},"أهلًا بيك في الملعب ⚽")));S.ok();buzz(20);setTimeout(done,1500)},500)}});
   try{plug.focus()}catch(e){}}
 V.account=async()=>{
@@ -1232,6 +1232,7 @@ if(C.apiKey.startsWith("PASTE")||!window.firebase){$("view").replaceChildren(h("
 else{firebase.initializeApp(C);auth=firebase.auth();db=firebase.firestore();
   auth.onAuthStateChanged(async u=>{bust();U=u;await loadProfile(u);if(!u&&["mine","panel","account","profile"].includes(view))view="welcome";if(u&&view==="welcome")view=P&&P.role==="owner"?"panel":"home";sync();NT.first=true;if(!KH)render();checkNotes()})}
 
+{let hid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>12e4){hid=0;try{kSplash()}catch(e){}}})}
 try{kSplash()}catch(e){document.querySelectorAll(".ksplash").forEach(x=>x.remove());[...document.body.children].forEach(x=>x.inert=false)}
 </script>
 </body>
