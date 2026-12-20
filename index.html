@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0a1226">
-<script>try{var __m=localStorage.getItem("kt_theme");if(["light","dusk","slate"].indexOf(__m)>-1)document.documentElement.setAttribute("data-theme",__m)}catch(e){}</script>
+<meta name="theme-color" content="#050914">
+<script>try{var __m=localStorage.getItem("kt_theme");document.documentElement.setAttribute("data-theme",["neon","light","dusk","dark","slate"].indexOf(__m)>-1?__m:"neon")}catch(e){document.documentElement.setAttribute("data-theme","neon")}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="48x48" href="icon-48.png">
@@ -25,7 +25,7 @@
 <meta property="og:locale" content="ar_EG">
 <meta property="og:site_name" content="Kortak">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Kortak","alternateName":["كورتك","Kortak كورتك"],"url":"https://kortak-eg.github.io/","description":"Kortak (كورتك) is an online football pitch booking website in Egypt, developed by Omar Elshanawy.","inLanguage":"ar","author":{"@type":"Person","name":"Omar Elshanawy"},"creator":{"@type":"Person","name":"Omar Elshanawy"}}</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@400;600;800&display=swap">
 <style>
 :root{--bg:#0a1226;--card:#121d3a;--ink:#eef2ff;--mute:#9aa8cc;--line:#24335c;--accent:#ffc233;--accent-ink:#ffc233;--on:#1a1300;--wait:#ffd166;--waitbg:#3a2f0c;--nav:rgba(10,18,38,.92);--danger:#ff8a8a;color-scheme:dark}
 :root[data-theme="light"]{--bg:#f3f5fa;--card:#fff;--ink:#0a1226;--mute:#5a667f;--line:#d8dfec;--accent-ink:#8a5a00;--wait:#7a4e00;--waitbg:#fff1cc;--nav:rgba(255,255,255,.94);--danger:#b3261e;color-scheme:light}
@@ -33,6 +33,68 @@
 :root[data-theme="slate"]{--bg:#06141B;--card:#11212D;--ink:#CCD0CF;--mute:#9BA8AB;--line:#253745;--accent:#9BA8AB;--accent-ink:#CCD0CF;--on:#06141B;--wait:#CCD0CF;--waitbg:#253745;--nav:rgba(6,20,27,.94);--danger:#ff8a8a;color-scheme:dark}
 :root[data-theme="slate"] .hero{background:linear-gradient(160deg,#4A5C6A,#253745 60%,#11212D)}
 :root[data-theme="dusk"] .hero{background:linear-gradient(160deg,#c2559a,#4a2c7a 60%,#2a2147)}
+/* ===== مظهر النيون ===== */
+:root[data-theme="neon"]{--bg:#050914;--card:#0a1230;--ink:#e8f7ff;--mute:#86a3c9;--line:#143a66;--accent:#00d4ff;--accent-ink:#4fe6ff;--on:#001018;--wait:#7ee9ff;--waitbg:#0b2a52;--nav:rgba(5,9,20,.92);--danger:#ff5c8a;--glow:0 0 14px rgba(0,212,255,.5);color-scheme:dark}
+:root[data-theme="neon"] .hero{background:linear-gradient(160deg,#4a1a9c,#0b1b4d 62%,#050914);border-color:rgba(0,212,255,.45);box-shadow:0 0 22px rgba(0,212,255,.25)}
+[data-theme="neon"] header h1{color:#fff;text-shadow:0 0 6px #00ddff,0 0 16px rgba(0,212,255,.8)}
+[data-theme="neon"] .main{background:rgba(0,212,255,.1);color:var(--accent-ink);border:1.5px solid var(--accent);box-shadow:var(--glow),inset 0 0 14px rgba(0,212,255,.14);text-shadow:0 0 8px rgba(0,212,255,.8)}
+[data-theme="neon"] .tabs [aria-selected="true"],[data-theme="neon"] .seg [aria-selected="true"]{box-shadow:var(--glow)}
+[data-theme="neon"] .pc,[data-theme="neon"] .card{border-color:#143a66}
+[data-theme="neon"] nav [aria-current] b{filter:drop-shadow(0 0 6px #00d4ff)}
+/* ===== صفحة الدخول: فيشة + كارت ===== */
+.ah h2{font:400 2.8rem/1.1 "Bebas Neue",Cairo,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-top:0}
+[data-theme="neon"] .ah h2{color:#fff;text-shadow:0 0 2px #fff,0 0 8px #fff,0 0 16px #00ddff,0 0 32px #00ddff,0 0 48px rgba(0,212,255,.75),0 0 72px rgba(123,47,255,.45);animation:kflick 2.8s 1}
+@keyframes kflick{0%,18%,22%,55%,58%,100%{opacity:1}20%,57%{opacity:.12}}
+.kscene{position:relative;padding-top:150px}
+.ksock{position:absolute;left:16px;top:44px;width:46px;height:70px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);display:flex;flex-direction:column;justify-content:center;gap:11px;align-items:flex-end;padding-right:9px;transition:.4s}
+.ksock i{display:block;width:16px;height:5px;border-radius:3px;background:var(--line);transition:.4s}
+.ksock small{position:absolute;top:-19px;left:0;right:0;text-align:center;font-size:.62rem;letter-spacing:.06em;color:var(--mute);line-height:1.2}
+.kscene.live .ksock{border-color:var(--accent);box-shadow:var(--glow),inset 0 0 14px color-mix(in srgb,var(--accent) 25%,transparent)}
+.kscene.live .ksock i{background:var(--accent)}
+.kcab{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.kcab path{fill:none;stroke-linecap:round}
+.kcab .b{stroke:color-mix(in srgb,var(--accent) 22%,var(--line));stroke-width:4}
+.kcab .p{stroke:var(--accent);stroke-width:4;stroke-dasharray:18 400;opacity:0;filter:drop-shadow(0 0 6px var(--accent))}
+.kscene.live .kcab .b{stroke:color-mix(in srgb,var(--accent) 55%,var(--line));filter:drop-shadow(0 0 4px var(--accent))}
+.kscene.live .kcab .p{opacity:1;animation:krun 1.6s linear infinite}
+@keyframes krun{from{stroke-dashoffset:60}to{stroke-dashoffset:-420}}
+.kplug{position:absolute;left:190px;top:60px;width:86px;height:48px;min-height:0;padding:0;border:0;background:none;border-radius:0;touch-action:none;cursor:grab;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent) 60%,transparent));z-index:3;outline-offset:6px}
+.kplug.drag{cursor:grabbing;filter:drop-shadow(0 0 12px var(--accent))}
+.kplug.snap{transition:left .18s cubic-bezier(.3,1.6,.5,1),top .18s cubic-bezier(.3,1.6,.5,1)}
+.kplug.idle{animation:knudge 2.4s ease-in-out infinite}
+@keyframes knudge{0%,70%,100%{transform:none}78%{transform:translateX(-10px) rotate(-3deg)}88%{transform:translateX(4px)}}
+.kplug svg{display:block;width:100%;height:100%;overflow:visible}
+.kplug .pa{fill:var(--accent)}.kplug .pb2{fill:color-mix(in srgb,var(--accent) 65%,#fff)}.kplug .bd{fill:var(--card);stroke:var(--accent);stroke-width:2}.kplug .dt{fill:var(--accent)}.kplug .cp{fill:var(--bg);stroke:var(--line);stroke-width:1.5}
+.khint{position:absolute;left:0;right:0;top:122px;text-align:center;font-size:.8rem;color:var(--mute);pointer-events:none;transition:opacity .4s}
+.kscene.live .khint{opacity:0}
+.kspark{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px var(--accent);pointer-events:none;z-index:4;animation:ksp .5s ease-out forwards}
+@keyframes ksp{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.auth{position:relative}
+.auth.kg{animation:none;transition:opacity .6s,filter .6s,border-color .5s,box-shadow .5s}
+.auth.koff{opacity:.3;filter:saturate(.4);pointer-events:none}
+.auth.kboot{animation:kboot 1s both}
+@keyframes kboot{0%{opacity:.3}10%,24%,52%{opacity:1}16%,40%{opacity:.15}100%{opacity:1}}
+[data-theme="neon"] .auth{border:1.5px solid rgba(0,212,255,.75);border-top-color:#e8fbff;border-bottom-color:#ff8ee0;box-shadow:0 0 22px rgba(0,212,255,.35),inset 0 0 26px rgba(0,212,255,.1);background:linear-gradient(180deg,#0a1436,#07102a)}
+[data-theme="neon"] .auth.koff{box-shadow:none;border-color:#15406b}
+[data-theme="neon"] .auth::after{content:"";position:absolute;top:10px;inset-inline-end:12px;width:7px;height:7px;border-radius:50%;background:#39ff88;box-shadow:0 0 8px #39ff88}
+[data-theme="neon"] .auth.koff::after{background:#355;box-shadow:none}
+[data-theme="neon"] .auth button.main{background:rgba(0,212,255,.08);animation:none}
+.kttl{text-align:center;display:grid;gap:2px;line-height:1.4}
+.kttl h2{font-size:1.7rem;font-weight:800;color:var(--accent-ink)}
+[data-theme="neon"] .kttl h2{color:#bff4ff;text-shadow:0 0 6px #00ddff,0 0 16px #00ddff,0 0 32px rgba(0,212,255,.7)}
+.kov{position:absolute;inset:0;border-radius:inherit;background:var(--card);z-index:3;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;animation:kfade .25s}
+[data-theme="neon"] .kov{background:linear-gradient(180deg,#0a1436,#07102a)}
+@keyframes kfade{from{opacity:0}}
+.kov h2{font:400 2.3rem/1.1 "Bebas Neue",Cairo,sans-serif;letter-spacing:.1em;color:var(--accent-ink)}
+[data-theme="neon"] .kov h2{color:#d6faff;text-shadow:0 0 6px #00ddff,0 0 18px #00ddff,0 0 36px rgba(0,212,255,.7)}
+.kspin{width:64px;height:64px;border-radius:50%;border:3px solid color-mix(in srgb,var(--accent) 25%,transparent);border-top-color:var(--accent);animation:krot .8s linear infinite}
+@keyframes krot{to{transform:rotate(360deg)}}
+.kchk{width:74px;height:74px;filter:drop-shadow(0 0 8px var(--accent))}
+.kchk circle,.kchk path{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:70;stroke-dashoffset:70;animation:kdr .6s ease-out forwards}
+.kchk path{stroke-dasharray:20;stroke-dashoffset:20;animation-delay:.4s}
+@keyframes kdr{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.kplug.idle,.kscene.live .kcab .p,.auth.kboot,.kspin,.kov,[data-theme="neon"] .ah h2{animation:none!important}.kplug.snap,.auth.kg{transition:none}.kchk circle,.kchk path{animation:none;stroke-dashoffset:0}}
+
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Cairo,Tahoma,sans-serif}
 main{max-width:640px;margin:auto;padding:14px 16px 110px;display:grid;gap:20px;position:relative}main>*{min-width:0}
@@ -86,22 +148,24 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 .bdg{position:absolute;top:-2px;inset-inline-end:calc(50% - 26px);min-width:18px;height:18px;border-radius:99px;background:#ff5a5a;color:#fff;font-size:.7rem;font-weight:800;line-height:18px;text-align:center;padding:0 4px;box-sizing:border-box}
 /* زرار المظهر: شمس / غروب / قمر */
 body,.card,nav,.mp,.pc,.mi{transition:background-color .45s,color .45s,border-color .45s}
-.mood{position:relative;direction:ltr;height:64px;margin:4px;border-radius:99px;display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background .5s,color .5s;--i:0}
-.mood[data-mood="light"]{--i:0;background:linear-gradient(135deg,#f1ecff,#c8b7ff);color:#7a63c8}
-.mood[data-mood="dusk"]{--i:1;background:linear-gradient(90deg,#8a63c9,#e1699b 55%,#ffa66b);color:rgba(255,255,255,.85)}
-.mood[data-mood="slate"]{--i:3;background:linear-gradient(135deg,#253745,#4A5C6A);color:#9BA8AB}
-.mood[data-mood="dark"]{--i:2;background:linear-gradient(135deg,#2a2150,#6a58b0);color:#cbbcf5}
+.mood{position:relative;direction:ltr;height:64px;margin:4px;border-radius:99px;display:grid;grid-template-columns:repeat(5,1fr);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background .5s,color .5s;--i:0}
+.mood[data-mood="neon"]{--i:0;background:linear-gradient(135deg,#2a0f6e,#0a3d78 60%,#0891b2);color:#9aeaff}
+.mood[data-mood="light"]{--i:1;background:linear-gradient(135deg,#f1ecff,#c8b7ff);color:#7a63c8}
+.mood[data-mood="dusk"]{--i:2;background:linear-gradient(90deg,#8a63c9,#e1699b 55%,#ffa66b);color:rgba(255,255,255,.85)}
+.mood[data-mood="slate"]{--i:4;background:linear-gradient(135deg,#253745,#4A5C6A);color:#9BA8AB}
+.mood[data-mood="dark"]{--i:3;background:linear-gradient(135deg,#2a2150,#6a58b0);color:#cbbcf5}
 .mood button{position:relative;z-index:1;border:0;background:none;padding:0;min-height:0;display:grid;place-items:center;color:inherit;border-radius:99px;cursor:pointer}
 .mood button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mood button:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
-.mood .knob{position:absolute;z-index:2;top:4px;left:calc(4px + var(--i)*((100% - 8px - 56px)/3));width:56px;height:56px;border-radius:50%;pointer-events:none;display:grid;place-items:center;transition:left .5s cubic-bezier(.5,1.6,.45,1),background .4s,box-shadow .4s}
+.mood .knob{position:absolute;z-index:2;top:7px;left:calc(var(--i)*20% + (20% - 50px)/2);width:50px;height:50px;border-radius:50%;pointer-events:none;display:grid;place-items:center;transition:left .5s cubic-bezier(.5,1.6,.45,1),background .4s,box-shadow .4s}
+.mood[data-mood="neon"] .knob{background:#050914;box-shadow:0 0 14px #00d4ff,0 4px 12px rgba(0,0,0,.4)}
 .mood[data-mood="light"] .knob{background:#fff;box-shadow:0 4px 14px rgba(90,60,200,.28)}
 .mood[data-mood="dusk"] .knob{background:#1b1030;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .mood[data-mood="slate"] .knob{background:#06141B;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .mood[data-mood="dark"] .knob{background:#0c0a1b;box-shadow:0 4px 14px rgba(0,0,0,.45)}
-.knob svg{position:absolute;width:30px;height:30px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6) rotate(-40deg);transition:opacity .3s,transform .5s}
-.mood[data-mood="light"] .k-light,.mood[data-mood="dusk"] .k-dusk,.mood[data-mood="dark"] .k-dark,.mood[data-mood="slate"] .k-slate{opacity:1;transform:none}
-.k-slate{stroke:#CCD0CF;fill:none}.k-light{stroke:#f2a33a;fill:#ffd27a}.k-dusk{stroke:#ffb067;fill:#ff9a55}.k-dark{stroke:#e9e1ff;fill:#e9e1ff}
+.knob svg{position:absolute;width:26px;height:26px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6) rotate(-40deg);transition:opacity .3s,transform .5s}
+.mood[data-mood="neon"] .k-neon,.mood[data-mood="light"] .k-light,.mood[data-mood="dusk"] .k-dusk,.mood[data-mood="dark"] .k-dark,.mood[data-mood="slate"] .k-slate{opacity:1;transform:none}
+.k-neon{stroke:#00d4ff;fill:#00d4ff}.k-slate{stroke:#CCD0CF;fill:none}.k-light{stroke:#f2a33a;fill:#ffd27a}.k-dusk{stroke:#ffb067;fill:#ff9a55}.k-dark{stroke:#e9e1ff;fill:#e9e1ff}
 .tl2{padding:6px 12px 2px}
 @media (prefers-reduced-motion:reduce){.mood,.mood .knob,.knob svg,body,.card,nav,.mp,.pc,.mi{transition:none}}
 @media (prefers-reduced-motion:reduce){.balls i{animation:none}.sl img{transition:opacity 1s}}
@@ -260,7 +324,17 @@ const D1=`كورتك|Kortak
 عربون |Deposit 
 ساعة|hour
 دقيقة|min
-أردوازي|Slate`,GV=`القاهرة|Cairo
+أردوازي|Slate
+نيون|Neon
+صوت الموقع|Site sound
+شغّال|On
+مقفول|Off
+وصّل الفيشة بالكهربا|Plug in the power
+اسحب الفيشة لحد البريزة|Drag the plug to the socket
+أهلاً بيك تاني|Welcome back
+إنت متوصّل|You're connected
+بنوصّلك...|Connecting...
+أهلاً بيك في كورتك|Welcome to Kortak`,GV=`القاهرة|Cairo
 الجيزة|Giza
 الإسكندرية|Alexandria
 القليوبية|Qalyubia
@@ -537,12 +611,30 @@ function navUpdate(){$("navPanel").hidden=!(adm||(P&&P.role==="owner"));
   $("navMenu").setAttribute("aria-expanded",String(mo))}
 const roleTxt=()=>adm?"أدمن المنصة":P?(P.role==="owner"?"صاحب ملعب · "+({approved:"موافَق عليه",pending:"في انتظار موافقة الأدمن",rejected:"مرفوض"}[P.status]||""):"لاعب"):"";
 // ===== المظهر: فاتح / غروب / داكن =====
-const THEMES=["light","dusk","dark","slate"],THEME_TXT={light:"فاتح",dusk:"غروب",dark:"داكن",slate:"أردوازي"},THEME_BG={light:"#f3f5fa",dusk:"#2a2147",dark:"#0a1226",slate:"#06141B"};
-const themeNow=()=>{try{const m=localStorage.getItem("kt_theme");return ["light","dusk","slate"].includes(m)?m:"dark"}catch(e){return "dark"}};
-function setTheme(m){
+// ===== الصوت (بيتولّد بالكود، مفيش ملفات) =====
+let SND=true,KH=0,AC=null;try{SND=localStorage.getItem("kt_snd")!=="0"}catch(e){}
+const ac=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC};
+function tone(f,t0,d,type,g,f2){const a=ac();if(!a||!SND)return;const t=a.currentTime+t0,o=a.createOscillator(),v=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(g||.1,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(v);v.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function noise(t0,d,g,fc){const a=ac();if(!a||!SND)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),f=a.createBiquadFilter(),v=a.createGain();s.buffer=b;f.type="bandpass";f.frequency.value=fc;v.gain.value=g;s.connect(f);f.connect(v);v.connect(a.destination);s.start(a.currentTime+t0)}
+const S={
+  tick:()=>tone(900,0,.05,"square",.035),
+  tap:()=>tone(520,0,.07,"triangle",.09,380),
+  grab:()=>tone(320,0,.07,"triangle",.1,210),
+  theme:i=>{const n=[784,523,587,659,440][i]||600;tone(n,0,.13,"sine",.15);tone(n*1.5,.06,.16,"triangle",.06)},
+  plug:()=>{noise(0,.06,.6,1500);tone(150,0,.14,"sine",.4,55);tone(240,.05,.26,"sawtooth",.06,1500);noise(.07,.2,.25,5200)},
+  hum:()=>{tone(55,.12,1,"sine",.14,110);tone(82,.12,1,"triangle",.05,220)},
+  on:()=>[392,523,659,784].forEach((f,i)=>tone(f,.09*i+.15,.3,"sine",.1)),
+  ok:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.09*i,.45,"sine",.13)),
+  open:()=>tone(300,0,.18,"sine",.09,620),
+  close:()=>tone(520,0,.14,"sine",.07,260)};
+const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("button,a.btn,.pc,.rc,[role=tab],.cb");if(!t||t.closest(".mood")||t.classList.contains("kplug")||t.id==="navMenu"||t.closest(".kov"))return;S.tap()},true);
+const THEMES=["neon","light","dusk","dark","slate"],THEME_TXT={neon:"نيون",light:"فاتح",dusk:"غروب",dark:"داكن",slate:"أردوازي"},THEME_BG={neon:"#050914",light:"#f3f5fa",dusk:"#2a2147",dark:"#0a1226",slate:"#06141B"};
+const themeNow=()=>{try{const m=localStorage.getItem("kt_theme");return THEMES.includes(m)?m:"neon"}catch(e){return "neon"}};
+function setTheme(m,keep){
   const r=document.documentElement;
-  if(m==="dark")r.removeAttribute("data-theme");else r.setAttribute("data-theme",m);
-  try{m==="dark"?localStorage.removeItem("kt_theme"):localStorage.setItem("kt_theme",m)}catch(e){}
+  r.setAttribute("data-theme",m);
+  if(keep!==false)try{localStorage.setItem("kt_theme",m)}catch(e){}
   document.querySelectorAll('meta[name="theme-color"]').forEach(x=>x.content=THEME_BG[m]);
 }
 const SVG_NS="http://www.w3.org/2000/svg";
@@ -550,14 +642,15 @@ const svgEl=(cls,paths)=>{const s=document.createElementNS(SVG_NS,"svg");s.setAt
 const ICO_SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>';
 const ICO_DUSK='<path d="M6.5 16a5.5 5.5 0 0 1 11 0"/><path d="M3 16h18M6 20h12M12 6.5v2M4.6 9.6l1.4 1.2M19.4 9.6 18 10.8"/>';
 const ICO_MOON='<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>';
+const ICO_NEON='<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>';
 const ICO_WAVE='<path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>';
 function themeBox(){
   const box=h("div",{cls:"mood",role:"radiogroup","aria-label":"مظهر الموقع"}),
-    btns=THEMES.map((m,i)=>{const b=h("button",{type:"button",role:"radio","aria-label":THEME_TXT[m],onclick:()=>pickTheme(m)});b.append(svgEl("",[ICO_SUN,ICO_DUSK,ICO_MOON,ICO_WAVE][i]));return b}),
+    btns=THEMES.map((m,i)=>{const b=h("button",{type:"button",role:"radio","aria-label":THEME_TXT[m],onclick:()=>pickTheme(m)});b.append(svgEl("",[ICO_NEON,ICO_SUN,ICO_DUSK,ICO_MOON,ICO_WAVE][i]));return b}),
     knob=h("span",{cls:"knob","aria-hidden":"true"});
-  knob.append(svgEl("k-light",ICO_SUN),svgEl("k-dusk",ICO_DUSK),svgEl("k-dark",ICO_MOON),svgEl("k-slate",ICO_WAVE));
+  knob.append(svgEl("k-neon",ICO_NEON),svgEl("k-light",ICO_SUN),svgEl("k-dusk",ICO_DUSK),svgEl("k-dark",ICO_MOON),svgEl("k-slate",ICO_WAVE));
   const paint=()=>{box.dataset.mood=themeNow();btns.forEach((b,i)=>{const on=THEMES[i]===themeNow();b.setAttribute("aria-checked",String(on));b.tabIndex=on?0:-1})};
-  const pickTheme=(m,focus)=>{setTheme(m);paint();if(focus)btns[THEMES.indexOf(m)].focus()};
+  const pickTheme=(m,focus)=>{setTheme(m);paint();S.theme(THEMES.indexOf(m));if(focus)btns[THEMES.indexOf(m)].focus()};
   box.addEventListener("keydown",e=>{
     const i=THEMES.indexOf(themeNow());
     let next={ArrowRight:i+1,ArrowDown:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:THEMES.length-1}[e.key];
@@ -567,7 +660,8 @@ function themeBox(){
     pickTheme(THEMES[next],true);
   });
   box.append(...btns,knob);paint();return box}
-if(themeNow()!=="dark")setTheme(themeNow());
+setTheme(themeNow(),false);
+function sndItem(){const ic=h("span",{},SND?"🔊":"🔇"),t=h("span",{},SND?"شغّال":"مقفول"),b=h("button",{type:"button",cls:"mi",role:"menuitemcheckbox","aria-checked":String(SND),onclick:()=>{SND=!SND;try{localStorage.setItem("kt_snd",SND?"1":"0")}catch(e){}ic.textContent=SND?"🔊":"🔇";t.textContent=SND?"شغّال":"مقفول";b.setAttribute("aria-checked",String(SND));if(SND)S.tap()}},ic,h("span",{},"صوت الموقع: "),t);return b}
 function menuHide(){mo=false;$("menu").hidden=true;$("menu").replaceChildren();navUpdate()}
 function menuShow(){mo=true;
   const it=(ic,t,fn,c)=>h("button",{type:"button",cls:"mi"+(c?" "+c:""),role:"menuitem",onclick:()=>{menuHide();fn()}},h("span",{},ic),t),items=[];
@@ -576,15 +670,15 @@ function menuShow(){mo=true;
     if(P)items.push(it("👤","الملف الشخصي",()=>go("profile")));
     items.push(h("div",{cls:"msp"}));
   }
-  items.push(h("small",{cls:"mute tl2"},"المظهر"),themeBox(),h("div",{cls:"msp"}));
+  items.push(h("small",{cls:"mute tl2"},"المظهر"),themeBox(),sndItem(),h("div",{cls:"msp"}));
   if(U&&notifSupported())items.push(it("🔔","فعّل إشعارات الجهاز",()=>Notification.requestPermission().then(r=>msg(r==="granted"?"الإشعارات اتفعّلت ✅":"الإشعارات مش مفعّلة."))));
   items.push(it("📞","تواصل معنا",()=>go("contact")),it("📄","الخصوصية والشروط",()=>go("privacy")));
   if(U){
     items.push(it("🚪","تسجيل الخروج",()=>auth.signOut(),"out"));
   }else items.push(it("🔐","تسجيل الدخول / حساب جديد",()=>go("welcome")));
   const p=h("div",{cls:"mp",role:"menu"},items),r=document.querySelector("nav").getBoundingClientRect();p.style.bottom=(innerHeight-r.top+8)+"px";
-  $("menu").replaceChildren(h("div",{cls:"mbg",onclick:menuHide}),p);$("menu").hidden=false;navUpdate()}
-const menuToggle=()=>mo?menuHide():menuShow();
+  $("menu").replaceChildren(h("div",{cls:"mbg",onclick:()=>{S.close();menuHide()}}),p);$("menu").hidden=false;navUpdate()}
+const menuToggle=()=>{if(mo){S.close();menuHide()}else{S.open();menuShow()}};
 function go(v,id,replace){const prev=view;if(mo)menuHide();if(v!=="account")rm=null;view=v;pid=id||null;pick=null;msg("");
   const hs=hashOf(v,pid);
   if(location.hash!==hs){try{const rep=replace||((prev==="welcome"||prev==="account")&&U&&(v==="home"||v==="panel"));(rep?history.replaceState:history.pushState).call(history,null,"",hs)}catch(e){}}
@@ -721,7 +815,8 @@ function authPage(tab,role){
   const setRole=r=>{role=r;cp.setAttribute("aria-pressed",String(r==="player"));co.setAttribute("aria-pressed",String(r==="owner"));adL.hidden=r!=="owner"};
   const terms=h("div",{cls:"terms",hidden:true},h("b",{},"باختصار:"),h("span",{},"• العربون بيتحوّل مباشرة لصاحب الملعب، والمنصة مش طرف في التحويل."),h("span",{},"• سياسة الإلغاء ورجوع العربون بيتفق عليها اللاعب مع صاحب الملعب."),h("span",{},"• اسمك ورقمك بيظهروا لصاحب الملعب اللي بتحجز عنده بس."));
   const tl=h("button",{type:"button",cls:"tl",onclick:()=>{terms.hidden=!terms.hidden}},"الشروط والأحكام وسياسة الخصوصية");
-  const loginF=h("form",{cls:"fm",onsubmit:async e=>{e.preventDefault();try{await auth.signInWithEmailAndPassword(le.value.trim(),lp.value);go("home")}catch(x){msg(aerr(x))}}},
+  const loginF=h("form",{cls:"fm",onsubmit:async e=>{e.preventDefault();const ov=kov(card);KH=1;try{await auth.signInWithEmailAndPassword(le.value.trim(),lp.value);await ov.ok();KH=0;go("home")}catch(x){KH=0;ov.fail();msg(aerr(x))}}},
+    h("div",{cls:"kttl"},h("h2",{},"أهلاً بيك تاني"),h("p",{cls:"mute"},"إنت متوصّل ✔")),
     F("البريد الإلكتروني",le),F("كلمة المرور",pwField(lp)),h("button",{cls:"main"},"دخول"),
     h("button",{type:"button",cls:"lk",onclick:async()=>{if(!le.value.trim())return msg("اكتب الإيميل الأول.");try{await auth.sendPasswordResetEmail(le.value.trim());msg("بعتنالك رابط تغيير كلمة السر. شوف الـ Spam كمان.")}catch(x){msg(aerr(x))}}},"نسيت كلمة المرور؟"),
     h("div",{cls:"or"},h("span",{},"أو")),gLoginBtn());
@@ -729,11 +824,12 @@ function authPage(tab,role){
       if(pw.value!==pw2.value)return msg("كلمتين المرور مش زي بعض.");
       if(ow&&!(gv.value&&cn.value.trim()&&ad.value.trim()))return msg("اختار المحافظة واكتب المركز وعنوان الملعب.");
       if(!tc.checked)return msg("لازم توافق على الشروط والأحكام الأول.");
+      const ov=kov(card);KH=1;
       try{const cr=await auth.createUserWithEmailAndPassword(em.value.trim(),pw.value),d={name:nm.value.trim(),phone:ph.value,role,status:ow?"pending":"approved",email:em.value.trim(),created:firebase.firestore.FieldValue.serverTimestamp()};
         if(ow){d.address=ad.value.trim();d.gov=gv.value;d.center=cn.value.trim()}
         await db.collection("users").doc(cr.user.uid).set(d);
-        await loadProfile(cr.user);go(ow?"panel":"home");msg(ow?"اتعمل الحساب ✅ كمّل بياناتك، ولما الأدمن يوافق تقدر تضيف ملعبك.":"اتعمل الحساب ✅ تقدر تحجز دلوقتي.")}
-      catch(x){msg(aerr(x))}}},
+        await loadProfile(cr.user);await ov.ok();KH=0;go(ow?"panel":"home");msg(ow?"اتعمل الحساب ✅ كمّل بياناتك، ولما الأدمن يوافق تقدر تضيف ملعبك.":"اتعمل الحساب ✅ تقدر تحجز دلوقتي.")}
+      catch(x){KH=0;ov.fail();msg(aerr(x))}}},
     F("الاسم الكامل",nm),h("div",{cls:"fm",style:"gap:8px"},h("span",{style:"font-weight:600;color:var(--mute)"},"نوع الحساب"),h("div",{cls:"roles"},cp,co)),
     F("رقم الجوال",phoneBox(ph)),adL,F("البريد الإلكتروني",em),F("كلمة المرور",pwField(pw)),F("تأكيد كلمة المرور",pwField(pw2)),
     h("label",{cls:"tm"},tc,h("span",{},"أوافق على ",tl)),terms,
@@ -748,8 +844,39 @@ function authPage(tab,role){
   const setTab=t=>{tab=t;bL.setAttribute("aria-selected",String(t==="login"));bR.setAttribute("aria-selected",String(t==="reg"));loginF.hidden=t!=="login";regF.hidden=t!=="reg"};
   setTab(tab);setRole(role);
   const balls=h("div",{cls:"balls"},[8,38,66,12,52,80,26,92].map((l,i)=>h("i",{style:`left:${l}%;font-size:${22+(i%4)*10}px;--dx:${(i%2?-1:1)*(40+i*12)}px;animation-duration:${9+i*2}s;animation-delay:-${i*2.3}s`},"⚽")));
-  return h("div",{cls:"page"},balls,h("div",{cls:"ah"},h("span",{cls:"ball","aria-hidden":"true"},"⚽"),h("span",{cls:"ash","aria-hidden":"true"}),h("h2",{},"Kortak"),h("p",{cls:"mute"},"احجز ملعبك من أي مكان")),h("div",{cls:"card auth"},h("div",{cls:"seg",role:"tablist"},bR,bL),loginF,regF));
+  const card=h("div",{cls:"card auth kg koff",inert:""},h("div",{cls:"seg",role:"tablist"},bR,bL),loginF,regF);
+  return h("div",{cls:"page"},balls,h("div",{cls:"ah"},h("h2",{},"Kortak"),h("p",{cls:"mute"},"احجز ملعبك من أي مكان")),kScene(card));
 }
+// ===== الفيشة: اسحبها للبريزة والكارت يشتغل =====
+function kov(card){const o=h("div",{cls:"kov"},h("div",{cls:"kspin"}),h("p",{cls:"mute"},"بنوصّلك..."));card.append(o);
+  return{ok:()=>new Promise(r=>{o.replaceChildren(svgEl("kchk",'<circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/>'),h("h2",{},"CONNECTED"),h("p",{cls:"mute"},"أهلاً بيك في كورتك"));S.ok();buzz(20);setTimeout(r,1150)}),fail:()=>o.remove()}}
+function kScene(card){
+  const PW=86,PH=48,scene=h("div",{cls:"kscene"}),sock=h("div",{cls:"ksock","aria-hidden":"true"},h("small",{},"POWER"),h("i"),h("i")),
+    cab=document.createElementNS(SVG_NS,"svg"),
+    plug=h("button",{type:"button",cls:"kplug idle","aria-label":"وصّل الفيشة بالكهربا"}),
+    hint=h("div",{cls:"khint"},"اسحب الفيشة لحد البريزة ⚡");
+  cab.setAttribute("class","kcab");cab.setAttribute("aria-hidden","true");cab.innerHTML='<path class="b" d=""/><path class="p" d=""/>';
+  plug.innerHTML='<svg viewBox="0 0 86 48" aria-hidden="true"><rect class="pa" x="0" y="12" width="26" height="6" rx="3"/><rect class="pb2" x="0" y="30" width="26" height="6" rx="3"/><rect class="bd" x="22" y="2" width="40" height="44" rx="12"/><circle class="dt" cx="48" cy="24" r="3.4"/><rect class="cp" x="62" y="16" width="22" height="16" rx="6"/></svg>';
+  scene.append(sock,cab,plug,hint,card);
+  let connected=false,drag=null,pos={x:190,y:60};
+  const home=()=>({x:sock.offsetLeft+sock.offsetWidth-14,y:sock.offsetTop+sock.offsetHeight/2-PH/2});
+  const cable=()=>{if(!scene.isConnected){removeEventListener("resize",onResize);return}const ex=pos.x+PW-4,ey=pos.y+PH/2,ax=scene.clientWidth/2,ay=card.offsetTop,d=`M${ex},${ey} C${ex+70},${ey+30} ${ax+40},${ay-70} ${ax},${ay+2}`;cab.querySelectorAll("path").forEach(q=>q.setAttribute("d",d))};
+  const onResize=()=>cable();
+  const put=(x,y)=>{pos={x,y};plug.style.left=x+"px";plug.style.top=y+"px";cable()};
+  const spark=(x,y)=>{for(let i=0;i<9;i++){const sp=h("i",{cls:"kspark"}),a=Math.random()*6.28,r=16+Math.random()*26;sp.style.left=x+"px";sp.style.top=y+"px";sp.style.setProperty("--x",Math.cos(a)*r+"px");sp.style.setProperty("--y",Math.sin(a)*r+"px");scene.append(sp);setTimeout(()=>sp.remove(),520)}};
+  const connect=()=>{if(connected)return;connected=true;drag=null;plug.classList.remove("idle","drag");plug.classList.add("snap");const t=home();put(t.x,t.y);
+    S.plug();buzz([30,40,20]);spark(t.x+4,t.y+PH/2);
+    setTimeout(()=>{scene.classList.add("live");S.hum()},120);
+    setTimeout(()=>{card.removeAttribute("inert");card.classList.remove("koff");card.classList.add("kboot");S.on();cable()},700);
+    plug.disabled=true;plug.style.cursor="default"};
+  plug.addEventListener("pointerdown",e=>{if(connected)return;ac();try{plug.setPointerCapture(e.pointerId)}catch(x){}const r=plug.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};plug.classList.remove("idle","snap");plug.classList.add("drag");S.grab()});
+  plug.addEventListener("pointermove",e=>{if(!drag)return;const r=scene.getBoundingClientRect();let x=e.clientX-r.left-drag.dx,y=e.clientY-r.top-drag.dy;x=Math.max(0,Math.min(scene.clientWidth-PW,x));y=Math.max(0,Math.min(120,y));put(x,y);const t=home();if(Math.hypot(x-t.x,y-t.y)<34)connect()});
+  const end=()=>{if(!drag)return;drag=null;plug.classList.remove("drag");plug.classList.add("snap");put(Math.min(190,scene.clientWidth-PW-8),60);setTimeout(()=>plug.classList.add("idle"),400);S.tick()};
+  plug.addEventListener("pointerup",end);plug.addEventListener("pointercancel",end);
+  plug.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();ac();connect()}});
+  addEventListener("resize",onResize);
+  setTimeout(()=>{if(scene.isConnected&&!connected)put(Math.min(190,scene.clientWidth-PW-8),60)},30);
+  return scene}
 V.account=async()=>{
   if(!U)return authPage(rm?"reg":"login",rm||"player");
   return h("div",{cls:"card"},h("h2",{},P?P.name:U.email),h("p",{cls:"mute"},roleTxt()+" · "+U.email),h("button",{onclick:()=>auth.signOut()},"خروج"));
@@ -1058,7 +1185,7 @@ addEventListener("popstate",()=>{if(!readHash())return;if(mo)menuHide();if(view!
 readHash();
 if(C.apiKey.startsWith("PASTE")||!window.firebase){$("view").replaceChildren(h("p",{cls:"card"},"المنصة لسه متوصلتش بقاعدة بيانات Firebase. حط بيانات المشروع في أول السكريبت."))}
 else{firebase.initializeApp(C);auth=firebase.auth();db=firebase.firestore();
-  auth.onAuthStateChanged(async u=>{bust();U=u;await loadProfile(u);if(!u&&["mine","panel","account","profile"].includes(view))view="welcome";if(u&&view==="welcome")view=P&&P.role==="owner"?"panel":"home";sync();NT.first=true;render();checkNotes()})}
+  auth.onAuthStateChanged(async u=>{bust();U=u;await loadProfile(u);if(!u&&["mine","panel","account","profile"].includes(view))view="welcome";if(u&&view==="welcome")view=P&&P.role==="owner"?"panel":"home";sync();NT.first=true;if(!KH)render();checkNotes()})}
 </script>
 </body>
 </html>
