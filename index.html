@@ -648,7 +648,7 @@ const GOV=["القاهرة","الجيزة","الإسكندرية","القليو�
 const govSel=v=>{const s=h("select",{},h("option",{value:""},"اختار المحافظة"),GOV.map(g=>h("option",{value:g},g)));s.value=GOV.includes(v)?v:"";return s};
 const loc=p=>(p.gov?p.gov+" · ":"")+p.area+(p.address?" · "+p.address:"");
 // ===== مسح الحجوزات القديمة تلقائيًا =====
-const KEEP_DAYS=3; // الحجز بيتمسح بعد ما يومه يعدي بـ 3 أيام (عشان اللاعب يلحق يقيّم). غيّر الرقم لو عايز.
+const KEEP_DAYS=62; // الحجز بيتمسح بعد ما يومه يعدي بـ 3 أيام (عشان اللاعب يلحق يقيّم). غيّر الرقم لو عايز.
 const cutDate=()=>iso(new Date(Date.now()-KEEP_DAYS*864e5));
 const PG=new Set();
 async function purge(ids,bookingIds){
@@ -656,6 +656,22 @@ async function purge(ids,bookingIds){
   try{for(let i=0;i<list.length;i+=200){const w=db.batch();list.slice(i,i+200).forEach(id=>{w.delete(db.collection("slots").doc(id));if(bookingIds.has(id))w.delete(db.collection("bookings").doc(id))});await w.commit()}bust("ob:");bust("s:");bust("adm")}catch(e){list.forEach(i=>PG.delete(i))}}
 const hoursAgo=ts=>ts&&ts.toDate?Math.floor((Date.now()-ts.toDate().getTime())/36e5):0;
 const addMonths=(d,m)=>{const x=new Date(d);x.setMonth(x.getMonth()+m);return x};
+// ===== عمولة 8% بدل الاشتراك =====
+const COMM=0.08,GRACE=2,CYC_TXT={7:"أسبوعية",15:"كل 15 يوم",30:"شهرية"},dFrom=(t,n)=>new Date(t.getTime()+n*864e5),dtx=d=>d.toLocaleDateString(LOC());
+// دورة صاحب الملعب: بتبدأ cycStart وطولها cyc يوم، وبعدها مهلة GRACE يومين قبل الإيقاف التلقائي (subUntil)
+const cycOf=u=>{const c=+u.cyc||30,s=u.cycStart&&u.cycStart.toDate?u.cycStart.toDate():null;return s?{c,s,e:dFrom(s,c),stop:dFrom(s,c+GRACE)}:null};
+async function commCalc(ownerId,s,e){
+  const [bs,ss,ps]=await Promise.all([db.collection("bookings").where("ownerId","==",ownerId).get(),db.collection("slots").where("ownerId","==",ownerId).get(),db.collection("pitches").where("ownerId","==",ownerId).get()]),pr={},st={};
+  ps.docs.forEach(d=>pr[d.id]=d.data().price);ss.docs.forEach(d=>st[d.id]=d.data().status);
+  const a=iso(s),z=iso(e),rows=bs.docs.map(d=>({id:d.id,...d.data()})).filter(b=>st[b.id]==="confirmed"&&b.date>=a&&b.date<z);
+  return {n:rows.length,amount:Math.round(rows.reduce((t,b)=>t+(pr[b.pitch]||0),0)*COMM)}}
+async function startCycle(ownerId,cyc,start,reqId){
+  const st=start||new Date(),until=firebase.firestore.Timestamp.fromDate(dFrom(st,cyc+GRACE)),ps=await db.collection("pitches").where("ownerId","==",ownerId).get(),w=db.batch();
+  w.update(db.collection("users").doc(ownerId),{cyc,cycStart:firebase.firestore.Timestamp.fromDate(st),subUntil:until});
+  ps.docs.forEach(x=>w.update(x.ref,{paidUntil:until}));
+  if(reqId)w.update(db.collection("subRequests").doc(reqId),{status:"approved",decided:firebase.firestore.FieldValue.serverTimestamp()});
+  await w.commit();bust("adm");bust("pitches");bust("p:");bust("op:")}
+async function grantComm(r){const u=(await db.collection("users").doc(r.ownerId).get()).data(),c=cycOf(u)||{c:30,e:new Date(),stop:new Date(0)};await startCycle(r.ownerId,c.c,new Date()<=c.stop?c.e:new Date(),r.id)}
 // يفعّل الاشتراك: يمد المدة من آخر تاريخ ساري، ويحدّث ملاعب الصاحب
 async function grantSub(ownerId,months,reqId){
   const u=await db.collection("users").doc(ownerId).get(),cur=u.exists&&tsOk(u.data().subUntil)?u.data().subUntil.toDate():new Date(),
@@ -944,8 +960,8 @@ function kPlug(host,o){
     draw=()=>{plug.style.transform="translate("+px+"px,"+py+"px)";const bx=px+PW/2,by=py+3*s,ay=-30,d=Math.max(70,(by-ay)*.5),p="M"+W/2+" "+ay+" C"+W/2+" "+(ay+d)+","+bx+" "+(by-d)+","+bx+" "+by;ps.forEach(q=>q.setAttribute("d",p))},
     go=(x,y,ms,done)=>{tw={x0:px,y0:py,x,y,t:performance.now(),ms,done}},
     spark=(x,y)=>{for(let i=0;i<9;i++){const sp=h("i",{cls:"kspark"}),a=Math.random()*6.28,r=16+Math.random()*26;sp.style.left=x+"px";sp.style.top=y+"px";sp.style.setProperty("--x",Math.cos(a)*r+"px");sp.style.setProperty("--y",Math.sin(a)*r+"px");host.append(sp);setTimeout(()=>sp.remove(),520)}},
-    connect=()=>{if(live)return;live=true;drag=null;plug.classList.remove("drag");S.plug();S.zap();buzz([30,40,20]);
-      go(sx-PW/2,sy+6*s-PH,170,()=>{host.classList.add("live");S.hum();spark(sx,sy);o.live&&o.live()})},
+    connect=()=>{if(live)return;live=true;drag=null;plug.classList.remove("drag");try{S.plug();S.zap();buzz([30,40,20])}catch(e){}
+      go(sx-PW/2,sy+6*s-PH,170,()=>{host.classList.add("live");try{S.hum()}catch(e){}spark(sx,sy);o.live&&o.live()})},
     loop=t=>{
       if(!host.isConnected){if(++miss<300)requestAnimationFrame(loop);return}
       if(host.clientWidth&&host.clientWidth!==W){W=host.clientWidth;measure();if(live){px=sx-PW/2;py=sy+6*s-PH}else if(!drag){const r=rest();px=r.x;py=r.y}}
@@ -954,11 +970,11 @@ function kPlug(host,o){
         else if(!drag&&!live){const r=rest(),a=calm?0:1;px=r.x+Math.sin(t/650)*9*s*a;py=r.y+Math.cos(t/650)*2*s*a}
         draw()}
       requestAnimationFrame(loop)};
-  plug.addEventListener("pointerdown",e=>{if(live)return;ac();S.grab();const a=host.getBoundingClientRect();tw=null;drag={dx:e.clientX-a.left-px,dy:e.clientY-a.top-py};plug.classList.add("drag");try{plug.setPointerCapture(e.pointerId)}catch(x){}});
+  plug.addEventListener("pointerdown",e=>{if(live)return;try{ac();S.grab()}catch(e){}const a=host.getBoundingClientRect();tw=null;drag={dx:e.clientX-a.left-px,dy:e.clientY-a.top-py};plug.classList.add("drag");try{plug.setPointerCapture(e.pointerId)}catch(x){}});
   plug.addEventListener("pointermove",e=>{if(!drag)return;const a=host.getBoundingClientRect();px=Math.max(0,Math.min(W-PW,e.clientX-a.left-drag.dx));py=Math.max(-10,Math.min(sy+40*s-PH,e.clientY-a.top-drag.dy));draw();if(tip()<26*s)connect()});
-  const end=()=>{if(!drag)return;drag=null;plug.classList.remove("drag");if(tip()<70*s)connect();else{const r=rest();go(r.x,r.y,380);S.tick()}};
+  const end=()=>{if(!drag)return;drag=null;plug.classList.remove("drag");if(tip()<70*s)connect();else{const r=rest();go(r.x,r.y,380);try{S.tick()}catch(e){}}};
   plug.addEventListener("pointerup",end);plug.addEventListener("pointercancel",end);
-  plug.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();ac();connect()}});
+  plug.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();try{ac()}catch(x){}connect()}});
   requestAnimationFrame(loop)}
 function kScene(card){
   const scene=h("div",{cls:"kscene"}),sock=h("div",{cls:"ksock","aria-hidden":"true"},h("i"),h("i")),
@@ -975,7 +991,7 @@ function kSplash(){
   sc.append(h("div",{cls:"kpitch"}),h("div",{cls:"kmsg"},h("h1",{},"وصّل الفيشة عشان تدخل الملعب"),h("p",{},"اسحب الفيشة لتحت لحد البريزة ⚡")),sock,kCab(),plug);
   ov.append(h("div",{cls:"kbrand"},"Kortak"),sc);kids.forEach(e=>e.inert=true);document.body.append(ov);
   const done=()=>{kids.forEach(e=>e.inert=false);ov.classList.add("out");setTimeout(()=>ov.remove(),600)};
-  kPlug(sc,{s:1.5,rest:58,live(){setTimeout(()=>{sc.append(h("div",{cls:"kov"},svgEl("kchk",'<circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/>'),h("h2",{},"CONNECTED"),h("p",{cls:"mute"},"أهلًا بيك في الملعب ⚽")));S.ok();buzz(20);setTimeout(done,1500)},500)}});
+  kPlug(sc,{s:1.5,rest:58,live(){setTimeout(()=>{sc.append(h("div",{cls:"kov"},svgEl("kchk",'<circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/>'),h("h2",{},"CONNECTED"),h("p",{cls:"mute"},"أهلًا بيك في الملعب ⚽")));try{S.ok();buzz(20)}catch(e){}setTimeout(done,1500)},500)}});
   try{plug.focus()}catch(e){}}
 V.account=async()=>{
   if(!U)return authPage(rm?"reg":"login",rm||"player");
@@ -1006,7 +1022,7 @@ function pitchForm(p){
       size:sz.value,surface:sf.value,amenities:AM.filter((_,i)=>cbs[i].checked),mapUrl:mu.value.trim(),policy:pol.value.trim()};
     if(!v.gov)return msg("اختار المحافظة.");if(v.deposit>v.price)return msg("العربون لازم يكون أقل من أو يساوي سعر الساعة.");if(pics.join("").length>650000)return msg("الصور كبيرة. شيل صورة.");if(v.closeHour<=v.openHour)return msg("ميعاد القفل لازم يكون بعد الفتح.");
     if(v.mapUrl&&!safeUrl(v.mapUrl))return msg("رابط الخريطة لازم يبدأ بـ https:// ومن غير مسافات.");
-    try{if(p.id)await db.collection("pitches").doc(p.id).update({...v,nt:firebase.firestore.FieldValue.delete()});else{await loadProfile(U);if(!subOk())return msg("لازم تشترك الأول عشان تضيف ملعب.");const nr=await db.collection("pitches").add({...v,paidUntil:P.subUntil,created:firebase.firestore.FieldValue.serverTimestamp()});}bust("pitches");bust("p:");bust("op:");render();msg("اتحفظ ✅")}catch(x){msg("متحفظش. راجع البيانات وحاول تاني.")}}},
+    try{if(p.id)await db.collection("pitches").doc(p.id).update({...v,nt:firebase.firestore.FieldValue.delete()});else{await loadProfile(U);if(!subOk())return msg("لازم دورة العمولة تكون فعّالة عشان تضيف ملعب. كلم الأدمن.");const nr=await db.collection("pitches").add({...v,paidUntil:P.subUntil,created:firebase.firestore.FieldValue.serverTimestamp()});}bust("pitches");bust("p:");bust("op:");render();msg("اتحفظ ✅")}catch(x){msg("متحفظش. راجع البيانات وحاول تاني.")}}},
     h("h3",{},p.id?p.name:"＋ ملعب جديد"),F("اسم الملعب",nm),F("صور الملعب (لحد 4)",fi),th,F("المحافظة",gv),F("المركز / المدينة / الحي",ar),F("عنوان الملعب بالتفصيل",ad),F("سعر الساعة (جنيه)",pr),F("العربون (جنيه)",dp),F("رقم فودافون كاش للتحويل",ph),F("بيفتح الساعة",op),F("بيقفل الساعة",cl),
     F("حجم الملعب",sz),F("الأرضية",sf),
     h("div",{cls:"fm",style:"gap:6px"},h("span",{style:"font-weight:600;color:var(--mute)"},"المميزات"),h("div",{cls:"row",style:"justify-content:flex-start;gap:12px"},AM.map((a,i)=>h("label",{cls:"chk"},cbs[i],h("span",{},a))))),
@@ -1067,19 +1083,21 @@ async function tabPitches(){
   return h("div",{cls:"page"},subOk()?null:h("div",{cls:"card"},h("p",{},"⚠️ ملاعبك مش ظاهرة للاعبين لأن اشتراكك مش مفعّل."),h("button",{cls:"main",onclick:()=>{pt="s";render()}},"اشترك دلوقتي")),l.map(x=>pitchForm(x)),subOk()?pitchForm({}):null);
 }
 async function tabSub(){
+  await loadProfile(U);
   const [cfg,rq]=await Promise.all([getPlans(),db.collection("subRequests").where("ownerId","==",U.uid).get()]),
-    reqs=rq.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.created?b.created.seconds:9e9)-(a.created?a.created.seconds:9e9)),pend=reqs.find(r=>r.status==="pending");
-  let sel=cfg.plans[0].id;const sh=h("input",{type:"file",accept:"image/*",required:true}),b=h("button",{cls:"main"},"ابعت طلب الاشتراك"),box=h("div",{cls:"roles",style:"grid-template-columns:1fr"});
-  const paint=()=>box.replaceChildren(...cfg.plans.map(q=>h("button",{type:"button",cls:"rc","aria-pressed":String(sel===q.id),onclick:()=>{sel=q.id;paint()}},h("span",{},q.name),h("b",{style:"font-size:1.3rem;color:var(--accent-ink)"},q.price+" جنيه"),h("small",{},q.months+(q.months===1?" شهر":" شهور")+(q.months>1?" · "+Math.round(q.price/q.months)+" جنيه/شهر":"")))));paint();
-  const st=subOk()?h("span",{cls:"tag ok"},"✅ مفعّل لحد "+admDt(P.subUntil)):h("span",{cls:"tag"},P.subUntil?"⌛ اشتراكك انتهى يوم "+admDt(P.subUntil):"⛔ مفيش اشتراك لسه");
-  return h("div",{cls:"page"},h("div",{cls:"card"},h("h3",{},"حالة الاشتراك"),st,h("p",{cls:"mute"},"بالاشتراك ملاعبك بتظهر للاعبين وتستلم الحجوزات والعربون على محفظتك.")),
-    pend?h("div",{cls:"card"},h("h3",{},"طلبك قيد المراجعة ⏳"),h("p",{},"باقة "+pend.planName+" · "+pend.price+" جنيه. هيتفعّل أول ما الأدمن يأكد التحويل.")):
-    h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();const q=cfg.plans.find(x=>x.id===sel);if(!cfg.phone)return msg("رقم التحويل لسه متحددش. كلم الأدمن.");b.disabled=true;msg("بنبعت طلبك...");
-      try{const shot=await shrink(sh.files[0]);await db.collection("subRequests").add({ownerId:U.uid,ownerName:P.name,ownerPhone:P.phone||"",planId:q.id,planName:q.name,months:q.months,price:q.price,shot,status:"pending",created:firebase.firestore.FieldValue.serverTimestamp()});render();msg("طلبك وصل ✅ هيتفعّل بعد مراجعة التحويل.")}
+    reqs=rq.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.created?b.created.seconds:9e9)-(a.created?a.created.seconds:9e9)),pend=reqs.find(r=>r.status==="pending"),c=cycOf(P);
+  if(!c)return h("div",{cls:"page"},h("div",{cls:"card"},h("h3",{},"العمولة"),h("p",{},"ملعبك لسه مش مفعّل. أول ما الأدمن يفعّل حسابك هتبدأ دورة العمولة وتظهر هنا.")));
+  const now=new Date(),due=now>=c.e,over=now>c.stop,k=await commCalc(U.uid,c.s,c.e),sh=h("input",{type:"file",accept:"image/*",required:k.amount>0}),b=h("button",{cls:"main"},k.amount>0?"سدّدت "+k.amount+" جنيه":"جدّد الدورة (مفيش عمولة)");
+  const st=over?h("span",{cls:"tag"},"⛔ ملاعبك موقوفة لحد ما تسدّد"):due?h("span",{cls:"tag"},"⚠️ موعد السداد عدّى · سدّد قبل "+dtx(c.stop)+" وإلا هيتم إيقاف ملاعبك"):h("span",{cls:"tag ok"},"⏳ موعد السداد "+dtx(c.e));
+  return h("div",{cls:"page"},h("div",{cls:"card"},h("h3",{},"عمولة المنصة 8%"),h("p",{cls:"mute"},"الدورة "+CYC_TXT[c.c]+" · من "+dtx(c.s)+" إلى "+dtx(c.e)),
+      h("p",{},"حجوزات متأكدة: "+k.n+" · العمولة (8% من سعر الساعة): "),h("div",{cls:"num",style:"font-size:1.6rem"},k.amount+" جنيه"),st,
+      h("p",{cls:"mute"},"بتسدّد بعد نهاية الدورة، وعندك يومين مهلة. بعدها ملاعبك بتتوقف لحد ما تسدّد.")),
+    pend?h("div",{cls:"card"},h("h3",{},"طلب السداد قيد المراجعة ⏳"),h("p",{},pend.planName+" · "+pend.price+" جنيه. هتبدأ الدورة الجديدة أول ما الأدمن يأكد التحويل.")):
+    (due?h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();if(k.amount>0&&!cfg.phone)return msg("رقم التحويل لسه متحددش. كلم الأدمن.");b.disabled=true;msg("بنبعت طلبك...");
+      try{const shot=k.amount>0?await shrink(sh.files[0]):"";await db.collection("subRequests").add({ownerId:U.uid,ownerName:P.name,ownerPhone:P.phone||"",planId:"comm",planName:"عمولة "+dtx(c.s)+" - "+dtx(c.e),months:1,price:k.amount,shot,status:"pending",created:firebase.firestore.FieldValue.serverTimestamp()});render();msg("طلبك وصل ✅ هيتأكد بعد مراجعة التحويل.")}
       catch(x){b.disabled=false;msg("الطلب متبعتش. حاول تاني.")}}},
-      h("h3",{},subOk()?"تجديد الاشتراك":"اختار الباقة"),box,
-      h("p",{},"حوّل المبلغ بفودافون كاش على الرقم:"),h("p",{cls:"num"},cfg.phone||"—"),F("صورة التحويل",sh),b),
-    reqs.filter(r=>r.status!=="pending").length?h("div",{cls:"card"},h("h3",{},"طلباتي السابقة"),reqs.filter(r=>r.status!=="pending").map(r=>h("p",{cls:"mute"},r.planName+" · "+r.price+" جنيه · "+(r.status==="approved"?"✅ اتفعّل":"❌ اترفض")))):null);
+      h("h3",{},"سداد العمولة"),k.amount>0?h("p",{},"حوّل "+k.amount+" جنيه بفودافون كاش على الرقم:"):h("p",{},"مفيش عمولة في الدورة دي. جدّد الدورة بس."),k.amount>0?h("p",{cls:"num"},cfg.phone||"—"):null,k.amount>0?F("صورة التحويل",sh):null,b):null),
+    reqs.filter(r=>r.status!=="pending").length?h("div",{cls:"card"},h("h3",{},"طلباتي السابقة"),reqs.filter(r=>r.status!=="pending").map(r=>h("p",{cls:"mute"},r.planName+" · "+r.price+" جنيه · "+(r.status==="approved"?"✅ اتأكد":"❌ اترفض")))):null)
 }
 let ast="stats",plList=[],plLast=null,plDone=false;
 const U_=()=>db.collection("users"),allPitches=()=>cached("adm:pitches",async()=>(await db.collection("pitches").get()).docs.map(d=>({id:d.id,...d.data()})));
@@ -1098,10 +1116,10 @@ async function admStats(){
 }
 async function admOwners(){
   const us=(await cached("adm:owners",async()=>(await U_().where("role","==","owner").limit(100).get()).docs.map(d=>({id:d.id,...d.data()})))).filter(u=>u.status!=="rejected");
-  const set=(id,status)=>async()=>{try{await U_().doc(id).update({status});bust("adm");render()}catch(x){msg("العملية متمتش.")}};
+  const set=(id,status)=>async()=>{try{await U_().doc(id).update({status});if(status==="approved"){const u=us.find(x=>x.id===id);if(!(u&&cycOf(u)))await startCycle(id,30)}bust("adm");render()}catch(x){msg("العملية متمتش.")}};
   return h("div",{cls:"page"},h("h2",{},"أصحاب الملاعب ("+us.length+")"),us.length?us.map(u=>h("div",{cls:"card"},h("h3",{},u.name),h("p",{cls:"mute",dir:"ltr"},u.phone+" · "+u.email),u.address||u.gov?h("p",{cls:"mute"},"📍 "+[u.gov,u.center,u.address].filter(Boolean).join(" · ")):null,h("span",{cls:"tag"+(u.status==="approved"?" ok":"")},{approved:"موافَق عليه",pending:"في انتظار الموافقة",rejected:"مرفوض"}[u.status]),
-    u.status==="approved"?h("p",{cls:"mute"},tsOk(u.subUntil)?"💳 مشترك لحد "+admDt(u.subUntil):"💳 مفيش اشتراك فعّال"):null,
-    u.status==="approved"?h("button",{onclick:async()=>{const m=+prompt("تفعّل اشتراك لكام شهر؟ (مثلًا 1 أو 3 أو 12)","1");if(!(m>0&&m<=60))return;try{await grantSub(u.id,m);render();msg("اتفعّل الاشتراك ✅")}catch(x){msg("العملية متمتش.")}}},"تفعيل اشتراك يدوي"):null,
+    u.status==="approved"?h("p",{cls:"mute"},(()=>{const c=cycOf(u);return c?"💳 دورة "+CYC_TXT[c.c]+" · من "+dtx(c.s)+" إلى "+dtx(c.e)+" · الإيقاف التلقائي "+dtx(c.stop):"💳 مفيش دورة عمولة فعّالة"})()):null,
+    u.status==="approved"?h("button",{onclick:async()=>{const d=+prompt("دورة السداد بالأيام: 7 (أسبوعية) أو 15 أو 30 (شهرية)",String(+u.cyc||30));if(![7,15,30].includes(d))return;try{const c=cycOf(u);await startCycle(u.id,d,c?c.s:new Date());render();msg("اتحدّثت الدورة ✅")}catch(x){msg("العملية متمتش.")}}},"تغيير دورة السداد"):null,
     h("div",{cls:"row"},u.status!=="approved"?h("button",{cls:"main",onclick:set(u.id,"approved")},"موافقة"):null,h("button",{onclick:()=>{if(confirm("رفض صاحب الملعب ده؟ هيختفي من اللوحة."))set(u.id,"rejected")()}},"رفض")))):h("p",{cls:"card mute"},"مفيش أصحاب ملاعب لسه."));
 }
 async function admPitches(){
@@ -1122,17 +1140,18 @@ async function admPlayers(){
 }
 async function admSubs(){
   const rs=await cached("adm:subs",async()=>(await db.collection("subRequests").where("status","==","pending").limit(50).get()).docs.map(d=>({id:d.id,...d.data()})),60000);
-  const dec=(r,ok)=>async()=>{if(!confirm(ok?"الفلوس وصلت؟ هيتفعّل الاشتراك.":"ترفض الطلب؟"))return;try{if(ok)await grantSub(r.ownerId,r.months,r.id);else await db.collection("subRequests").doc(r.id).update({status:"rejected",decided:firebase.firestore.FieldValue.serverTimestamp()});bust("adm");render()}catch(x){msg("العملية متمتش.")}};
-  return h("div",{cls:"page"},h("h2",{},"طلبات الاشتراك ("+rs.length+")"),rs.length?rs.map(r=>h("div",{cls:"card"},h("h3",{},r.ownerName),h("p",{cls:"mute",dir:"ltr"},r.ownerPhone),h("p",{},"باقة "+r.planName+" · "+r.price+" جنيه · "+r.months+" شهر"),h("small",{cls:"mute"},"اتبعت: "+admDt(r.created)),
+  const info=await Promise.all(rs.map(async r=>{if(r.planId!=="comm")return null;try{const c=cycOf((await U_().doc(r.ownerId).get()).data());return c?await commCalc(r.ownerId,c.s,c.e):null}catch(e){return null}}));
+  const dec=(r,ok)=>async()=>{if(!confirm(ok?"الفلوس وصلت؟ هتبدأ دورة جديدة وهيرجع الملعب يشتغل.":"ترفض الطلب؟"))return;try{if(ok)await(r.planId==="comm"?grantComm(r):grantSub(r.ownerId,r.months,r.id));else await db.collection("subRequests").doc(r.id).update({status:"rejected",decided:firebase.firestore.FieldValue.serverTimestamp()});bust("adm");render()}catch(x){msg("العملية متمتش.")}};
+  return h("div",{cls:"page"},h("h2",{},"طلبات سداد العمولة ("+rs.length+")"),rs.length?rs.map((r,i)=>{const f=info[i];return h("div",{cls:"card"},h("h3",{},r.ownerName),h("p",{cls:"mute",dir:"ltr"},r.ownerPhone),h("p",{},r.planName+" · المحوّل "+r.price+" جنيه"),
+    f?h("p",{},"المحسوب من الحجوزات: "+f.amount+" ج ("+f.n+" حجز) ",h("span",{cls:"tag"+(f.amount===r.price?" ok":"")},f.amount===r.price?"مطابق ✅":"مش مطابق ⚠️")):null,h("small",{cls:"mute"},"اتبعت: "+admDt(r.created)),
     h("details",{},h("summary",{},"صورة التحويل"),okImg(r.shot)?h("img",{src:r.shot,alt:"صورة التحويل"}):null),
-    h("div",{cls:"row"},h("button",{cls:"main",onclick:dec(r,true)},"تأكيد وتفعيل"),h("button",{onclick:dec(r,false)},"رفض")))):h("p",{cls:"card mute"},"مفيش طلبات جديدة."));
+    h("div",{cls:"row"},h("button",{cls:"main",onclick:dec(r,true)},"تأكيد وبدء دورة جديدة"),h("button",{onclick:dec(r,false)},"رفض")))}):h("p",{cls:"card mute"},"مفيش طلبات جديدة."));
 }
 async function admPlans(){
   const cfg=await getPlans(),ph=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",value:cfg.phone||"",placeholder:"01xxxxxxxxx"}),rows=cfg.plans.map(q=>({q,nm:h("input",{required:true,maxlength:20,value:q.name}),mo:h("input",{type:"number",required:true,min:1,max:60,value:q.months}),pr:h("input",{type:"number",required:true,min:0,max:1000000,value:q.price})}));
   return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();const plans=rows.map(r=>({id:r.q.id,name:r.nm.value.trim(),months:+r.mo.value,price:+r.pr.value}));
     try{await db.collection("site").doc("plans").set({phone:ph.value,plans});bust("plans");msg("اتحفظ ✅")}catch(x){msg("متحفظش. تأكد إن القواعد اتنشرت.")}}},
-    h("h3",{},"باقات الاشتراك"),F("رقم فودافون كاش اللي بيستلم الاشتراكات",ph),
-    rows.map(r=>h("div",{cls:"card",style:"background:var(--bg)"},F("اسم الباقة",r.nm),F("المدة (شهور)",r.mo),F("السعر (جنيه)",r.pr))),h("button",{cls:"main"},"حفظ"));
+    h("h3",{},"إعدادات العمولة"),F("رقم فودافون كاش اللي بيستلم العمولة",ph),h("p",{cls:"mute"},"نسبة العمولة 8% من سعر الساعة الكامل · مهلة السداد يومين بعد نهاية الدورة. الدورة (أسبوع / 15 يوم / شهر) بتحددها لكل صاحب ملعب من تبويب «أصحاب الملاعب»."),h("button",{cls:"main"},"حفظ"));
 }
 let rdt="",rrl="";
 async function admRegs(){
@@ -1154,7 +1173,7 @@ async function admRegs(){
       h("small",{cls:"mute"},"اتسجل: "+tm(u.created)))):h("p",{cls:"card mute"},"مفيش تسجيلات بالمواصفات دي."));
 }
 async function tabAdmin(){
-  const secs=[["stats","الإحصائيات"],["subs","الاشتراكات"],["plans","الباقات"],["owners","أصحاب الملاعب"],["pitches","الملاعب"],["recent","آخر الحجوزات"],["regs","المسجلين"],["players","اللاعبين"],["contact","التواصل"]];
+  const secs=[["stats","الإحصائيات"],["subs","سداد العمولة"],["plans","إعدادات العمولة"],["owners","أصحاب الملاعب"],["pitches","الملاعب"],["recent","آخر الحجوزات"],["regs","المسجلين"],["players","اللاعبين"],["contact","التواصل"]];
   const body=await({stats:admStats,subs:admSubs,plans:admPlans,owners:admOwners,pitches:admPitches,recent:admRecent,players:admPlayers,regs:admRegs,contact:admContact}[ast])();
   return h("div",{cls:"page"},h("div",{cls:"tabs"},secs.map(([k,l])=>h("button",{"aria-selected":String(k===ast),onclick:()=>{ast=k;render()}},l))),
     h("div",{cls:"row"},h("span",{cls:"mute"},"الأرقام بتتحدّث كل 5 دقايق"+(APPROX&&ast==="stats"?" · الأعداد الكبيرة تقريبية (300+)":"")),h("button",{onclick:()=>{bust("adm");plList=[];plLast=null;plDone=false;render()}},"🔄 تحديث")),body);
@@ -1237,8 +1256,8 @@ async function admContact(){
 }
 V.panel=async()=>{
   if(!U)return needLogin();
-  const tabs=[];if(ownerOk())tabs.push(["b","الحجوزات"],["t","الجدول"],["p","ملاعبي"],["s","الاشتراك"]);if(P&&P.role==="owner")tabs.push(["m","بياناتي"]);if(adm)tabs.push(["a","الأدمن"],["h","الرئيسية"]);const dl=ownerOk()&&subOk()?Math.ceil((P.subUntil.toDate()-Date.now())/864e5):99,renew=dl<=7&&pt!=="s"?h("div",{cls:"card"},h("p",{},"⏰ اشتراكك هيخلص بعد "+dl+" يوم. جدّد عشان ملاعبك متختفيش."),h("button",{cls:"main",onclick:()=>{pt="s";render()}},"جدّد الاشتراك")):null;
-  const note=P&&P.role==="owner"&&!ownerOk()?h("p",{cls:"card"},P.status==="rejected"?"للأسف طلبك اترفض.":"طلبك قيد مراجعة الأدمن. لحد ما يوافق كمّل بياناتك."):(ownerOk()&&!subOk()&&pt!=="s"?h("p",{cls:"card"},"⚠️ اشتراكك مش مفعّل، فملاعبك مش ظاهرة للاعبين. افتح تبويب «الاشتراك»."):null);
+  const tabs=[];if(ownerOk())tabs.push(["b","الحجوزات"],["t","الجدول"],["p","ملاعبي"],["s","العمولة"]);if(P&&P.role==="owner")tabs.push(["m","بياناتي"]);if(adm)tabs.push(["a","الأدمن"],["h","الرئيسية"]);const cc=ownerOk()?cycOf(P):null,nw=new Date(),renew=cc&&nw>=cc.e&&pt!=="s"?h("div",{cls:"card",style:"border-color:var(--danger)"},h("p",{},nw>cc.stop?"⛔ ملاعبك موقوفة لحد ما تسدّد العمولة المستحقة.":"⚠️ موعد سداد العمولة عدّى. لو ماسدّدتش قبل "+dtx(cc.stop)+" هيتم إيقاف ملاعبك."),h("button",{cls:"main",onclick:()=>{pt="s";render()}},"سدّد العمولة")):null;
+  const note=P&&P.role==="owner"&&!ownerOk()?h("p",{cls:"card"},P.status==="rejected"?"للأسف طلبك اترفض.":"طلبك قيد مراجعة الأدمن. لحد ما يوافق كمّل بياناتك."):(ownerOk()&&!subOk()&&pt!=="s"?h("p",{cls:"card"},"⚠️ ملاعبك موقوفة ومش ظاهرة للاعبين لحد ما تسدّد العمولة (أو الأدمن يفعّل حسابك). افتح تبويب «العمولة»."):null);
   if(!tabs.length)return h("div",{cls:"card"},h("h2",{},"طلبك قيد المراجعة"),h("p",{},P&&P.status==="rejected"?"للأسف طلبك اترفض.":"لما الأدمن يوافق على حسابك هتقدر تضيف ملاعبك وتستلم الحجوزات."));
   if(!tabs.some(t=>t[0]===pt))pt=ownerOk()&&!subOk()?"s":tabs[0][0];
   const body=await({b:tabBookings,t:tabSchedule,p:tabPitches,s:tabSub,m:async()=>h("div",{cls:"page"},await tabProfile(),P.role==="owner"?tgCard():null),a:tabAdmin,h:tabHome}[pt])();
