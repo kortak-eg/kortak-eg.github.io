@@ -158,8 +158,8 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 .prose{line-height:1.9}.prose ul{margin:0;padding-inline-start:20px}.prose h3{margin-top:6px}
 .bdg{position:absolute;top:-2px;inset-inline-end:calc(50% - 26px);min-width:18px;height:18px;border-radius:99px;background:#ff5a5a;color:#fff;font-size:.7rem;font-weight:800;line-height:18px;text-align:center;padding:0 4px;box-sizing:border-box}
 /* زرار المظهر: شمس / غروب / قمر */
-body,.card,nav,.mp,.pc,.mi{transition:background-color .45s,color .45s,border-color .45s}
-.mood{position:relative;direction:ltr;height:64px;margin:4px;border-radius:99px;display:grid;grid-template-columns:repeat(5,1fr);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background .5s,color .5s;--i:0}
+body,.card,nav,.mp,.pc,.mi{transition:background-color .15s,color .15s,border-color .15s}
+.mood{position:relative;direction:ltr;height:64px;margin:4px;border-radius:99px;display:grid;grid-template-columns:repeat(5,1fr);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);transition:background .2s,color .2s;--i:0}
 .mood[data-mood="neon"]{--i:0;background:linear-gradient(135deg,#2a0f6e,#0a3d78 60%,#0891b2);color:#9aeaff}
 .mood[data-mood="light"]{--i:1;background:linear-gradient(135deg,#f1ecff,#c8b7ff);color:#7a63c8}
 .mood[data-mood="dusk"]{--i:2;background:linear-gradient(90deg,#8a63c9,#e1699b 55%,#ffa66b);color:rgba(255,255,255,.85)}
@@ -168,13 +168,13 @@ body,.card,nav,.mp,.pc,.mi{transition:background-color .45s,color .45s,border-co
 .mood button{position:relative;z-index:1;border:0;background:none;padding:0;min-height:0;display:grid;place-items:center;color:inherit;border-radius:99px;cursor:pointer}
 .mood button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mood button:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
-.mood .knob{position:absolute;z-index:2;top:7px;left:calc(var(--i)*20% + (20% - 50px)/2);width:50px;height:50px;border-radius:50%;pointer-events:none;display:grid;place-items:center;transition:left .5s cubic-bezier(.5,1.6,.45,1),background .4s,box-shadow .4s}
+.mood .knob{position:absolute;z-index:2;top:7px;left:calc(var(--i)*20% + (20% - 50px)/2);width:50px;height:50px;border-radius:50%;pointer-events:none;display:grid;place-items:center;transition:left .22s cubic-bezier(.3,1.2,.4,1),background .15s,box-shadow .15s}
 .mood[data-mood="neon"] .knob{background:#050914;box-shadow:0 0 14px #00d4ff,0 4px 12px rgba(0,0,0,.4)}
 .mood[data-mood="light"] .knob{background:#fff;box-shadow:0 4px 14px rgba(90,60,200,.28)}
 .mood[data-mood="dusk"] .knob{background:#1b1030;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .mood[data-mood="slate"] .knob{background:#06141B;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 .mood[data-mood="dark"] .knob{background:#0c0a1b;box-shadow:0 4px 14px rgba(0,0,0,.45)}
-.knob svg{position:absolute;width:26px;height:26px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6) rotate(-40deg);transition:opacity .3s,transform .5s}
+.knob svg{position:absolute;width:26px;height:26px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6) rotate(-40deg);transition:opacity .15s,transform .2s}
 .mood[data-mood="neon"] .k-neon,.mood[data-mood="light"] .k-light,.mood[data-mood="dusk"] .k-dusk,.mood[data-mood="dark"] .k-dark,.mood[data-mood="slate"] .k-slate{opacity:1;transform:none}
 .k-neon{stroke:#00d4ff;fill:#00d4ff}.k-slate{stroke:#CCD0CF;fill:none}.k-light{stroke:#f2a33a;fill:#ffd27a}.k-dusk{stroke:#ffb067;fill:#ff9a55}.k-dark{stroke:#e9e1ff;fill:#e9e1ff}
 .tl2{padding:6px 12px 2px}
@@ -241,10 +241,10 @@ main{padding-bottom:calc(110px + var(--sab,env(safe-area-inset-bottom,0px)))}
 .hbg svg{display:block}
 .hbg[aria-expanded="true"],.hbg[aria-current]{border-color:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
 .mbg{background:rgba(0,0,0,.38);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.mp{bottom:auto;left:12px;transform-origin:top left;background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line));border-radius:24px;padding:10px;box-shadow:0 18px 48px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.04);animation:mpin .28s cubic-bezier(.2,.9,.3,1.1) both}
+.mp{bottom:auto;left:12px;transform-origin:top left;background:color-mix(in srgb,var(--card) 80%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line));border-radius:24px;padding:10px;box-shadow:0 18px 48px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.04);animation:mpin .16s cubic-bezier(.2,.9,.3,1.1) both}
 html[dir="ltr"] .mp{transform-origin:top right}
 @keyframes mpin{from{opacity:0;transform:translateY(-10px) scale(.94)}to{opacity:1;transform:none}}
-.mp>*{animation:mpi .32s ease both;animation-delay:calc(var(--k,0)*28ms + 60ms)}
+.mp>*{animation:mpi .16s ease both;animation-delay:calc(var(--k,0)*8ms)}
 @keyframes mpi{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .mi{border-radius:14px;padding:11px 12px}
 .mi:hover,.mi:active{background:color-mix(in srgb,var(--accent) 16%,transparent)}
@@ -663,19 +663,29 @@ const addMonths=(d,m)=>{const x=new Date(d);x.setMonth(x.getMonth()+m);return x}
 const DEF_RATE=8,rateOf=(cfg,id)=>(cfg.ownerRates||{})[id]??cfg.rate??DEF_RATE,GRACE=2,CYC_TXT={7:"أسبوعية",15:"كل 15 يوم",30:"شهرية"},dFrom=(t,n)=>new Date(t.getTime()+n*864e5),dtx=d=>d.toLocaleDateString(LOC());
 // دورة صاحب الملعب: بتبدأ cycStart وطولها cyc يوم، وبعدها مهلة GRACE يومين قبل الإيقاف التلقائي (subUntil)
 const cycOf=u=>{const c=+u.cyc||30,s=u.cycStart&&u.cycStart.toDate?u.cycStart.toDate():null;return s?{c,s,e:dFrom(s,c),stop:dFrom(s,c+GRACE)}:null};
+// سجل العمولة: بيتكتب مع التأكيد ومحدش يمسحه غير الأدمن
+async function confirmBooking(id){
+  const ref=db.collection("slots").doc(id),d=(await ref.get()).data(),price=(await db.collection("pitches").doc(d.pitch).get()).data().price,w=db.batch();
+  w.update(ref,{status:"confirmed"});
+  w.set(db.collection("ledger").doc(id+"_"+Math.floor(d.created.toMillis())),{ownerId:d.ownerId,slot:id,pitch:d.pitch,date:d.date,hour:d.hour,price,created:firebase.firestore.FieldValue.serverTimestamp()});
+  await w.commit()}
+const ledgerOf=async(ownerId,s,e)=>(await db.collection("ledger").where("ownerId","==",ownerId).get()).docs.map(d=>({ref:d.ref,...d.data()})).filter(x=>x.date>=iso(s)&&x.date<iso(e));
 async function commCalc(ownerId,s,e){
   const [bs,ss,ps]=await Promise.all([db.collection("bookings").where("ownerId","==",ownerId).get(),db.collection("slots").where("ownerId","==",ownerId).get(),db.collection("pitches").where("ownerId","==",ownerId).get()]),pr={},st={};
   const rate=rateOf(await getPlans(),ownerId);
   ps.docs.forEach(d=>pr[d.id]=d.data().price);ss.docs.forEach(d=>st[d.id]=d.data().status);
-  const a=iso(s),z=iso(e),rows=bs.docs.map(d=>({id:d.id,...d.data()})).filter(b=>st[b.id]==="confirmed"&&b.date>=a&&b.date<z);
-  return {n:rows.length,amount:Math.round(rows.reduce((t,b)=>t+(pr[b.pitch]||0),0)*rate/100),rate}}
+  const a=iso(s),z=iso(e),led=await ledgerOf(ownerId,s,e),seen=new Set(led.map(x=>x.slot));
+  // الحجوزات المتأكدة قبل إضافة السجل
+  const old=bs.docs.map(d=>({id:d.id,...d.data()})).filter(b=>!seen.has(b.id)&&st[b.id]==="confirmed"&&b.date>=a&&b.date<z);
+  const total=led.reduce((t,x)=>t+x.price,0)+old.reduce((t,b)=>t+(pr[b.pitch]||0),0);
+  return {n:led.length+old.length,amount:Math.round(total*rate/100),rate}}
 async function startCycle(ownerId,cyc,start,reqId){
   const st=start||new Date(),until=firebase.firestore.Timestamp.fromDate(dFrom(st,cyc+GRACE)),ps=await db.collection("pitches").where("ownerId","==",ownerId).get(),w=db.batch();
   w.update(db.collection("users").doc(ownerId),{cyc,cycStart:firebase.firestore.Timestamp.fromDate(st),subUntil:until});
   ps.docs.forEach(x=>w.update(x.ref,{paidUntil:until}));
   if(reqId)w.update(db.collection("subRequests").doc(reqId),{status:"approved",decided:firebase.firestore.FieldValue.serverTimestamp()});
   await w.commit();bust("adm");bust("pitches");bust("p:");bust("op:")}
-async function grantComm(r){const u=(await db.collection("users").doc(r.ownerId).get()).data(),c=cycOf(u)||{c:30,e:new Date(),stop:new Date(0)};await startCycle(r.ownerId,c.c,new Date()<=c.stop?c.e:new Date(),r.id)}
+async function grantComm(r){const u=(await db.collection("users").doc(r.ownerId).get()).data(),c=cycOf(u)||{c:30,e:new Date(),stop:new Date(0)};await startCycle(r.ownerId,c.c,c.e,r.id)}
 // يفعّل الاشتراك: يمد المدة من آخر تاريخ ساري، ويحدّث ملاعب الصاحب
 async function grantSub(ownerId,months,reqId){
   const u=await db.collection("users").doc(ownerId).get(),cur=u.exists&&tsOk(u.data().subUntil)?u.data().subUntil.toDate():new Date(),
@@ -1056,7 +1066,7 @@ async function tabBookings(){
       h("div",{cls:"row",style:"justify-content:flex-start"},h("span",{cls:"tag"+(ok?" ok":"")},ok?"✅ متأكد":"⏳ في انتظار التأكيد"),lf>0?h("span",{cls:"tag"},"⏳ هيتلغى تلقائيًا بعد "+fmtLeft(lf)):null),
       h("a",{cls:"btn wa",href:waLink(b.phone,ok?"أهلاً "+b.name+"، تم تأكيد حجزك في "+title+" ✅ نشوفك في الملعب.":"أهلاً "+b.name+"، بخصوص حجزك في "+title+"."),target:"_blank",rel:"noopener noreferrer"},wi(),"كلّم اللاعب على واتساب"),
       h("details",{},h("summary",{},"صورة التحويل"),okImg(b.shot)?h("img",{src:b.shot,alt:"صورة التحويل"}):null),
-      over?null:h("div",{cls:"row"},ok?null:h("button",{cls:"main",onclick:async()=>{try{await db.collection("slots").doc(b.id).update({status:"confirmed"});LA={k:"ok",name:b.name,phone:b.phone,title};done()}catch(x){msg("التأكيد متمش.")}}},"تأكيد الحجز"),
+      over?null:h("div",{cls:"row"},ok?null:h("button",{cls:"main",onclick:async()=>{try{await confirmBooking(b.id);LA={k:"ok",name:b.name,phone:b.phone,title};done()}catch(x){msg("التأكيد متمش.")}}},"تأكيد الحجز"),
         h("button",{onclick:async()=>{if(!confirm("متأكد؟ الحجز هيتمسح."))return;try{const w=db.batch();w.delete(db.collection("slots").doc(b.id));w.delete(db.collection("bookings").doc(b.id));await w.commit();LA={k:"no",name:b.name,phone:b.phone,title};done()}catch(x){msg("العملية متمتش.")}}},ok?"إلغاء الحجز":"رفض")))}):h("p",{cls:"card mute"},"مفيش حجوزات لسه."));
 }
 async function tabSchedule(){
@@ -1127,6 +1137,9 @@ async function admOwners(){
     u.status==="approved"?h("p",{cls:"mute"},"العمولة: "+rateOf(cfg,u.id)+"%"+((cfg.ownerRates||{})[u.id]!=null?" (خاصة بيه)":" (العامة)")):null,
     u.status==="approved"?h("button",{onclick:async()=>{const v=prompt("نسبة العمولة لصاحب الملعب ده (%). سيبها فاضية عشان يرجع للنسبة العامة.",String(rateOf(cfg,u.id)));if(v===null)return;const t=v.trim(),n=Number(t);if(t&&!(n>=0&&n<=100))return msg("اكتب رقم من 0 لـ 100.");
       try{await db.collection("site").doc("plans").set({phone:cfg.phone||"",plans:cfg.plans,ownerRates:{[u.id]:t?n:firebase.firestore.FieldValue.delete()}},{merge:true});bust("plans");render();msg("اتحدّثت العمولة ✅")}catch(x){msg("العملية متمتش.")}}},"تغيير العمولة"):null,
+    u.status==="approved"&&cycOf(u)?(()=>{const box=h("div",{}),load=async()=>{try{const c=cycOf(u),rows=await ledgerOf(u.id,c.s,c.e);
+      box.replaceChildren(...(rows.length?rows.map(x=>h("div",{cls:"row"},h("span",{},dayN(x.date)+" · "+rng(x.hour)+" · "+x.price+" جنيه"),h("button",{type:"button",onclick:async()=>{if(!confirm("تشيل الحجز ده من العمولة؟"))return;try{await x.ref.delete();load()}catch(e){msg("العملية متمتش.")}}},"شيل من العمولة"))):[h("p",{cls:"mute"},"مفيش حجوزات في السجل.")]))}catch(e){msg("معرفتش أحمّل السجل.")}};
+      return h("div",{},h("button",{type:"button",onclick:load},"سجل عمولة الدورة"),box)})():null,
     h("div",{cls:"row"},u.status!=="approved"?h("button",{cls:"main",onclick:set(u.id,"approved")},"موافقة"):null,h("button",{onclick:()=>{if(confirm("رفض صاحب الملعب ده؟ هيختفي من اللوحة."))set(u.id,"rejected")()}},"رفض")))):h("p",{cls:"card mute"},"مفيش أصحاب ملاعب لسه."));
 }
 async function admPitches(){
