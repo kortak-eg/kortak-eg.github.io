@@ -270,6 +270,8 @@ html[dir="ltr"] .mp{transform-origin:top right}
 .ihc{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;display:grid;gap:12px;box-shadow:0 18px 48px rgba(0,0,0,.5)}
 .ihc h3{margin:0}.ihc ol{margin:0;padding-inline-start:22px;display:grid;gap:8px;line-height:1.6}
 [data-theme="neon"] .inst,[data-theme="neon"] .ihc{border:1.5px solid rgba(0,212,255,.7);border-top-color:#e8fbff;border-bottom-color:#ff8ee0;box-shadow:0 0 22px rgba(0,212,255,.3),inset 0 0 22px rgba(0,212,255,.08);background:linear-gradient(180deg,#0a1436,#07102a)}
+a.btn.wa{background:#25d366;color:#04210f;border:0;font-weight:800}
+.wi{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em;margin-inline-end:6px;background:currentColor;-webkit-mask:url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/whatsapp.svg) center/contain no-repeat;mask:url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/whatsapp.svg) center/contain no-repeat}
 </style>
 </head>
 <body>
@@ -613,6 +615,7 @@ const getPlans=()=>cached("plans",async()=>{try{const d=await db.collection("sit
 
 // رقم واتساب: المصري (01...) بيتحوّل لـ 20، والدولي (+... أو 00...) بيتستخدم زي ما هو
 const waNum=ph=>{const s=String(ph).trim(),d=s.replace(/\D/g,"");if(s.startsWith("+"))return d;if(d.startsWith("00"))return d.slice(2);return /^01[0125][0-9]{8}$/.test(d)?"20"+d.slice(1):d};
+const wi=()=>h("i",{cls:"wi","aria-hidden":"true"});
 const waLink=(ph,t)=>"https://wa.me/"+waNum(ph)+"?text="+encodeURIComponent(t);
 const PH_PAT="\\+?[0-9]{8,15}"; // رقم موبايل من أي دولة (يفضّل مع كود الدولة)
 // ===== انتهاء الحجز المعلّق تلقائيًا =====
@@ -656,15 +659,16 @@ async function purge(ids,bookingIds){
   try{for(let i=0;i<list.length;i+=200){const w=db.batch();list.slice(i,i+200).forEach(id=>{w.delete(db.collection("slots").doc(id));if(bookingIds.has(id))w.delete(db.collection("bookings").doc(id))});await w.commit()}bust("ob:");bust("s:");bust("adm")}catch(e){list.forEach(i=>PG.delete(i))}}
 const hoursAgo=ts=>ts&&ts.toDate?Math.floor((Date.now()-ts.toDate().getTime())/36e5):0;
 const addMonths=(d,m)=>{const x=new Date(d);x.setMonth(x.getMonth()+m);return x};
-// ===== عمولة 8% بدل الاشتراك =====
-const COMM=0.08,GRACE=2,CYC_TXT={7:"أسبوعية",15:"كل 15 يوم",30:"شهرية"},dFrom=(t,n)=>new Date(t.getTime()+n*864e5),dtx=d=>d.toLocaleDateString(LOC());
+// ===== العمولة بدل الاشتراك (النسبة بيحددها الأدمن) =====
+const DEF_RATE=8,rateOf=(cfg,id)=>(cfg.ownerRates||{})[id]??cfg.rate??DEF_RATE,GRACE=2,CYC_TXT={7:"أسبوعية",15:"كل 15 يوم",30:"شهرية"},dFrom=(t,n)=>new Date(t.getTime()+n*864e5),dtx=d=>d.toLocaleDateString(LOC());
 // دورة صاحب الملعب: بتبدأ cycStart وطولها cyc يوم، وبعدها مهلة GRACE يومين قبل الإيقاف التلقائي (subUntil)
 const cycOf=u=>{const c=+u.cyc||30,s=u.cycStart&&u.cycStart.toDate?u.cycStart.toDate():null;return s?{c,s,e:dFrom(s,c),stop:dFrom(s,c+GRACE)}:null};
 async function commCalc(ownerId,s,e){
   const [bs,ss,ps]=await Promise.all([db.collection("bookings").where("ownerId","==",ownerId).get(),db.collection("slots").where("ownerId","==",ownerId).get(),db.collection("pitches").where("ownerId","==",ownerId).get()]),pr={},st={};
+  const rate=rateOf(await getPlans(),ownerId);
   ps.docs.forEach(d=>pr[d.id]=d.data().price);ss.docs.forEach(d=>st[d.id]=d.data().status);
   const a=iso(s),z=iso(e),rows=bs.docs.map(d=>({id:d.id,...d.data()})).filter(b=>st[b.id]==="confirmed"&&b.date>=a&&b.date<z);
-  return {n:rows.length,amount:Math.round(rows.reduce((t,b)=>t+(pr[b.pitch]||0),0)*COMM)}}
+  return {n:rows.length,amount:Math.round(rows.reduce((t,b)=>t+(pr[b.pitch]||0),0)*rate/100),rate}}
 async function startCycle(ownerId,cyc,start,reqId){
   const st=start||new Date(),until=firebase.firestore.Timestamp.fromDate(dFrom(st,cyc+GRACE)),ps=await db.collection("pitches").where("ownerId","==",ownerId).get(),w=db.batch();
   w.update(db.collection("users").doc(ownerId),{cyc,cycStart:firebase.firestore.Timestamp.fromDate(st),subUntil:until});
@@ -831,7 +835,7 @@ V.pitch=async()=>{
         const shot=await shrink(sh.files[0]),id=pid+"_"+day+"_"+pick,w=db.batch();
         w.set(db.collection("slots").doc(id),{pitch:pid,ownerId:p.ownerId,date:day,hour:pick,status:"pending",uid:U.uid,created:firebase.firestore.FieldValue.serverTimestamp()});
         w.set(db.collection("bookings").doc(id),{pitch:pid,ownerId:p.ownerId,date:day,hour:pick,uid:U.uid,name:nm.value.trim(),phone:ph.value,payFrom:pf.value,shot,created:firebase.firestore.FieldValue.serverTimestamp()});
-        await w.commit();notifyOwner(id);bust("s:"+pid);pick=null;go("mine");msg("طلبك وصل ✅ الساعة متحجزة مؤقتاً لمدة "+fmtLeft(PEND_MIN)+" لحد ما صاحب الملعب يأكد. ابعتله على واتساب من هنا عشان يأكد أسرع.")}
+        await w.commit();notifyOwner(id);bust("s:"+pid);pick=null;go("mine");msg("طلبك وصل ✅ الساعة متحجزة مؤقتاً لمدة "+fmtLeft(PEND_MIN)+" لحد ما صاحب الملعب يأكد. وصاحب الملعب هيوصله إشعار بطلبك.")}
       catch(x){b.disabled=false;bust("s:"+pid);msg("الحجز متمش. ممكن حد سبقك على الساعة دي. حدّث وحاول تاني.")}}},
       h("h2",{},p.name+" · "+dayN(day)+" · "+rng(pick)),h("p",{},"حوّل العربون ",h("b",{},p.deposit+" جنيه")," بفودافون كاش على الرقم:"),h("p",{cls:"num"},p.phone),h("p",{},"الباقي "+(p.price-p.deposit)+" جنيه في الملعب."),h("p",{cls:"mute"},"لو صاحب الملعب مردش في ظرف "+fmtLeft(PEND_MIN)+"، الحجز بيتلغى تلقائيًا والساعة بترجع فاضية."),
       h("div",{cls:"terms"},h("b",{},"سياسة الإلغاء:"),h("span",{},pol)),
@@ -847,7 +851,7 @@ V.pitch=async()=>{
       safeUrl(p.mapUrl)?h("a",{cls:"btn",href:safeUrl(p.mapUrl),target:"_blank",rel:"noopener noreferrer"},"🗺️ افتح الموقع على الخريطة"):null,
       h("button",{type:"button",cls:"btn",onclick:()=>sharePitch(p)},"🔗 شارك الملعب"),
       /^01[0125][0-9]{8}$/.test(p.phone||"")?h("div",{cls:"row",style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},
-        h("a",{cls:"btn main",href:waLink(p.phone,"أهلاً، عندي استفسار بخصوص ملعب "+p.name+" على كورتك."),target:"_blank",rel:"noopener noreferrer"},"💬 واتساب صاحب الملعب"),
+        h("a",{cls:"btn wa",href:waLink(p.phone,"أهلاً، عندي استفسار بخصوص ملعب "+p.name+" على كورتك."),target:"_blank",rel:"noopener noreferrer"},wi(),"واتساب صاحب الملعب"),
         h("a",{cls:"btn",href:"tel:"+p.phone},"📞 اتصل")):null,
       h("p",{},"الساعة "+p.price+" جنيه · العربون "+p.deposit+" جنيه"),p.policy?h("p",{cls:"mute"},"سياسة الإلغاء: "+p.policy):null,
       p.ownerName?h("div",{cls:"row",style:"justify-content:flex-start"},okImg(p.ownerPhoto)?h("img",{cls:"av",src:p.ownerPhoto,alt:""}):null,h("span",{cls:"mute"},"صاحب الملعب: "+p.ownerName)):null),
@@ -886,7 +890,6 @@ V.mine=async()=>{
   return h("div",{cls:"page"},h("h2",{},"حجوزاتي"),rows.length?rows.map(r=>{const p=pm[r.b.pitch]||{name:"ملعب"},ok=!!(r.s&&r.s.status==="confirmed"),lf=ok?null:pendLeft(r.s&&r.s.created),title=p.name+" · "+dayN(r.b.date)+" · "+rng(r.b.hour);
     return h("div",{cls:"card"},h("h3",{},title),
       r.up?h("span",{cls:"tag"+(ok?" ok":"")},ok?"✅ متأكد":"⏳ في انتظار التأكيد"+(lf>0?" · هيتلغى تلقائيًا بعد "+fmtLeft(lf):"")):h("span",{cls:"tag"},"⌛ انتهى"),
-      r.up&&p.phone?h("a",{cls:"btn",href:waLink(p.phone,"أهلاً، أنا "+(P?P.name:"")+". حجزت "+title+" وحوّلت العربون"+(p.deposit?" "+p.deposit+" جنيه":"")+". ممكن تأكيد الحجز؟"),target:"_blank",rel:"noopener noreferrer"},"💬 كلّم صاحب الملعب على واتساب"):null,
       !r.up&&ok?h("button",{onclick:()=>go("pitch",r.b.pitch)},"⭐ قيّم الملعب"):null,
       r.up?h("button",{onclick:async()=>{if(!confirm("تلغي الحجز؟"+(ok?"\nالحجز متأكد والعربون اتدفع. اتفق مع صاحب الملعب على رجوعه قبل ما تلغي.":"")+(p.policy?"\nسياسة الإلغاء: "+p.policy:"")))return;try{const w=db.batch();w.delete(db.collection("slots").doc(r.id));w.delete(db.collection("bookings").doc(r.id));await w.commit();bust("s:"+r.b.pitch);render();msg("الحجز اتلغى.")}catch(x){msg("الإلغاء متمش.")}}},"إلغاء الحجز"):null)}):h("p",{cls:"card mute"},"مفيش حجوزات لسه."));
 };
@@ -1046,12 +1049,12 @@ async function tabBookings(){
   const lastCard=LA?h("div",{cls:"card",style:"border-color:var(--accent)"},
     h("h3",{},LA.k==="ok"?"✅ الحجز اتأكد":"❌ الحجز اتلغى"),h("p",{},LA.name+" · "+LA.title),
     h("p",{cls:"mute"},LA.k==="ok"?"ابعت للاعب تأكيد على واتساب عشان يطمّن.":"ابعت للاعب على واتساب عشان يعرف وتتفقوا على العربون."),
-    h("a",{cls:"btn main",href:waLink(LA.phone,LA.k==="ok"?"أهلاً "+LA.name+"، تم تأكيد حجزك في "+LA.title+" ✅ نشوفك في الملعب.":"أهلاً "+LA.name+"، للأسف اتعذّر تأكيد حجزك في "+LA.title+". ممكن نتفق على ترجيع العربون أو على ميعاد تاني."),target:"_blank",rel:"noopener noreferrer"},LA.k==="ok"?"💬 ابعت تأكيد للاعب على واتساب":"💬 ابعت للاعب إن الحجز اتلغى"),
+    h("a",{cls:"btn wa",href:waLink(LA.phone,LA.k==="ok"?"أهلاً "+LA.name+"، تم تأكيد حجزك في "+LA.title+" ✅ نشوفك في الملعب.":"أهلاً "+LA.name+"، للأسف اتعذّر تأكيد حجزك في "+LA.title+". ممكن نتفق على ترجيع العربون أو على ميعاد تاني."),target:"_blank",rel:"noopener noreferrer"},wi(),LA.k==="ok"?"ابعت تأكيد للاعب على واتساب":"ابعت للاعب إن الحجز اتلغى"),
     h("button",{onclick:()=>{LA=null;render()}},"إغلاق")):null;
   return h("div",{cls:"page"},lastCard,h("div",{cls:"row"},h("p",{cls:"mute"},"قبل ما تأكد أي حجز، اتأكد إن الفلوس وصلت في محفظتك."),h("button",{onclick:done},"🔄 تحديث")),rows.length?rows.map(b=>{const ok=st[b.id]==="confirmed",over=startOf(b.date,b.hour+1)<new Date(),lf=ok||over?null:pendLeft(b.created),title=(pn[b.pitch]||"ملعب")+" · "+dayN(b.date)+" · "+rng(b.hour);
     return h("div",{cls:"card"},h("h3",{},title),h("p",{},b.name),h("p",{cls:"mute",dir:"ltr"},"📱 "+b.phone),b.payFrom?h("p",{dir:"ltr",style:"text-align:start"},"💸 حوّل من: "+b.payFrom):null,
       h("div",{cls:"row",style:"justify-content:flex-start"},h("span",{cls:"tag"+(ok?" ok":"")},ok?"✅ متأكد":"⏳ في انتظار التأكيد"),lf>0?h("span",{cls:"tag"},"⏳ هيتلغى تلقائيًا بعد "+fmtLeft(lf)):null),
-      h("a",{cls:"btn",href:waLink(b.phone,ok?"أهلاً "+b.name+"، تم تأكيد حجزك في "+title+" ✅ نشوفك في الملعب.":"أهلاً "+b.name+"، بخصوص حجزك في "+title+"."),target:"_blank",rel:"noopener noreferrer"},"💬 كلّم اللاعب على واتساب"),
+      h("a",{cls:"btn wa",href:waLink(b.phone,ok?"أهلاً "+b.name+"، تم تأكيد حجزك في "+title+" ✅ نشوفك في الملعب.":"أهلاً "+b.name+"، بخصوص حجزك في "+title+"."),target:"_blank",rel:"noopener noreferrer"},wi(),"كلّم اللاعب على واتساب"),
       h("details",{},h("summary",{},"صورة التحويل"),okImg(b.shot)?h("img",{src:b.shot,alt:"صورة التحويل"}):null),
       over?null:h("div",{cls:"row"},ok?null:h("button",{cls:"main",onclick:async()=>{try{await db.collection("slots").doc(b.id).update({status:"confirmed"});LA={k:"ok",name:b.name,phone:b.phone,title};done()}catch(x){msg("التأكيد متمش.")}}},"تأكيد الحجز"),
         h("button",{onclick:async()=>{if(!confirm("متأكد؟ الحجز هيتمسح."))return;try{const w=db.batch();w.delete(db.collection("slots").doc(b.id));w.delete(db.collection("bookings").doc(b.id));await w.commit();LA={k:"no",name:b.name,phone:b.phone,title};done()}catch(x){msg("العملية متمتش.")}}},ok?"إلغاء الحجز":"رفض")))}):h("p",{cls:"card mute"},"مفيش حجوزات لسه."));
@@ -1089,8 +1092,8 @@ async function tabSub(){
   if(!c)return h("div",{cls:"page"},h("div",{cls:"card"},h("h3",{},"العمولة"),h("p",{},"ملعبك لسه مش مفعّل. أول ما الأدمن يفعّل حسابك هتبدأ دورة العمولة وتظهر هنا.")));
   const now=new Date(),due=now>=c.e,over=now>c.stop,k=await commCalc(U.uid,c.s,c.e),sh=h("input",{type:"file",accept:"image/*",required:k.amount>0}),b=h("button",{cls:"main"},k.amount>0?"سدّدت "+k.amount+" جنيه":"جدّد الدورة (مفيش عمولة)");
   const st=over?h("span",{cls:"tag"},"⛔ ملاعبك موقوفة لحد ما تسدّد"):due?h("span",{cls:"tag"},"⚠️ موعد السداد عدّى · سدّد قبل "+dtx(c.stop)+" وإلا هيتم إيقاف ملاعبك"):h("span",{cls:"tag ok"},"⏳ موعد السداد "+dtx(c.e));
-  return h("div",{cls:"page"},h("div",{cls:"card"},h("h3",{},"عمولة المنصة 8%"),h("p",{cls:"mute"},"الدورة "+CYC_TXT[c.c]+" · من "+dtx(c.s)+" إلى "+dtx(c.e)),
-      h("p",{},"حجوزات متأكدة: "+k.n+" · العمولة (8% من سعر الساعة): "),h("div",{cls:"num",style:"font-size:1.6rem"},k.amount+" جنيه"),st,
+  return h("div",{cls:"page"},h("div",{cls:"card"},h("h3",{},"عمولة المنصة "+k.rate+"%"),h("p",{cls:"mute"},"الدورة "+CYC_TXT[c.c]+" · من "+dtx(c.s)+" إلى "+dtx(c.e)),
+      h("p",{},"حجوزات متأكدة: "+k.n+" · العمولة ("+k.rate+"% من سعر الساعة): "),h("div",{cls:"num",style:"font-size:1.6rem"},k.amount+" جنيه"),st,
       h("p",{cls:"mute"},"بتسدّد بعد نهاية الدورة، وعندك يومين مهلة. بعدها ملاعبك بتتوقف لحد ما تسدّد.")),
     pend?h("div",{cls:"card"},h("h3",{},"طلب السداد قيد المراجعة ⏳"),h("p",{},pend.planName+" · "+pend.price+" جنيه. هتبدأ الدورة الجديدة أول ما الأدمن يأكد التحويل.")):
     (due?h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();if(k.amount>0&&!cfg.phone)return msg("رقم التحويل لسه متحددش. كلم الأدمن.");b.disabled=true;msg("بنبعت طلبك...");
@@ -1115,11 +1118,15 @@ async function admStats(){
     h("h2",{},"إحصائيات كل ملعب"),ps.length?ps.map((q,i)=>h("div",{cls:"card"},h("h3",{},q.name+(q.active?"":" (موقوف)")),h("p",{cls:"mute"},"📍 "+loc(q)+" · صاحب الملعب: "+(q.ownerName||"-")),h("p",{},q.price+" جنيه/ساعة · عربون "+q.deposit+" · من "+fmt(q.openHour)+" إلى "+fmt(q.closeHour)),h("div",{cls:"row"},h("span",{cls:"tag"},"كل الحجوزات "+pc[i][0]),h("span",{cls:"tag ok"},"متأكدة "+pc[i][1]),h("span",{cls:"tag"},"في الانتظار "+(pc[i][0]-pc[i][1])),h("b",{},(pc[i][1]*q.deposit)+" ج عربون")))):h("p",{cls:"card mute"},"مفيش ملاعب لسه."));
 }
 async function admOwners(){
+  const cfg=await getPlans();
   const us=(await cached("adm:owners",async()=>(await U_().where("role","==","owner").limit(100).get()).docs.map(d=>({id:d.id,...d.data()})))).filter(u=>u.status!=="rejected");
   const set=(id,status)=>async()=>{try{await U_().doc(id).update({status});if(status==="approved"){const u=us.find(x=>x.id===id);if(!(u&&cycOf(u)))await startCycle(id,30)}bust("adm");render()}catch(x){msg("العملية متمتش.")}};
   return h("div",{cls:"page"},h("h2",{},"أصحاب الملاعب ("+us.length+")"),us.length?us.map(u=>h("div",{cls:"card"},h("h3",{},u.name),h("p",{cls:"mute",dir:"ltr"},u.phone+" · "+u.email),u.address||u.gov?h("p",{cls:"mute"},"📍 "+[u.gov,u.center,u.address].filter(Boolean).join(" · ")):null,h("span",{cls:"tag"+(u.status==="approved"?" ok":"")},{approved:"موافَق عليه",pending:"في انتظار الموافقة",rejected:"مرفوض"}[u.status]),
     u.status==="approved"?h("p",{cls:"mute"},(()=>{const c=cycOf(u);return c?"💳 دورة "+CYC_TXT[c.c]+" · من "+dtx(c.s)+" إلى "+dtx(c.e)+" · الإيقاف التلقائي "+dtx(c.stop):"💳 مفيش دورة عمولة فعّالة"})()):null,
     u.status==="approved"?h("button",{onclick:async()=>{const d=+prompt("دورة السداد بالأيام: 7 (أسبوعية) أو 15 أو 30 (شهرية)",String(+u.cyc||30));if(![7,15,30].includes(d))return;try{const c=cycOf(u);await startCycle(u.id,d,c?c.s:new Date());render();msg("اتحدّثت الدورة ✅")}catch(x){msg("العملية متمتش.")}}},"تغيير دورة السداد"):null,
+    u.status==="approved"?h("p",{cls:"mute"},"العمولة: "+rateOf(cfg,u.id)+"%"+((cfg.ownerRates||{})[u.id]!=null?" (خاصة بيه)":" (العامة)")):null,
+    u.status==="approved"?h("button",{onclick:async()=>{const v=prompt("نسبة العمولة لصاحب الملعب ده (%). سيبها فاضية عشان يرجع للنسبة العامة.",String(rateOf(cfg,u.id)));if(v===null)return;const t=v.trim(),n=Number(t);if(t&&!(n>=0&&n<=100))return msg("اكتب رقم من 0 لـ 100.");
+      try{await db.collection("site").doc("plans").set({phone:cfg.phone||"",plans:cfg.plans,ownerRates:{[u.id]:t?n:firebase.firestore.FieldValue.delete()}},{merge:true});bust("plans");render();msg("اتحدّثت العمولة ✅")}catch(x){msg("العملية متمتش.")}}},"تغيير العمولة"):null,
     h("div",{cls:"row"},u.status!=="approved"?h("button",{cls:"main",onclick:set(u.id,"approved")},"موافقة"):null,h("button",{onclick:()=>{if(confirm("رفض صاحب الملعب ده؟ هيختفي من اللوحة."))set(u.id,"rejected")()}},"رفض")))):h("p",{cls:"card mute"},"مفيش أصحاب ملاعب لسه."));
 }
 async function admPitches(){
@@ -1148,10 +1155,10 @@ async function admSubs(){
     h("div",{cls:"row"},h("button",{cls:"main",onclick:dec(r,true)},"تأكيد وبدء دورة جديدة"),h("button",{onclick:dec(r,false)},"رفض")))}):h("p",{cls:"card mute"},"مفيش طلبات جديدة."));
 }
 async function admPlans(){
-  const cfg=await getPlans(),ph=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",value:cfg.phone||"",placeholder:"01xxxxxxxxx"}),rows=cfg.plans.map(q=>({q,nm:h("input",{required:true,maxlength:20,value:q.name}),mo:h("input",{type:"number",required:true,min:1,max:60,value:q.months}),pr:h("input",{type:"number",required:true,min:0,max:1000000,value:q.price})}));
+  const cfg=await getPlans(),ph=h("input",{type:"tel",required:true,pattern:"01[0125][0-9]{8}",dir:"ltr",value:cfg.phone||"",placeholder:"01xxxxxxxxx"}),rt=h("input",{type:"number",required:true,min:0,max:100,step:"0.5",value:cfg.rate??DEF_RATE}),rows=cfg.plans.map(q=>({q,nm:h("input",{required:true,maxlength:20,value:q.name}),mo:h("input",{type:"number",required:true,min:1,max:60,value:q.months}),pr:h("input",{type:"number",required:true,min:0,max:1000000,value:q.price})}));
   return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();const plans=rows.map(r=>({id:r.q.id,name:r.nm.value.trim(),months:+r.mo.value,price:+r.pr.value}));
-    try{await db.collection("site").doc("plans").set({phone:ph.value,plans});bust("plans");msg("اتحفظ ✅")}catch(x){msg("متحفظش. تأكد إن القواعد اتنشرت.")}}},
-    h("h3",{},"إعدادات العمولة"),F("رقم فودافون كاش اللي بيستلم العمولة",ph),h("p",{cls:"mute"},"نسبة العمولة 8% من سعر الساعة الكامل · مهلة السداد يومين بعد نهاية الدورة. الدورة (أسبوع / 15 يوم / شهر) بتحددها لكل صاحب ملعب من تبويب «أصحاب الملاعب»."),h("button",{cls:"main"},"حفظ"));
+    try{await db.collection("site").doc("plans").set({phone:ph.value,plans,rate:+rt.value},{merge:true});bust("plans");msg("اتحفظ ✅")}catch(x){msg("متحفظش. تأكد إن القواعد اتنشرت.")}}},
+    h("h3",{},"إعدادات العمولة"),F("رقم فودافون كاش اللي بيستلم العمولة",ph),F("نسبة العمولة العامة (%)",rt),h("p",{cls:"mute"},"من سعر الساعة الكامل · مهلة السداد يومين بعد نهاية الدورة. الدورة (أسبوع / 15 يوم / شهر) بتحددها لكل صاحب ملعب من تبويب «أصحاب الملاعب»."),h("button",{cls:"main"},"حفظ"));
 }
 let rdt="",rrl="";
 async function admRegs(){
@@ -1231,7 +1238,7 @@ const getContact=()=>cached("contact",async()=>{try{const d=await db.collection(
 V.contact=async()=>{
   const c=await getContact(),wa=/^01[0125][0-9]{8}$/.test(c.whatsapp||"")?c.whatsapp:"",em=/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(c.email||"")?c.email:"";
   return h("div",{cls:"page"},h("div",{cls:"card"},h("h2",{},"تواصل معنا"),h("p",{cls:"mute"},c.note||"عندك سؤال أو مشكلة في حجز أو اشتراك؟ كلمنا."),
-    wa?h("a",{cls:"btn main",href:waLink(wa,"أهلاً، عندي استفسار بخصوص كورتك."),target:"_blank",rel:"noopener noreferrer"},"💬 واتساب"):null,
+    wa?h("a",{cls:"btn wa",href:waLink(wa,"أهلاً، عندي استفسار بخصوص كورتك."),target:"_blank",rel:"noopener noreferrer"},wi(),"واتساب"):null,
     em?h("a",{cls:"btn",href:"mailto:"+em},"✉️ "+em):null,
     !wa&&!em?h("p",{cls:"mute"},"وسيلة التواصل هتتضاف قريب."):null),
     h("button",{onclick:()=>go("privacy")},"الخصوصية والشروط"));
