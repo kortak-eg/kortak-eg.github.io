@@ -277,8 +277,8 @@ a.btn.wa{background:#25d366;color:#04210f;border:0;font-weight:800}
 .kbot .kpanel{position:fixed;inset-inline:12px;bottom:calc(160px + env(safe-area-inset-bottom,0px));z-index:6;max-width:420px;margin-inline:auto;display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 .kbot .kpanel[hidden]{display:none}
 .klist{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow-y:auto}
-.kmsg{padding:8px 12px;border-radius:12px;max-width:85%;white-space:pre-wrap;align-self:flex-start;border:1px solid var(--line)}
-.kmsg.user{align-self:flex-end;border-color:var(--accent)}
+.kbm{padding:8px 12px;border-radius:12px;max-width:85%;white-space:pre-wrap;align-self:flex-start;border:1px solid var(--line);flex:none}
+.kbm.user{align-self:flex-end;border-color:var(--accent)}
 .kform{display:flex;gap:6px}.kform input{flex:1;min-width:0}
 </style>
 </head>
@@ -1290,7 +1290,7 @@ function kbotSync(){
   if(old)old.remove();
   if(!id)return;
   const hist=KCHAT[id]||(KCHAT[id]=[]),list=h("div",{cls:"klist","aria-live":"polite"}),inp=h("input",{maxlength:300,placeholder:"اكتب سؤالك...","aria-label":"سؤالك"}),send=h("button",{cls:"main"},"ابعت");
-  const bubble=(who,t)=>{const b=h("div",{cls:"kmsg "+who},t);list.append(b);list.scrollTop=list.scrollHeight;return b};
+  const bubble=(who,t)=>{const b=h("div",{cls:"kbm "+who},t);list.append(b);list.scrollTop=list.scrollHeight;return b};
   bubble("assistant","أهلاً بيك! اسألني عن السعر أو العربون أو المواعيد.");hist.forEach(m=>bubble(m.role,m.content));
   const form=h("form",{cls:"kform",onsubmit:async e=>{e.preventDefault();const q=inp.value.trim();if(!q||send.disabled)return;
       if(!U){bubble("assistant","سجّل دخول الأول عشان تقدر تسألني.");return}
