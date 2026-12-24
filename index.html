@@ -1533,8 +1533,6 @@ if(C.apiKey.startsWith("PASTE")||!window.firebase){$("view").replaceChildren(h("
 else{firebase.initializeApp(C);auth=firebase.auth();db=firebase.firestore();
   auth.onAuthStateChanged(async u=>{bust();U=u;await loadProfile(u);if(!u&&["mine","panel","account","profile"].includes(view))view="welcome";if(u&&view==="welcome")view=P&&P.role==="owner"?"panel":"home";sync();NT.first=true;if(!KH)render();checkNotes()})}
 
-{let hid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>12e4){hid=0;try{kSplash()}catch(e){}}})}
-try{kSplash()}catch(e){document.querySelectorAll(".ksplash").forEach(x=>x.remove());[...document.body.children].forEach(x=>x.inert=false)}
 </script>
 </body>
 </html>
