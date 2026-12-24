@@ -350,12 +350,9 @@ nav button:active b{transform:scale(.88)}
 @media (prefers-reduced-motion:reduce){#view.vin>*{animation:none}html{scroll-behavior:auto}body{transition:none}button:active:not(:disabled),.pc:active{transform:none}}
 :root:not([data-theme="neon"]) .hero .main{background:var(--on);color:var(--accent-ink);border:0}
 :root:not([data-theme="neon"]) .hero button:not(.main){background:transparent;color:inherit;border-color:color-mix(in srgb,var(--on) 55%,transparent)}
-.kn{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
-.kn button{display:grid;justify-items:center;gap:2px;font-size:12px;padding:6px 2px;border:0;background:none;box-shadow:none;color:var(--mute)}
-.kn button[aria-selected="true"]{color:var(--accent);font-weight:800}
-.kn i{font-style:normal;font-size:20px}
-body:has(>.kn){padding-bottom:90px}body:has(>.kn) .kbot .kfab{margin-bottom:70px}
-.kg{display:grid;grid-template-columns:2fr 1fr;gap:8px}.kg.e{grid-template-columns:1fr 1fr}
+.tabs.kmain{display:grid;grid-template-columns:1fr 1fr}
+.ktwo{display:grid;grid-template-columns:2fr 1fr;gap:8px}.ktwo.e{grid-template-columns:1fr 1fr}
+nav b svg.ksk{width:30px;height:30px}nav [aria-current] b svg.ksk{stroke-width:1.9}
 </style>
 </head>
 <body>
@@ -365,11 +362,12 @@ body:has(>.kn){padding-bottom:90px}body:has(>.kn) .kbot .kfab{margin-bottom:70px
 <div id="view"></div>
 <noscript><p>Kortak (كورتك) - Developed by Omar Elshanawy</p></noscript>
 </main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ksk" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.1"/></filter></svg>
 <nav>
-<button type="button" data-v="home"><b><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></b><span>الرئيسية</span></button>
-<button type="button" data-v="book"><b><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg></b><span>احجز</span></button>
-<button type="button" data-v="mine"><b><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3.5A1.5 1.5 0 0 0 4.5 20h15a1.5 1.5 0 0 0 1.5-1.5V15a2 2 0 0 1 0-6V5.5A1.5 1.5 0 0 0 19.5 4h-15A1.5 1.5 0 0 0 3 5.5z"/><path d="M14 4v16" stroke-dasharray="2 3"/></svg></b><span>حجوزاتي</span></button>
-<button type="button" data-v="panel" id="navPanel" hidden><b><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l2.5 2.5M14 9l2 2"/></svg></b><span>لوحتي</span></button>
+<button type="button" data-v="home"><b><svg class="ksk" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g filter="url(#ksk)"><path d="M3 7h26v18H3zM16 7v18M3 11.5h4.5v9H3M29 11.5h-4.5v9H29"/><circle cx="16" cy="16" r="3.6"/><path d="M4 8h24v16H4z" opacity=".4"/></g></svg></b><span>الرئيسية</span></button>
+<button type="button" data-v="book"><b><svg class="ksk" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g filter="url(#ksk)"><path d="M6 8l19-3 3 19-19 4zM9 28l-6-4 3-16M7 13l19-3M11 8V4M16 7V3M21 6V2"/><path d="M11 17l14-2M12 22l14-2M14 13l2 12M20 12l2 12" opacity=".8"/></g></svg></b><span>احجز</span></button>
+<button type="button" data-v="mine"><b><svg class="ksk" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g filter="url(#ksk)"><path d="M11 4L3 9l3 7 3-1v13h14V15l3 1 3-7-8-5c-1 4-9 4-10 0z"/><path d="M13 9v19M16 10v18M19 9v19" opacity=".8"/></g></svg></b><span>حجوزاتي</span></button>
+<button type="button" data-v="panel" id="navPanel" hidden><b><svg class="ksk" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g filter="url(#ksk)"><path d="M16 2l11 4v11c0 7-6 11-11 13C11 28 5 24 5 17V6z"/><circle cx="16" cy="11" r="3.5"/><circle cx="11.5" cy="18" r="2"/><circle cx="20.5" cy="18" r="2"/><circle cx="16" cy="19" r="2.2"/><path d="M9 24c0-4 5-4 5-1M23 24c0-4-5-4-5-1M12.5 26c0-5 7-5 7 0"/></g></svg></b><span>لوحتي</span></button>
 </nav>
 <div id="menu" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -899,7 +897,7 @@ function go(v,id,replace){const prev=view;if(mo)menuHide();if(v!=="account")rm=n
   const hs=hashOf(v,pid);
   if(location.hash!==hs){try{const rep=replace||((prev==="welcome"||prev==="account")&&U&&(v==="home"||v==="panel"));(rep?history.replaceState:history.pushState).call(history,null,"",hs)}catch(e){}}
   rk="";render();scrollTo(0,0)}
-async function render(){if(view!=="panel")document.querySelector(".kn")?.remove();const n=++rn,rkn=view+"|"+(pid||"")+"|"+(pt||""),keep=rkn===rk,y=scrollY,tl=[...document.querySelectorAll("#view .tabs")].map(e=>e.scrollLeft);rk=rkn;if(keep)$("view").style.opacity=".55";try{if(P&&P.phone)phoneLang(P.phone)}catch(e){}$("view").classList.remove("vin");navUpdate();kbotSync();if(!keep)$("view").replaceChildren(h("p",{cls:"mute"},"ثانية واحدة..."));
+async function render(){const n=++rn,rkn=view+"|"+(pid||"")+"|"+(pt||""),keep=rkn===rk,y=scrollY,tl=[...document.querySelectorAll("#view .tabs")].map(e=>e.scrollLeft);rk=rkn;if(keep)$("view").style.opacity=".55";try{if(P&&P.phone)phoneLang(P.phone)}catch(e){}$("view").classList.remove("vin");navUpdate();kbotSync();if(!keep)$("view").replaceChildren(h("p",{cls:"mute"},"ثانية واحدة..."));
   try{const el=await V[view]();if(n===rn){$("view").replaceChildren(el);void $("view").offsetWidth;if(keep){scrollTo(0,y);document.querySelectorAll("#view .tabs").forEach((e,i)=>{if(tl[i]!=null)e.scrollLeft=tl[i]})}else{$("view").classList.add("vin");document.querySelectorAll('#view .tabs [aria-selected="true"]').forEach(b=>b.scrollIntoView({inline:"center",block:"nearest"}))}}}catch(e){if(n===rn)$("view").replaceChildren(h("p",{cls:"card"},"حصلت مشكلة في التحميل. حدّث الصفحة."))}finally{if(n===rn)$("view").style.opacity=""}}
 const needLogin=()=>h("div",{cls:"card"},h("p",{},"لازم تسجّل دخول الأول."),h("button",{cls:"main",onclick:()=>go("welcome")},"تسجيل الدخول / حساب جديد"));
 
@@ -1175,13 +1173,13 @@ async function tabBookings(){
     const cancel=async()=>{if(!confirm("متأكد؟ الحجز هيتمسح."))return;try{const w=db.batch();w.delete(db.collection("slots").doc(b.id));w.delete(db.collection("bookings").doc(b.id));await w.commit();LA={k:"no",name:b.name,phone:b.phone,title};done()}catch(x){msg("العملية متمتش.")}};
     return h("div",{cls:"card"},h("div",{cls:"row"},h("h3",{},rng(b.hour)),h("span",{cls:"tag"+(ok?" ok":"")},ok?"✅ متأكد":over?"انتهى":lf>0?"⏳ فاضل "+fmtLeft(lf):"⏳ مستني")),
       h("div",{cls:"row"},h("p",{},b.name),h("p",{cls:"mute"},dayN(b.date)+" · "+(pn[b.pitch]||"ملعب"))),
-      ok||over?null:h("div",{cls:"kg"},h("button",{cls:"main",onclick:async()=>{try{await confirmBooking(b.id);LA={k:"ok",name:b.name,phone:b.phone,title};done()}catch(x){msg("التأكيد متمش.")}}},"تأكيد"),h("button",{onclick:cancel},"رفض")),
+      ok||over?null:h("div",{cls:"ktwo"},h("button",{cls:"main",onclick:async()=>{try{await confirmBooking(b.id);LA={k:"ok",name:b.name,phone:b.phone,title};done()}catch(x){msg("التأكيد متمش.")}}},"تأكيد"),h("button",{onclick:cancel},"رفض")),
       h("details",{},h("summary",{},"التفاصيل"),h("p",{cls:"mute",dir:"ltr"},"📱 "+b.phone),b.payFrom?h("p",{dir:"ltr",style:"text-align:start"},"💸 حوّل من: "+b.payFrom):null,
         h("a",{cls:"btn wa",href:waLink(b.phone,ok?"أهلاً "+b.name+"، تم تأكيد حجزك في "+title+" ✅ نشوفك في الملعب.":"أهلاً "+b.name+"، بخصوص حجزك في "+title+"."),target:"_blank",rel:"noopener noreferrer"},wi(),"كلّم اللاعب على واتساب"),
         okImg(b.shot)?h("img",{src:b.shot,alt:"صورة التحويل",loading:"lazy"}):null,
         ok&&!over?h("button",{onclick:cancel},"إلغاء الحجز"):null))};
   return h("div",{cls:"page"},lastCard,
-    h("div",{cls:"kg e"},admBox(G.new.length,"مستني تأكيدك"),admBox(today,"متأكد النهارده")),
+    h("div",{cls:"ktwo e"},admBox(G.new.length,"مستني تأكيدك"),admBox(today,"متأكد النهارده")),
     seg([["new","مستني تأكيد"],["next","القادمة"],["old","السابقة"]],bt,k=>{bt=k}),
     h("div",{cls:"row"},h("p",{cls:"mute"},"قبل ما تأكد، اتأكد إن الفلوس وصلت."),h("button",{onclick:done},"🔄 تحديث")),
     G[bt].length?G[bt].map(card):h("p",{cls:"card mute"},"مفيش حجوزات هنا."));
@@ -1334,10 +1332,10 @@ async function admToday(){
   const set=(u,status)=>async()=>{if(status==="rejected"&&!confirm("ترفض طلب "+u.name+"؟"))return;try{await U_().doc(u.id).update({status});if(status==="approved"&&!cycOf(u))await startCycle(u.id,30);bust("adm");render()}catch(x){msg("العملية متمتش.")}};
   const com=Math.round(D.led.reduce((t,x)=>t+x.price*rateOf(cfg,x.ownerId)/100,0));
   return h("div",{cls:"page"},h("h3",{},"محتاج منك"),
-    D.ow.map(u=>h("div",{cls:"card"},h("p",{},"صاحب ملعب جديد: "+u.name),h("p",{cls:"mute"},[u.phone,u.gov,u.center].filter(Boolean).join(" · ")),h("div",{cls:"kg"},h("button",{cls:"main",onclick:set(u,"approved")},"قبول"),h("button",{onclick:set(u,"rejected")},"رفض")))),
+    D.ow.map(u=>h("div",{cls:"card"},h("p",{},"صاحب ملعب جديد: "+u.name),h("p",{cls:"mute"},[u.phone,u.gov,u.center].filter(Boolean).join(" · ")),h("div",{cls:"ktwo"},h("button",{cls:"main",onclick:set(u,"approved")},"قبول"),h("button",{onclick:set(u,"rejected")},"رفض")))),
     D.subs?h("div",{cls:"card"},h("p",{},"إثباتات سداد مستنية: "+D.subs),h("button",{onclick:()=>{ast="subs";render()}},"مراجعة")):null,
     !D.ow.length&&!D.subs?h("p",{cls:"card mute"},"مفيش حاجة مستنياك ✅"):null,
-    h("h3",{},"النهارده"),h("div",{cls:"kg e"},admBox(D.led.length,"حجوزات متأكدة"),admBox(com+" ج","عمولتك")));
+    h("h3",{},"النهارده"),h("div",{cls:"ktwo e"},admBox(D.led.length,"حجوزات متأكدة"),admBox(com+" ج","عمولتك")));
 }
 async function tabAdmin(){
   const g=admGroup();
@@ -1532,25 +1530,20 @@ async function admContact(){
   return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();try{await db.collection("site").doc("contact").set({whatsapp:wa.value.trim(),email:em.value.trim(),note:nt.value.trim()});bust("contact");msg("اتحفظ ✅")}catch(x){msg("متحفظش. تأكد إن القواعد اتنشرت.")}}},
     h("h3",{},"وسائل التواصل مع المنصة"),h("p",{cls:"mute"},"بتظهر في صفحة «تواصل معنا» للاعبين وأصحاب الملاعب."),F("رقم واتساب",wa),F("الإيميل",em),F("جملة قصيرة (اختياري)",nt),h("button",{cls:"main"},"حفظ"));
 }
-const setNav=(items,cur,pick)=>{
-  document.querySelector(".kn")?.remove();
-  document.body.appendChild(h("nav",{cls:"kn"},items.map(([k,ic,l])=>h("button",{type:"button","aria-selected":String(k===cur),onclick:()=>{pick(k);scrollTo(0,0);render()}},h("i",{"aria-hidden":"true"},ic),h("span",{},l)))))};
 const seg=(items,cur,pick)=>h("div",{cls:"tabs"},items.map(([k,l])=>h("button",{"aria-selected":String(k===cur),onclick:()=>{pick(k);render()}},l)));
 V.panel=async()=>{
-  if(!U){document.querySelector(".kn")?.remove();return needLogin()}
+  if(!U)return needLogin();
   const own=ownerOk(),tabs=[];if(own)tabs.push("b","t","p","s");if(P&&P.role==="owner")tabs.push("m");if(adm)tabs.push("a");
   const cc=own?cycOf(P):null,nw=new Date(),renew=cc&&nw>=cc.e&&pt!=="s"&&pt!=="a"?h("div",{cls:"card",style:"border-color:var(--danger)"},h("p",{},nw>cc.stop?"⛔ ملاعبك موقوفة لحد ما تسدّد العمولة المستحقة.":"⚠️ موعد سداد العمولة عدّى. لو ماسدّدتش قبل "+dtx(cc.stop)+" هيتم إيقاف ملاعبك."),h("button",{cls:"main",onclick:()=>{pt="s";render()}},"سدّد العمولة")):null;
   const note=P&&P.role==="owner"&&!own?h("p",{cls:"card"},P.status==="rejected"?"للأسف طلبك اترفض.":"طلبك قيد مراجعة الأدمن. لحد ما يوافق كمّل بياناتك."):(own&&!subOk()&&pt!=="s"&&pt!=="a"?h("p",{cls:"card"},"⚠️ ملاعبك موقوفة ومش ظاهرة للاعبين لحد ما تسدّد العمولة (أو الأدمن يفعّل حسابك). افتح «حسابي» ثم «العمولة»."):null);
-  if(!tabs.length){document.querySelector(".kn")?.remove();return h("div",{cls:"card"},h("h2",{},"طلبك قيد المراجعة"),h("p",{},P&&P.status==="rejected"?"للأسف طلبك اترفض.":"لما الأدمن يوافق على حسابك هتقدر تضيف ملاعبك وتستلم الحجوزات."))}
+  if(!tabs.length){return h("div",{cls:"card"},h("h2",{},"طلبك قيد المراجعة"),h("p",{},P&&P.status==="rejected"?"للأسف طلبك اترفض.":"لما الأدمن يوافق على حسابك هتقدر تضيف ملاعبك وتستلم الحجوزات."))}
   if(!tabs.includes(pt))pt=own&&!subOk()?"s":tabs[0];
   const body=await({b:tabBookings,t:tabSchedule,p:tabPitches,s:tabSub,m:async()=>h("div",{cls:"page"},await tabProfile(),P.role==="owner"?tgCard():null),a:tabAdmin}[pt])();
   const mode=adm&&P&&P.role==="owner"?seg([["o","صاحب الملعب"],["a","الأدمن"]],pt==="a"?"a":"o",k=>{pt=k==="a"?"a":tabs[0]}):null;
-  if(view!=="panel")return body;
-  if(pt==="a")setNav(ADM.map(g=>g.slice(0,3)),admGroup()[0],k=>{ast=ADM.find(g=>g[0]===k)[3][0][0]});
-  else if(own)setNav([["b","📋","الحجوزات"],["t","🗓️","الجدول"],["p","🏟️","ملعبي"],["me","👤","حسابي"]],pt==="s"||pt==="m"?"me":pt,k=>{pt=k==="me"?"m":k});
-  else document.querySelector(".kn")?.remove();
+  const main=pt==="a"?seg(ADM.map(g=>[g[0],g[1]+" "+g[2]]),admGroup()[0],k=>{ast=ADM.find(g=>g[0]===k)[3][0][0]}):own?seg([["b","📋 الحجوزات"],["t","🗓️ الجدول"],["p","🏟️ ملعبي"],["me","👤 حسابي"]],pt==="s"||pt==="m"?"me":pt,k=>{pt=k==="me"?"m":k}):null;
   const sub=own&&(pt==="s"||pt==="m")?seg([["m","بياناتي"],["s","العمولة"]],pt,k=>{pt=k}):null;
-  return h("div",{cls:"page"},mode,renew,note,sub,body);
+  if(main)main.classList.add("kmain");
+  return h("div",{cls:"page"},mode,main,renew,note,sub,body);
 };
 
 // ===== الإشعارات داخل الموقع =====
