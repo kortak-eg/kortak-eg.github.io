@@ -272,6 +272,14 @@ html[dir="ltr"] .mp{transform-origin:top right}
 [data-theme="neon"] .inst,[data-theme="neon"] .ihc{border:1.5px solid rgba(0,212,255,.7);border-top-color:#e8fbff;border-bottom-color:#ff8ee0;box-shadow:0 0 22px rgba(0,212,255,.3),inset 0 0 22px rgba(0,212,255,.08);background:linear-gradient(180deg,#0a1436,#07102a)}
 a.btn.wa{background:#25d366;color:#04210f;border:0;font-weight:800}
 .wi{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em;margin-inline-end:6px;background:currentColor;-webkit-mask:url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/whatsapp.svg) center/contain no-repeat;mask:url(https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/whatsapp.svg) center/contain no-repeat}
+.kbot .kfab{position:fixed;inset-inline-end:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:6;width:58px;height:58px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--accent);border:0;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.kbot .kfab svg{width:32px;height:32px;fill:none;stroke:var(--bg);stroke-width:1.7;stroke-linejoin:round}
+.kbot .kpanel{position:fixed;inset-inline:12px;bottom:calc(160px + env(safe-area-inset-bottom,0px));z-index:6;max-width:420px;margin-inline:auto;display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.kbot .kpanel[hidden]{display:none}
+.klist{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow-y:auto}
+.kmsg{padding:8px 12px;border-radius:12px;max-width:85%;white-space:pre-wrap;align-self:flex-start;border:1px solid var(--line)}
+.kmsg.user{align-self:flex-end;border-color:var(--accent)}
+.kform{display:flex;gap:6px}.kform input{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -794,7 +802,7 @@ function go(v,id,replace){const prev=view;if(mo)menuHide();if(v!=="account")rm=n
   const hs=hashOf(v,pid);
   if(location.hash!==hs){try{const rep=replace||((prev==="welcome"||prev==="account")&&U&&(v==="home"||v==="panel"));(rep?history.replaceState:history.pushState).call(history,null,"",hs)}catch(e){}}
   rk="";render();scrollTo(0,0)}
-async function render(){const n=++rn,rkn=view+"|"+(pid||"")+"|"+(pt||""),keep=rkn===rk,y=scrollY,tl=[...document.querySelectorAll("#view .tabs")].map(e=>e.scrollLeft);rk=rkn;if(keep)$("view").style.opacity=".55";try{if(P&&P.phone)phoneLang(P.phone)}catch(e){}$("view").classList.remove("vin");navUpdate();if(!keep)$("view").replaceChildren(h("p",{cls:"mute"},"ثانية واحدة..."));
+async function render(){const n=++rn,rkn=view+"|"+(pid||"")+"|"+(pt||""),keep=rkn===rk,y=scrollY,tl=[...document.querySelectorAll("#view .tabs")].map(e=>e.scrollLeft);rk=rkn;if(keep)$("view").style.opacity=".55";try{if(P&&P.phone)phoneLang(P.phone)}catch(e){}$("view").classList.remove("vin");navUpdate();kbotSync();if(!keep)$("view").replaceChildren(h("p",{cls:"mute"},"ثانية واحدة..."));
   try{const el=await V[view]();if(n===rn){$("view").replaceChildren(el);void $("view").offsetWidth;if(keep){scrollTo(0,y);document.querySelectorAll("#view .tabs").forEach((e,i)=>{if(tl[i]!=null)e.scrollLeft=tl[i]})}else{$("view").classList.add("vin");document.querySelectorAll('#view .tabs [aria-selected="true"]').forEach(b=>b.scrollIntoView({inline:"center",block:"nearest"}))}}}catch(e){if(n===rn)$("view").replaceChildren(h("p",{cls:"card"},"حصلت مشكلة في التحميل. حدّث الصفحة."))}finally{if(n===rn)$("view").style.opacity=""}}
 const needLogin=()=>h("div",{cls:"card"},h("p",{},"لازم تسجّل دخول الأول."),h("button",{cls:"main",onclick:()=>go("welcome")},"تسجيل الدخول / حساب جديد"));
 
@@ -1035,7 +1043,7 @@ function pitchForm(p){
       size:sz.value,surface:sf.value,amenities:AM.filter((_,i)=>cbs[i].checked),mapUrl:mu.value.trim(),policy:pol.value.trim()};
     if(!v.gov)return msg("اختار المحافظة.");if(v.deposit>v.price)return msg("العربون لازم يكون أقل من أو يساوي سعر الساعة.");if(pics.join("").length>650000)return msg("الصور كبيرة. شيل صورة.");if(v.closeHour<=v.openHour)return msg("ميعاد القفل لازم يكون بعد الفتح.");
     if(v.mapUrl&&!safeUrl(v.mapUrl))return msg("رابط الخريطة لازم يبدأ بـ https:// ومن غير مسافات.");
-    try{if(p.id)await db.collection("pitches").doc(p.id).update({...v,nt:firebase.firestore.FieldValue.delete()});else{await loadProfile(U);if(!subOk())return msg("لازم دورة العمولة تكون فعّالة عشان تضيف ملعب. كلم الأدمن.");const nr=await db.collection("pitches").add({...v,paidUntil:P.subUntil,created:firebase.firestore.FieldValue.serverTimestamp()});}bust("pitches");bust("p:");bust("op:");render();msg("اتحفظ ✅")}catch(x){msg("متحفظش. راجع البيانات وحاول تاني.")}}},
+    try{if(p.id)await db.collection("pitches").doc(p.id).update({...v,nt:firebase.firestore.FieldValue.delete()});else{await loadProfile(U);if(!subOk())return msg("لازم دورة العمولة تكون فعّالة عشان تضيف ملعب. كلم الأدمن.");const nr=db.collection("pitches").doc(U.uid);await nr.set({...v,paidUntil:P.subUntil,created:firebase.firestore.FieldValue.serverTimestamp()});}bust("pitches");bust("p:");bust("op:");render();msg("اتحفظ ✅")}catch(x){msg("متحفظش. راجع البيانات وحاول تاني.")}}},
     h("h3",{},p.id?p.name:"＋ ملعب جديد"),F("اسم الملعب",nm),F("صور الملعب (لحد 4)",fi),th,F("المحافظة",gv),F("المركز / المدينة / الحي",ar),F("عنوان الملعب بالتفصيل",ad),F("سعر الساعة (جنيه)",pr),F("العربون (جنيه)",dp),F("رقم فودافون كاش للتحويل",ph),F("بيفتح الساعة",op),F("بيقفل الساعة",cl),
     F("حجم الملعب",sz),F("الأرضية",sf),
     h("div",{cls:"fm",style:"gap:6px"},h("span",{style:"font-weight:600;color:var(--mute)"},"المميزات"),h("div",{cls:"row",style:"justify-content:flex-start;gap:12px"},AM.map((a,i)=>h("label",{cls:"chk"},cbs[i],h("span",{},a))))),
@@ -1093,7 +1101,7 @@ async function scrubTopics(l){const old=l.filter(x=>x.nt);if(!old.length)return;
   try{const w=db.batch();old.forEach(x=>w.update(db.collection("pitches").doc(x.id),{nt:firebase.firestore.FieldValue.delete()}));await w.commit();bust("op:");bust("pitches");bust("p:");old.forEach(x=>delete x.nt)}catch(e){}}
 async function tabPitches(){
   const l=await ownerPitches();await scrubTopics(l);
-  return h("div",{cls:"page"},subOk()?null:h("div",{cls:"card"},h("p",{},"⚠️ ملاعبك مش ظاهرة للاعبين لأن اشتراكك مش مفعّل."),h("button",{cls:"main",onclick:()=>{pt="s";render()}},"اشترك دلوقتي")),l.map(x=>pitchForm(x)),subOk()?pitchForm({}):null);
+  return h("div",{cls:"page"},subOk()?null:h("div",{cls:"card"},h("p",{},"⚠️ ملاعبك مش ظاهرة للاعبين لأن اشتراكك مش مفعّل."),h("button",{cls:"main",onclick:()=>{pt="s";render()}},"اشترك دلوقتي")),l.map(x=>pitchForm(x)),subOk()&&!l.length?pitchForm({}):null);
 }
 async function tabSub(){
   await loadProfile(U);
@@ -1130,6 +1138,8 @@ async function admStats(){
 async function admOwners(){
   const cfg=await getPlans();
   const us=(await cached("adm:owners",async()=>(await U_().where("role","==","owner").limit(100).get()).docs.map(d=>({id:d.id,...d.data()})))).filter(u=>u.status!=="rejected");
+  // أي متوافق عليه من غير دورة: نشغّلها تلقائي
+  for(const u of us.filter(x=>x.status==="approved"&&!cycOf(x))){try{await startCycle(u.id,+u.cyc||30);u.cycStart=firebase.firestore.Timestamp.now()}catch(x){msg("دورة "+u.name+" متفعّلتش: "+(x.code||x.message))}}
   const set=(id,status)=>async()=>{try{await U_().doc(id).update({status});if(status==="approved"){const u=us.find(x=>x.id===id);if(!(u&&cycOf(u)))await startCycle(id,30)}bust("adm");render()}catch(x){msg("العملية متمتش.")}};
   return h("div",{cls:"page"},h("h2",{},"أصحاب الملاعب ("+us.length+")"),us.length?us.map(u=>h("div",{cls:"card"},h("h3",{},u.name),h("p",{cls:"mute",dir:"ltr"},u.phone+" · "+u.email),u.address||u.gov?h("p",{cls:"mute"},"📍 "+[u.gov,u.center,u.address].filter(Boolean).join(" · ")):null,h("span",{cls:"tag"+(u.status==="approved"?" ok":"")},{approved:"موافَق عليه",pending:"في انتظار الموافقة",rejected:"مرفوض"}[u.status]),
     u.status==="approved"?h("p",{cls:"mute"},(()=>{const c=cycOf(u);return c?"💳 دورة "+CYC_TXT[c.c]+" · من "+dtx(c.s)+" إلى "+dtx(c.e)+" · الإيقاف التلقائي "+dtx(c.stop):"💳 مفيش دورة عمولة فعّالة"})()):null,
@@ -1192,9 +1202,20 @@ async function admRegs(){
       u.role==="owner"?h("small",{cls:"mute"},{approved:"موافَق عليه",pending:"في انتظار الموافقة"}[u.status]||""):null,
       h("small",{cls:"mute"},"اتسجل: "+tm(u.created)))):h("p",{cls:"card mute"},"مفيش تسجيلات بالمواصفات دي."));
 }
+let mday="";
+async function admMoney(){
+  const day=mday||iso(new Date()),from=day.slice(0,8)+"01";
+  const [ps,led,cfg]=await Promise.all([allPitches(),db.collection("ledger").where("date",">=",from).where("date","<=",day).get(),getPlans()]),m={};
+  led.docs.forEach(d=>{const x=d.data(),r=m[x.pitch]||(m[x.pitch]={o:x.ownerId,n:0,day:0,month:0});r.month+=x.price;if(x.date===day){r.n++;r.day+=x.price}});
+  ps.forEach(q=>m[q.id]||(m[q.id]={o:q.ownerId,n:0,day:0,month:0}));
+  const all=Object.entries(m).sort((a,b)=>b[1].day-a[1].day||b[1].month-a[1].month),sum=k=>all.reduce((t,[,r])=>t+r[k],0),nm=id=>(ps.find(q=>q.id===id)||{}).name||"ملعب اتمسح";
+  return h("div",{cls:"page"},h("h2",{},"دخل الملاعب"),F("اليوم",h("input",{type:"date",value:day,onchange:e=>{mday=e.target.value;render()}})),
+    h("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:8px"},admBox(sum("day")+" ج","دخل اليوم ده"),admBox(sum("month")+" ج","من أول الشهر")),
+    all.map(([id,r])=>h("div",{cls:"card"},h("h3",{},nm(id)),h("p",{},"اليوم: "+r.day+" جنيه ("+r.n+" حجز)"),h("p",{},"من أول الشهر: "+r.month+" جنيه"),h("p",{cls:"mute"},"عمولتك من الشهر: "+Math.round(r.month*rateOf(cfg,r.o)/100)+" جنيه"))),
+    h("p",{cls:"mute"},"محسوبة من الحجوزات المتأكدة على الموقع، بسعر الساعة الكامل، حسب يوم الماتش."))}
 async function tabAdmin(){
-  const secs=[["stats","الإحصائيات"],["subs","سداد العمولة"],["plans","إعدادات العمولة"],["owners","أصحاب الملاعب"],["pitches","الملاعب"],["recent","آخر الحجوزات"],["regs","المسجلين"],["players","اللاعبين"],["contact","التواصل"]];
-  const body=await({stats:admStats,subs:admSubs,plans:admPlans,owners:admOwners,pitches:admPitches,recent:admRecent,players:admPlayers,regs:admRegs,contact:admContact}[ast])();
+  const secs=[["stats","الإحصائيات"],["money","دخل الملاعب"],["subs","سداد العمولة"],["plans","إعدادات العمولة"],["owners","أصحاب الملاعب"],["pitches","الملاعب"],["recent","آخر الحجوزات"],["regs","المسجلين"],["players","اللاعبين"],["contact","التواصل"]];
+  const body=await({money:admMoney,stats:admStats,subs:admSubs,plans:admPlans,owners:admOwners,pitches:admPitches,recent:admRecent,players:admPlayers,regs:admRegs,contact:admContact}[ast])();
   return h("div",{cls:"page"},h("div",{cls:"tabs"},secs.map(([k,l])=>h("button",{"aria-selected":String(k===ast),onclick:()=>{ast=k;render()}},l))),
     h("div",{cls:"row"},h("span",{cls:"mute"},"الأرقام بتتحدّث كل 5 دقايق"+(APPROX&&ast==="stats"?" · الأعداد الكبيرة تقريبية (300+)":"")),h("button",{onclick:()=>{bust("adm");plList=[];plLast=null;plDone=false;render()}},"🔄 تحديث")),body);
 }
@@ -1208,6 +1229,20 @@ async function tabHome(){
   return h("form",{cls:"card",onsubmit:async e=>{e.preventDefault();try{await db.collection("site").doc("home").set({title:tt.value.trim(),subtitle:sb.value.trim(),banners:bn});bust("site");msg("اتحفظ ✅ افتح الرئيسية وشوف.")}catch(x){msg("متحفظش. تأكد إن القواعد اتنشرت.")}}},
     h("h3",{},"الصفحة الرئيسية"),F("العنوان",tt),F("الجملة تحتيه",sb),F("صور البانر (لحد 4)",fi),hint,th,all,h("button",{cls:"main"},"حفظ"));
 }
+async function deleteOwner(){
+  if(Date.now()-Date.parse(U.metadata.lastSignInTime)>4*60000)return msg("للأمان: سجّل خروج وادخل تاني، وبعدين امسح الحساب على طول.");
+  try{
+    await loadProfile(U);const c=cycOf(P);
+    if(c&&(await commCalc(U.uid,c.s,c.e)).amount>0)return msg("عليك عمولة لسه متسددتش. سدّدها أو كلّم الأدمن الأول.");
+    const mine=n=>db.collection(n).where("ownerId","==",U.uid).get(),[bs,ss,ps]=await Promise.all([mine("bookings"),mine("slots"),mine("pitches")]);
+    if(bs.docs.some(d=>startOf(d.data().date,d.data().hour+1)>new Date()))return msg("عندك حجوزات لسه جاية. خلّصها أو الغيها الأول عشان اللاعبين.");
+    if(prompt("هيتمسح حسابك وملاعبك نهائي ومش هينفع ترجعهم. اكتب كلمة مسح للتأكيد:")!=="مسح")return;
+    msg("بنمسح...");try{await tgCall("/unlink")}catch(e){}
+    const ids=new Set([...bs.docs,...ss.docs].map(d=>d.id)),has=new Set(bs.docs.map(d=>d.id));
+    for(const id of ids){const w=db.batch();w.delete(db.collection("slots").doc(id));if(has.has(id))w.delete(db.collection("bookings").doc(id));await w.commit()}
+    for(const d of ps.docs)await d.ref.delete();
+    await db.collection("users").doc(U.uid).delete();await U.delete();bust();go("welcome");msg("اتمسح حسابك نهائي.")
+  }catch(x){msg("المسح متمش: "+(x.code||x.message))}}
 async function tabProfile(){
   const ow=P.role==="owner";
   let ph=P.photo||"";const nm=h("input",{required:true,maxlength:40,value:P.name||""}),tl=h("input",{type:"tel",required:true,pattern:PH_PAT,dir:"ltr",value:P.phone||""}),ad=h("input",{maxlength:120,value:P.address||""}),gv=govSel(P.gov||""),cn=h("input",{maxlength:40,value:P.center||"",placeholder:"مثلًا: مركز طنطا أو الدقي"}),img=h("div",{}),
@@ -1218,7 +1253,7 @@ async function tabProfile(){
     try{await db.collection("users").doc(U.uid).update(d);
       if(ow){const ps=await db.collection("pitches").where("ownerId","==",U.uid).get(),w=db.batch();ps.docs.forEach(x=>w.update(x.ref,{ownerName:d.name,ownerPhoto:ph}));await w.commit();bust("pitches");bust("p:");bust("op:")}
       await loadProfile(U);render();msg("اتحفظ ✅")}catch(x){msg("متحفظش. حاول تاني.")}}},
-    h("h3",{},"بياناتي"),img,F("صورتك",fi),F("اسمك",nm),F("رقم موبايلك",tl),ow?F("المحافظة",gv):null,ow?F("المركز / المدينة / الحي",cn):null,ow?F("عنوان الملعب بالتفصيل",ad):null,h("button",{cls:"main"},"حفظ"));
+    h("h3",{},"بياناتي"),img,F("صورتك",fi),F("اسمك",nm),F("رقم موبايلك",tl),ow?F("المحافظة",gv):null,ow?F("المركز / المدينة / الحي",cn):null,ow?F("عنوان الملعب بالتفصيل",ad):null,h("button",{cls:"main"},"حفظ"),ow?h("button",{type:"button",style:"color:#ff5c6c",onclick:deleteOwner},"🗑 مسح الحساب نهائي"):null);
 }
 // ===== إشعارات تليجرام لصاحب الملعب (Cloudflare Worker + بوت تليجرام) =====
 // غيّر العنوان ده لعنوان الـ Worker بتاعك بعد ما تنشره (شوف SETUP.md)
@@ -1246,6 +1281,27 @@ function tgCard(){
           h("button",{type:"button",onclick:async()=>{if(!confirm("توقف الإشعارات؟"))return;try{await tgCall("/unlink");msg("الإشعارات اتوقفت.");draw()}catch(e){msg("فشل: "+e.message)}}},"إيقاف")),
         h("p",{cls:"mute"},"تقدر تبعت /stop للبوت في تليجرام برضه عشان توقف الإشعارات."))};
   draw();return box}
+// ===== مساعد الملعب (شات بوت) =====
+const KBOT='<path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><circle cx="12" cy="11" r="4.2"/><path d="M12 9.2l1.7 1.2-.6 2h-2.2l-.6-2z"/>';
+const KCHAT={};
+function kbotSync(){
+  const old=document.querySelector(".kbot"),id=view==="pitch"?pid:null;
+  if(old&&old.dataset.id===String(id))return;
+  if(old)old.remove();
+  if(!id)return;
+  const hist=KCHAT[id]||(KCHAT[id]=[]),list=h("div",{cls:"klist","aria-live":"polite"}),inp=h("input",{maxlength:300,placeholder:"اكتب سؤالك...","aria-label":"سؤالك"}),send=h("button",{cls:"main"},"ابعت");
+  const bubble=(who,t)=>{const b=h("div",{cls:"kmsg "+who},t);list.append(b);list.scrollTop=list.scrollHeight;return b};
+  bubble("assistant","أهلاً بيك! اسألني عن السعر أو العربون أو المواعيد.");hist.forEach(m=>bubble(m.role,m.content));
+  const form=h("form",{cls:"kform",onsubmit:async e=>{e.preventDefault();const q=inp.value.trim();if(!q||send.disabled)return;
+      if(!U){bubble("assistant","سجّل دخول الأول عشان تقدر تسألني.");return}
+      inp.value="";send.disabled=true;hist.push({role:"user",content:q});bubble("user",q);const w=bubble("assistant","...");
+      try{const r=await tgCall("/chat",{pitch:id,messages:hist.slice(-6)});w.textContent=r.reply;hist.push({role:"assistant",content:r.reply})}
+      catch(x){hist.pop();w.textContent=/[\u0600-\u06FF]/.test(x.message)?x.message:"المساعد مش متاح دلوقتي."}
+      send.disabled=false;list.scrollTop=list.scrollHeight}},inp,send);
+  const panel=h("div",{cls:"kpanel",hidden:true},h("div",{cls:"row"},h("b",{},"مساعد كورتك"),h("button",{type:"button","aria-label":"إغلاق",onclick:()=>{panel.hidden=true}},"✕")),list,form);
+  const fab=h("button",{type:"button",cls:"kfab","aria-label":"مساعد كورتك",onclick:()=>{panel.hidden=!panel.hidden;list.scrollTop=list.scrollHeight}});
+  fab.append(svgEl("",KBOT));
+  const root=h("div",{cls:"kbot"},panel,fab);root.dataset.id=String(id);document.body.append(root)}
 // ===== صفحات التواصل والخصوصية =====
 const getContact=()=>cached("contact",async()=>{try{const d=await db.collection("site").doc("contact").get();return d.exists?d.data():{}}catch(e){return {}}},300000);
 V.contact=async()=>{
