@@ -1548,9 +1548,7 @@ function kbotSync(){
     const r=fab.getBoundingClientRect(),x=r.left+r.width/2<innerWidth/2?8:innerWidth-66;place(x,r.top);
     try{localStorage.setItem("kt_bot",JSON.stringify({x:x/innerWidth,y:r.top/innerHeight}))}catch(e){}};
   fab.append(h("span",{cls:"klbl"},"مساعد كورتك"));
-  let kh=0;const honk=()=>{if(Date.now()-kh>1500){kh=Date.now();raceCar().catch(()=>{})}};
-  fab.addEventListener("pointerup",()=>{if(moved)honk()});
-  fab.onclick=()=>{if(moved){moved=false;return}honk();open()}}
+  fab.onclick=()=>{if(moved){moved=false;return}open()}}
 // ===== صفحات التواصل والخصوصية =====
 const getContact=()=>cached("contact",async()=>{try{const d=await db.collection("site").doc("contact").get();return d.exists?d.data():{}}catch(e){return {}}},300000);
 V.contact=async()=>{
